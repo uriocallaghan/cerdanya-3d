@@ -1,0 +1,5354 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-09-06T21:57:14Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 64954404,
+  "lat": 42.5803334,
+  "lon": 1.6496963,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "El Tarter",
+    "gns:N:xx:FULL_NAME_ND": "El Tarter",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "ELTARTER",
+    "gns:RC": "1",
+    "gns:UFI": "-1395312",
+    "gns:UNI": "-2003015",
+    "name": "el Tarter",
+    "name:ca": "el Tarter",
+    "name:ru": "Эль-Тартер",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24413",
+    "wikipedia": "ca:El Tarter (Canillo)"
+  }
+},
+{
+  "type": "node",
+  "id": 64954409,
+  "lat": 42.5605597,
+  "lon": 1.5936564,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Prats",
+    "gns:N:xx:FULL_NAME_ND": "Prats",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "PRATS",
+    "gns:RC": "1",
+    "gns:UFI": "-1396638",
+    "gns:UNI": "-2004442",
+    "name": "Prats",
+    "name:ca": "Prats",
+    "name:ru": "Пратс",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24415",
+    "wikipedia": "ca:Prats (Canillo)"
+  }
+},
+{
+  "type": "node",
+  "id": 64954417,
+  "lat": 42.5821459,
+  "lon": 1.6329828,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Els Plans",
+    "gns:N:xx:FULL_NAME_ND": "Els Plans",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "ELSPLANS",
+    "gns:RC": "1",
+    "gns:UFI": "-1395303",
+    "gns:UNI": "-2003006",
+    "name": "els Plans",
+    "name:ca": "els Plans",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "hamlet",
+    "source": "gns_an",
+    "wikidata": "Q24417",
+    "wikipedia": "ca:Els Plans (Canillo)"
+  }
+},
+{
+  "type": "node",
+  "id": 64954422,
+  "lat": 42.5795551,
+  "lon": 1.6278149,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "L’Aldosa",
+    "gns:N:xx:FULL_NAME_ND": "L'Aldosa",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "LALDOSA",
+    "gns:RC": "1",
+    "gns:UFI": "-1395874",
+    "gns:UNI": "-2003610",
+    "name": "l’Aldosa de Canillo",
+    "name:ca": "l’Aldosa de Canillo",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "hamlet",
+    "source": "gns_an",
+    "wikidata": "Q24371",
+    "wikipedia": "ca:L'Aldosa de Canillo"
+  }
+},
+{
+  "type": "node",
+  "id": 64954429,
+  "lat": 42.5785035,
+  "lon": 1.6531626,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Sant Pere",
+    "gns:N:xx:FULL_NAME_ND": "Sant Pere",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "SANTPERE",
+    "gns:RC": "1",
+    "gns:UFI": "-1396873",
+    "gns:UNI": "-2004705",
+    "name": "Sant Pere",
+    "name:ca": "Sant Pere",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q7419109"
+  }
+},
+{
+  "type": "node",
+  "id": 64954433,
+  "lat": 42.5668305,
+  "lon": 1.5977647,
+  "tags": {
+    "gns:N:xx:FULL_NAME": "Canillo",
+    "gns:N:xx:FULL_NAME_ND": "Canillo",
+    "name": "Canillo",
+    "name:be": "Канільё",
+    "name:be-tarask": "Канільлё",
+    "name:ca": "Canillo",
+    "name:el": "Κανίλιο",
+    "name:lt": "Kaniljas",
+    "name:ru": "Канильо",
+    "name:zh": "卡尼略",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "town",
+    "source": "gns_an",
+    "wikidata": "Q386802",
+    "wikipedia": "ca:Canillo"
+  }
+},
+{
+  "type": "node",
+  "id": 64954437,
+  "lat": 42.5447098,
+  "lon": 1.7334940,
+  "tags": {
+    "ele": "2080",
+    "gns:ADM1": "00",
+    "gns:RC": "1",
+    "name": "Pas de la Casa",
+    "name:ca": "Pas de la Casa",
+    "name:fr": "Pas de la case",
+    "name:ru": "Пас-де-ла-Каса",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "population": "2996",
+    "source": "gns_an",
+    "wikidata": "Q24456",
+    "wikipedia": "ca:El Pas de la Casa"
+  }
+},
+{
+  "type": "node",
+  "id": 64954441,
+  "lat": 42.5710971,
+  "lon": 1.6163247,
+  "tags": {
+    "created_by": "Potlatch 0.8c",
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Sant Joan de Caselles",
+    "gns:N:xx:FULL_NAME_ND": "Sant Joan de Caselles",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "SANTJOANDECASELLES",
+    "gns:RC": "1",
+    "gns:UFI": "-1396861",
+    "gns:UNI": "-2004686",
+    "gns:V:xx:FULL_NAME": "Sant Joan de Casellas",
+    "gns:V:xx:FULL_NAME_ND": "Sant Joan de Casellas",
+    "gns:V:xx:MODIFY_DATE": "1993-12-23",
+    "gns:V:xx:NT": "V",
+    "gns:V:xx:SORT_NAME": "SANTJOANDECASELLAS",
+    "name": "Sant Joan de Caselles",
+    "name:ca": "Sant Joan de Caselles",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "hamlet",
+    "source": "gns_an"
+  }
+},
+{
+  "type": "node",
+  "id": 64954457,
+  "lat": 42.5816768,
+  "lon": 1.6374847,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Ransol",
+    "gns:N:xx:FULL_NAME_ND": "Ransol",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "RANSOL",
+    "gns:RC": "1",
+    "gns:UFI": "-1396705",
+    "gns:UNI": "-2004518",
+    "name": "Ransol",
+    "name:ca": "Ransol",
+    "name:ru": "Рансоль",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24392",
+    "wikipedia": "ca:Ransol"
+  }
+},
+{
+  "type": "node",
+  "id": 64954464,
+  "lat": 42.5318538,
+  "lon": 1.5666248,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Vila",
+    "gns:N:xx:FULL_NAME_ND": "Vila",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "VILA",
+    "gns:RC": "1",
+    "gns:UFI": "-1397198",
+    "gns:UNI": "-2005072",
+    "gns:V:xx:FULL_NAME": "Casas Vila",
+    "gns:V:xx:FULL_NAME_ND": "Casas Vila",
+    "gns:V:xx:MODIFY_DATE": "1993-12-23",
+    "gns:V:xx:NT": "V",
+    "gns:V:xx:SORT_NAME": "CASASVILA",
+    "name": "Vila",
+    "name:ca": "Vila",
+    "name:fr": "Vila",
+    "name:ru": "Вила",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24459",
+    "wikipedia": "ca:Vila (Encamp)"
+  }
+},
+{
+  "type": "node",
+  "id": 64954492,
+  "lat": 42.5385245,
+  "lon": 1.5844704,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Les Bons",
+    "gns:N:xx:FULL_NAME_ND": "Les Bons",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "LESBONS",
+    "gns:RC": "1",
+    "gns:UFI": "-1395948",
+    "gns:UNI": "-2003690",
+    "gns:V:xx:FULL_NAME": "Els Bons",
+    "gns:V:xx:FULL_NAME_ND": "Els Bons",
+    "gns:V:xx:MODIFY_DATE": "1993-12-23",
+    "gns:V:xx:NT": "V",
+    "gns:V:xx:SORT_NAME": "ELSBONS",
+    "name": "les Bons",
+    "name:ca": "les Bons",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "hamlet",
+    "source": "gns_an",
+    "wikidata": "Q24447",
+    "wikipedia": "ca:Les Bons"
+  }
+},
+{
+  "type": "node",
+  "id": 64954538,
+  "lat": 42.5768944,
+  "lon": 1.6682694,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Soldeu",
+    "gns:N:xx:FULL_NAME_ND": "Soldeu",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "SOLDEU",
+    "gns:RC": "1",
+    "gns:UFI": "-1397029",
+    "gns:UNI": "-2004879",
+    "name": "Soldeu",
+    "name:ca": "Soldeu",
+    "name:el": "Σολντέου",
+    "name:ru": "Сольдеу",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24398",
+    "wikipedia": "ca:Soldeu"
+  }
+},
+{
+  "type": "node",
+  "id": 64954584,
+  "lat": 42.5360425,
+  "lon": 1.5836096,
+  "tags": {
+    "gns:ADM1": "03",
+    "gns:N:xx:FULL_NAME": "Encamp",
+    "gns:N:xx:FULL_NAME_ND": "Encamp",
+    "gns:RC": "1",
+    "gns:UFI": "-1395326",
+    "gns:UNI": "-2003031",
+    "name": "Encamp",
+    "name:be": "Энкамп",
+    "name:be-tarask": "Энкамп",
+    "name:ca": "Encamp",
+    "name:de": "Encamp",
+    "name:el": "Ενκάμπ",
+    "name:fr": "Encamp",
+    "name:lt": "Enkampas",
+    "name:ru": "Энкамп",
+    "name:sr": "Енкамп",
+    "name:ur": "انکامپ",
+    "name:zh": "恩坎普",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "town",
+    "source": "gns_an",
+    "wikidata": "Q24269",
+    "wikipedia": "ca:Encamp"
+  }
+},
+{
+  "type": "node",
+  "id": 64954601,
+  "lat": 42.5536332,
+  "lon": 1.5906405,
+  "tags": {
+    "gns:ADM1": "00",
+    "gns:N:xx:FULL_NAME": "Meritxell",
+    "gns:N:xx:FULL_NAME_ND": "Meritxell",
+    "gns:N:xx:NT": "N",
+    "gns:N:xx:SORT_NAME": "MERITXELL",
+    "gns:RC": "1",
+    "gns:UFI": "-1396155",
+    "gns:UNI": "-2004711",
+    "gns:V:xx:FULL_NAME": "Santuari de Meritxell",
+    "gns:V:xx:FULL_NAME_ND": "Santuari de Meritxell",
+    "gns:V:xx:MODIFY_DATE": "1993-12-23",
+    "gns:V:xx:NT": "V",
+    "gns:V:xx:SORT_NAME": "SANTUARIDEMERITXELL",
+    "name": "Meritxell",
+    "name:ca": "Meritxell",
+    "name:ru": "Меричель",
+    "note": "Experimental import of Andorrian places and POIs from GNS Dataset",
+    "place": "village",
+    "source": "gns_an",
+    "wikidata": "Q24390",
+    "wikipedia": "ca:Meritxell_(Canillo)"
+  }
+},
+{
+  "type": "node",
+  "id": 145689270,
+  "lat": 42.3636176,
+  "lon": 1.8713459,
+  "tags": {
+    "capital": "8",
+    "ele": "1199",
+    "name": "Das",
+    "name:ca": "Das",
+    "place": "village",
+    "population": "135",
+    "population:date": "2025",
+    "ref:idescat": "1706170001701",
+    "ref:ine": "17061000101",
+    "wikidata": "Q13734",
+    "wikipedia": "ca:Das"
+  }
+},
+{
+  "type": "node",
+  "id": 153407142,
+  "lat": 42.4920348,
+  "lon": 2.1396348,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Planès",
+    "name:ca": "Planès",
+    "place": "village",
+    "population": "55",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q524705",
+    "wikipedia": "ca:Planès"
+  }
+},
+{
+  "type": "node",
+  "id": 153413914,
+  "lat": 42.5018763,
+  "lon": 2.1146616,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "La Cabanasse",
+    "name:ca": "la Cabanassa",
+    "place": "village",
+    "population": "696",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q190144",
+    "wikipedia": "ca:La Cabanassa"
+  }
+},
+{
+  "type": "node",
+  "id": 153413916,
+  "lat": 42.5050306,
+  "lon": 2.0419811,
+  "tags": {
+    "addr:city": "Font-Romeu-Odeillo-Via",
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "name": "Font-Romeu",
+    "name:ca": "Font-romeu",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 153427396,
+  "lat": 42.4588630,
+  "lon": 2.0395621,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Saillagouse",
+    "name:ca": "Sallagosa",
+    "name:fr": "Saillagouse",
+    "place": "village",
+    "population": "1173",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q582724",
+    "wikipedia": "fr:Saillagouse"
+  }
+},
+{
+  "type": "node",
+  "id": 153427401,
+  "lat": 42.5023721,
+  "lon": 2.0786803,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Bolquère",
+    "name:ca": "Bolquera",
+    "place": "village",
+    "population": "808",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1101891",
+    "wikipedia": "ca:Bolquera"
+  }
+},
+{
+  "type": "node",
+  "id": 153427402,
+  "lat": 42.4349079,
+  "lon": 1.9438071,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Bourg-Madame",
+    "name:ca": "la Guingueta d'Ix",
+    "place": "village",
+    "population": "1204",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q329276",
+    "wikipedia": "ca:La Guingueta d'Ix"
+  }
+},
+{
+  "type": "node",
+  "id": 153427406,
+  "lat": 42.4654108,
+  "lon": 1.8879901,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Latour-de-Carol",
+    "name:ca": "la Tor de Querol",
+    "name:es": "Torre de Querol",
+    "name:fr": "Latour-de-Carol",
+    "place": "village",
+    "population": "461",
+    "population:date": "2021",
+    "postal_code": "66760",
+    "source:population": "INSEE 2024",
+    "source:postal_code": "La Poste - 12/2014",
+    "wikidata": "Q1114031",
+    "wikipedia": "fr:Latour-de-Carol"
+  }
+},
+{
+  "type": "node",
+  "id": 153439123,
+  "lat": 42.5111567,
+  "lon": 2.1775922,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66360",
+    "capital": "8",
+    "name": "Fontpédrouse",
+    "name:ca": "Fontpedrosa",
+    "place": "village",
+    "population": "120",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1093130",
+    "wikipedia": "fr:Fontpédrouse"
+  }
+},
+{
+  "type": "node",
+  "id": 207569049,
+  "lat": 42.4640786,
+  "lon": 1.9804293,
+  "tags": {
+    "capital": "8",
+    "ele": "1212",
+    "name": "Llívia",
+    "name:ca": "Llívia",
+    "name:hu": "Llívia",
+    "name:ja": "リビア",
+    "old_name:es": "Llivia",
+    "place": "village",
+    "population": "1483",
+    "population:date": "2025",
+    "postal_code": "17527",
+    "ref:idescat": "1709470003801",
+    "ref:ine": "17094000301",
+    "wikidata": "Q13745",
+    "wikipedia": "ca:Llívia"
+  }
+},
+{
+  "type": "node",
+  "id": 252117864,
+  "lat": 42.3604819,
+  "lon": 1.6943895,
+  "tags": {
+    "alt_name": "Martinet de Cerdanya",
+    "alt_name:ca": "Martinet de Cerdanya",
+    "capital": "8",
+    "ele": "972",
+    "name": "Martinet",
+    "name:ca": "Martinet",
+    "place": "village",
+    "population": "420",
+    "population:date": "2025",
+    "ref:idescat": "2513990003801",
+    "ref:ine": "25139000301",
+    "wikidata": "Q11770741"
+  }
+},
+{
+  "type": "node",
+  "id": 252117913,
+  "lat": 42.3803293,
+  "lon": 1.7364774,
+  "tags": {
+    "capital": "8",
+    "ele": "1110",
+    "name": "Prullans",
+    "name:ca": "Prullans",
+    "name:uk": "Прулянс",
+    "place": "village",
+    "population": "191",
+    "population:date": "2025",
+    "ref:idescat": "2517900002201",
+    "ref:ine": "25179000201",
+    "wikidata": "Q13758",
+    "wikipedia": "ca:Prullans"
+  }
+},
+{
+  "type": "node",
+  "id": 252847012,
+  "lat": 42.3903804,
+  "lon": 1.6875851,
+  "tags": {
+    "capital": "8",
+    "ele": "1467",
+    "name": "Lles de Cerdanya",
+    "name:ca": "Lles de Cerdanya",
+    "name:es": "Lles de Cerdanya",
+    "place": "village",
+    "population": "106",
+    "population:date": "2025",
+    "ref:idescat": "2512720002201",
+    "ref:ine": "25127000201",
+    "short_name": "Lles",
+    "wikidata": "Q13746",
+    "wikipedia": "ca:Lles de Cerdanya"
+  }
+},
+{
+  "type": "node",
+  "id": 252847431,
+  "lat": 42.4479402,
+  "lon": 1.8797370,
+  "tags": {
+    "capital": "8",
+    "ele": "1372",
+    "name": "Guils de Cerdanya",
+    "name:ca": "Guils de Cerdanya",
+    "place": "village",
+    "population": "195",
+    "population:date": "2025",
+    "ref:idescat": "1708280001701",
+    "ref:ine": "17082000101",
+    "wikidata": "Q13748",
+    "wikipedia": "ca:Guils de Cerdanya"
+  }
+},
+{
+  "type": "node",
+  "id": 252858153,
+  "lat": 42.4460663,
+  "lon": 1.7870102,
+  "tags": {
+    "capital": "8",
+    "ele": "1527",
+    "name": "Meranges",
+    "name:ca": "Meranges",
+    "place": "village",
+    "population": "92",
+    "population:date": "2025",
+    "ref:idescat": "1709980003801",
+    "ref:ine": "17099000301",
+    "wikidata": "Q13754",
+    "wikipedia": "ca:Meranges"
+  }
+},
+{
+  "type": "node",
+  "id": 258361905,
+  "lat": 42.5368991,
+  "lon": 1.7017913,
+  "tags": {
+    "name": "Grau Roig",
+    "name:ca": "Grau Roig",
+    "name:de": "Grau Roig",
+    "name:fr": "Grau Roig",
+    "name:ru": "Грау Роч",
+    "place": "village",
+    "wikidata": "Q5597742",
+    "wikipedia": "lmo:Grau Roig"
+  }
+},
+{
+  "type": "node",
+  "id": 260587018,
+  "lat": 42.3427392,
+  "lon": 1.9562059,
+  "tags": {
+    "ele": "1406",
+    "name": "la Molina",
+    "name:ca": "la Molina",
+    "place": "hamlet",
+    "population": "353",
+    "population:date": "2025",
+    "ref:idescat": "1700620003801",
+    "ref:ine": "17006000301",
+    "wikidata": "Q22075031",
+    "wikipedia": "ca:La Molina"
+  }
+},
+{
+  "type": "node",
+  "id": 261006423,
+  "lat": 42.3511040,
+  "lon": 1.9012152,
+  "tags": {
+    "ele": "1604",
+    "name": "Masella",
+    "name:ca": "Masella",
+    "place": "hamlet",
+    "population": "41",
+    "population:date": "2025",
+    "ref:idescat": "1700620002201",
+    "ref:ine": "17006000201",
+    "wikidata": "Q3179913",
+    "wikipedia": "ca:Masella"
+  }
+},
+{
+  "type": "node",
+  "id": 262473680,
+  "lat": 42.5621207,
+  "lon": 1.6028493,
+  "tags": {
+    "name": "el Forn",
+    "name:ca": "el Forn",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 278766409,
+  "lat": 42.5878650,
+  "lon": 1.7980639,
+  "tags": {
+    "name": "L'Hospitalet-près-l'Andorre",
+    "name:ca": "l'Ospitalet",
+    "name:oc": "L'Espitalet d'Andòrra",
+    "place": "village",
+    "population": "105",
+    "population:date": "2021",
+    "postal_code": "09390",
+    "source:name:oc": "ieo-bdtopoc",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1018525",
+    "wikipedia": "fr:L'Hospitalet-près-l'Andorre"
+  }
+},
+{
+  "type": "node",
+  "id": 281033986,
+  "lat": 42.4885816,
+  "lon": 2.0405929,
+  "tags": {
+    "addr:city": "Font-Romeu-Odeillo-Via",
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "name": "Via",
+    "name:ca": "Vià",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre. Mise à jour : 2009",
+    "wikidata": "Q11954917",
+    "wikipedia": "ca:Vià"
+  }
+},
+{
+  "type": "node",
+  "id": 281033988,
+  "lat": 42.4968194,
+  "lon": 2.0343662,
+  "tags": {
+    "addr:city": "Font-Romeu-Odeillo-Via",
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "name": "Odeillo",
+    "name:ca": "Odelló",
+    "place": "hamlet",
+    "wikidata": "Q17183589",
+    "wikipedia": "ca:Odelló"
+  }
+},
+{
+  "type": "node",
+  "id": 281164413,
+  "lat": 42.4687144,
+  "lon": 1.9960643,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Estavar",
+    "name:ca": "Estavar",
+    "place": "village",
+    "population": "467",
+    "population:date": "2021",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre. Mise à jour : 2009",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q190407",
+    "wikipedia": "fr:Estavar"
+  }
+},
+{
+  "type": "node",
+  "id": 281181817,
+  "lat": 42.4685561,
+  "lon": 2.0122846,
+  "tags": {
+    "addr:city": "Estavar",
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "alt_name": "Bajande",
+    "name": "Bajanda",
+    "name:ca": "Bajanda",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre. Mise à jour : 2009",
+    "wikidata": "Q15063105",
+    "wikipedia": "ca:Bajanda"
+  }
+},
+{
+  "type": "node",
+  "id": 281197952,
+  "lat": 42.5096936,
+  "lon": 2.1208774,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Mont-Louis",
+    "name:ca": "Montlluís",
+    "old_name": "el Vilar d'Ovança",
+    "place": "village",
+    "population": "147",
+    "population:date": "2021",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q622422",
+    "wikipedia": "ca:Montlluís"
+  }
+},
+{
+  "type": "node",
+  "id": 287542450,
+  "lat": 42.4768460,
+  "lon": 1.9531559,
+  "tags": {
+    "addr:city": "Angoustrine-Villeneuve-des-Escaldes",
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "Villeneuve-des-Escaldes",
+    "name:ca": "Vilanova de les Escaldes",
+    "place": "hamlet",
+    "wikidata": "Q15078123",
+    "wikipedia": "ca:Vilanova de les Escaldes"
+  }
+},
+{
+  "type": "node",
+  "id": 287542919,
+  "lat": 42.4850117,
+  "lon": 1.9611381,
+  "tags": {
+    "addr:city": "Angoustrine-Villeneuve-des-Escaldes",
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "Angoustrine",
+    "name:ca": "Angostrina",
+    "place": "hamlet",
+    "wikidata": "Q16010689",
+    "wikipedia": "ca:Angostrina"
+  }
+},
+{
+  "type": "node",
+  "id": 287549050,
+  "lat": 42.5642233,
+  "lon": 2.1956586,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66360",
+    "name": "Talau",
+    "name:ca": "Talau",
+    "place": "hamlet",
+    "wikidata": "Q11950814",
+    "wikipedia": "ca:Talau"
+  }
+},
+{
+  "type": "node",
+  "id": 287549649,
+  "lat": 42.5726980,
+  "lon": 2.1844582,
+  "tags": {
+    "alt_name": "Ayguatébia-Talau",
+    "capital": "8",
+    "name": "Ayguatébia",
+    "name:ca": "Aiguatèbia",
+    "place": "village",
+    "population": "40",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q54855505",
+    "wikipedia": "ca:Aiguatèbia"
+  }
+},
+{
+  "type": "node",
+  "id": 293427839,
+  "lat": 42.5004923,
+  "lon": 2.0169358,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "capital": "8",
+    "name": "Égat",
+    "name:ca": "Èguet",
+    "place": "village",
+    "population": "418",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1163187",
+    "wikipedia": "ca:Èguet"
+  }
+},
+{
+  "type": "node",
+  "id": 296253126,
+  "lat": 42.3867996,
+  "lon": 2.0361593,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66340",
+    "capital": "8",
+    "name": "Valcebollère",
+    "name:ca": "Vallcebollera",
+    "place": "village",
+    "population": "35",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q516509",
+    "wikipedia": "ca:Vallcebollera"
+  }
+},
+{
+  "type": "node",
+  "id": 296253313,
+  "lat": 42.4150541,
+  "lon": 1.9811191,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66340",
+    "capital": "8",
+    "name": "Osséja",
+    "name:ca": "Oceja",
+    "old_name:ca": "Osseja",
+    "place": "village",
+    "population": "1372",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1369732",
+    "wikipedia": "ca:Oceja"
+  }
+},
+{
+  "type": "node",
+  "id": 296253362,
+  "lat": 42.4153827,
+  "lon": 1.9674678,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66340",
+    "capital": "8",
+    "name": "Palau-de-Cerdagne",
+    "name:ca": "Palau de Cerdanya",
+    "place": "village",
+    "population": "412",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q545632",
+    "wikipedia": "ca:Palau de Cerdanya"
+  }
+},
+{
+  "type": "node",
+  "id": 297161739,
+  "lat": 42.4553415,
+  "lon": 2.0618369,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Llo",
+    "name:ca": "Llo",
+    "name:fr": "Llo",
+    "place": "village",
+    "population": "161",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q632053",
+    "wikipedia": "fr:Llo"
+  }
+},
+{
+  "type": "node",
+  "id": 297161742,
+  "lat": 42.4847949,
+  "lon": 1.9402642,
+  "tags": {
+    "addr:city": "Dorres",
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Dorres",
+    "name:ca": "Dorres",
+    "name:fr": "Dorres",
+    "place": "village",
+    "population": "173",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1093077",
+    "wikipedia": "fr:Dorres"
+  }
+},
+{
+  "type": "node",
+  "id": 297161746,
+  "lat": 42.4632642,
+  "lon": 1.9382159,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Ur",
+    "name:ca": "Ur",
+    "place": "village",
+    "population": "348",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q632044",
+    "wikipedia": "ca:Ur (Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 297161751,
+  "lat": 42.4596967,
+  "lon": 1.9154184,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Enveitg",
+    "name:ca": "Enveig",
+    "name:fr": "Enveitg",
+    "place": "village",
+    "population": "626",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q752263",
+    "wikipedia": "fr:Enveitg"
+  }
+},
+{
+  "type": "node",
+  "id": 297161755,
+  "lat": 42.4406621,
+  "lon": 2.0328526,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Err",
+    "name:ca": "Er",
+    "name:fr": "Err",
+    "place": "village",
+    "population": "699",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1369252",
+    "wikipedia": "fr:Err (Pyrénées-Orientales)"
+  }
+},
+{
+  "type": "node",
+  "id": 297814260,
+  "lat": 42.5670807,
+  "lon": 2.1617958,
+  "tags": {
+    "capital": "8",
+    "name": "Caudiès-de-Conflent",
+    "name:ca": "Caudiers de Conflent",
+    "place": "village",
+    "population": "18",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q190045",
+    "wikipedia": "ca:Caudiers de Conflent"
+  }
+},
+{
+  "type": "node",
+  "id": 297814447,
+  "lat": 42.5860676,
+  "lon": 2.1823493,
+  "tags": {
+    "capital": "8",
+    "name": "Railleu",
+    "name:ca": "Ralleu",
+    "place": "village",
+    "population": "23",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q190092",
+    "wikipedia": "ca:Ralleu"
+  }
+},
+{
+  "type": "node",
+  "id": 312260242,
+  "lat": 42.5866989,
+  "lon": 2.1183325,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Matemale",
+    "name:ca": "Matamala",
+    "place": "village",
+    "population": "278",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1369350",
+    "wikipedia": "ca:Matamala (Capcir)"
+  }
+},
+{
+  "type": "node",
+  "id": 312261574,
+  "lat": 42.6140573,
+  "lon": 2.1028547,
+  "tags": {
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Formiguères",
+    "name:ca": "Formiguera",
+    "place": "village",
+    "population": "496",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1094347",
+    "wikipedia": "ca:Formiguera"
+  }
+},
+{
+  "type": "node",
+  "id": 312261577,
+  "lat": 42.6468749,
+  "lon": 2.1201917,
+  "tags": {
+    "addr:postcode": "66210",
+    "alt_name:ca": "Puigvaledor",
+    "capital": "8",
+    "name": "Puyvalador",
+    "name:ca": "Puigbalador",
+    "place": "village",
+    "population": "59",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q429271",
+    "wikipedia": "ca:Puigbalador"
+  }
+},
+{
+  "type": "node",
+  "id": 313748301,
+  "lat": 42.5776604,
+  "lon": 2.0726719,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Les Angles",
+    "name:ca": "els Angles",
+    "place": "village",
+    "population": "539",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1110114",
+    "wikipedia": "ca:Els Angles"
+  }
+},
+{
+  "type": "node",
+  "id": 313749785,
+  "lat": 42.4736324,
+  "lon": 2.0816458,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Eyne",
+    "name:ca": "Eina",
+    "name:fr": "Eyne",
+    "place": "village",
+    "population": "146",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q290830",
+    "wikipedia": "fr:Eyne"
+  }
+},
+{
+  "type": "node",
+  "id": 313751021,
+  "lat": 42.6367266,
+  "lon": 2.0972069,
+  "tags": {
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Fontrabiouse",
+    "name:ca": "Font-rabiosa",
+    "place": "village",
+    "population": "131",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1071929",
+    "wikipedia": "ca:Font-rabiosa"
+  }
+},
+{
+  "type": "node",
+  "id": 313752418,
+  "lat": 42.5256432,
+  "lon": 2.1217099,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "La Llagonne",
+    "name:ca": "la Llaguna",
+    "place": "village",
+    "population": "218",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1163153",
+    "wikipedia": "ca:La Llaguna"
+  }
+},
+{
+  "type": "node",
+  "id": 313758029,
+  "lat": 42.4248465,
+  "lon": 1.9946918,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66340",
+    "capital": "8",
+    "name": "Nahuja",
+    "name:ca": "Naüja",
+    "place": "village",
+    "population": "76",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q585468",
+    "wikipedia": "ca:Naüja"
+  }
+},
+{
+  "type": "node",
+  "id": 313764926,
+  "lat": 42.5260507,
+  "lon": 1.8256362,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Porta",
+    "name:ca": "Porta",
+    "name:fr": "Porta",
+    "place": "village",
+    "population": "113",
+    "population:date": "2021",
+    "postal_code": "66760",
+    "source:population": "INSEE 2024",
+    "source:postal_code": "La Poste - 12/2014",
+    "website": "https://www.porta.fr/",
+    "wikidata": "Q198196",
+    "wikipedia": "fr:Porta"
+  }
+},
+{
+  "type": "node",
+  "id": 313778049,
+  "lat": 42.5488878,
+  "lon": 1.8334620,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "alt_name:ca": "Portè i Pimorent",
+    "capital": "8",
+    "name": "Porté-Puymorens",
+    "name:ca": "Portè",
+    "name:fr": "Porté-Puymorens",
+    "name:uk": "Порте-Пюїморан",
+    "old_name": "Portesa",
+    "place": "village",
+    "population": "104",
+    "population:date": "2021",
+    "postal_code": "66760",
+    "source:population": "INSEE 2024",
+    "source:postal_code": "La Poste - 12/2014",
+    "website": "http://www.mairie.porte.puymorens.fr/",
+    "wikidata": "Q1072001",
+    "wikipedia": "fr:Porté-Puymorens"
+  }
+},
+{
+  "type": "node",
+  "id": 313778853,
+  "lat": 42.6308814,
+  "lon": 2.1330150,
+  "tags": {
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Réal",
+    "name:ca": "Real",
+    "place": "village",
+    "population": "69",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1350410",
+    "wikipedia": "ca:Real (Capcir)"
+  }
+},
+{
+  "type": "node",
+  "id": 313784697,
+  "lat": 42.4366031,
+  "lon": 2.0029317,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66800",
+    "capital": "8",
+    "name": "Sainte-Léocadie",
+    "name:ca": "Santa Llocaia",
+    "place": "village",
+    "population": "123",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1369688",
+    "wikipedia": "ca:Santa Llocaia"
+  }
+},
+{
+  "type": "node",
+  "id": 313784942,
+  "lat": 42.6020429,
+  "lon": 2.1729357,
+  "tags": {
+    "capital": "8",
+    "name": "Sansa",
+    "name:ca": "Sançà",
+    "old_name:ca": "Censà",
+    "place": "village",
+    "population": "27",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1350465",
+    "wikipedia": "ca:Censà"
+  }
+},
+{
+  "type": "node",
+  "id": 313797507,
+  "lat": 42.4993953,
+  "lon": 1.9964652,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "capital": "8",
+    "name": "Targasonne",
+    "name:ca": "Targasona",
+    "old_name": "Targassonne",
+    "place": "village",
+    "population": "195",
+    "population:date": "2021",
+    "ref:FR:SIREN": "216602029",
+    "source:name": "Décret 2021-1921 du 30 décembre 2021 portant changement du nom de communes - Journal officiel de la République française: https://www.legifrance.gouv.fr/WAspad/UnTexteDeJorf?numjo=TERB2139103D",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1350666",
+    "wikipedia": "ca:Targasona"
+  }
+},
+{
+  "type": "node",
+  "id": 330624450,
+  "lat": 42.4810513,
+  "lon": 1.8853826,
+  "tags": {
+    "name": "Bena",
+    "name:ca": "Bena",
+    "name:fr": "Béna",
+    "place": "hamlet",
+    "wikidata": "Q56400597",
+    "wikipedia": "ca:Bena (Enveig)"
+  }
+},
+{
+  "type": "node",
+  "id": 332438123,
+  "lat": 42.6440610,
+  "lon": 2.1344605,
+  "tags": {
+    "name": "Odeillo de Réal",
+    "name:ca": "Odelló de Real",
+    "old_name": "Odelló de Querramat",
+    "place": "hamlet",
+    "wikidata": "Q17183606",
+    "wikipedia": "ca:Odelló de Real"
+  }
+},
+{
+  "type": "node",
+  "id": 332440040,
+  "lat": 42.6198594,
+  "lon": 2.1316654,
+  "tags": {
+    "name": "Villeneuve",
+    "name:ca": "Vilanova",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 342269977,
+  "lat": 42.4699650,
+  "lon": 1.9479432,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "Fleuri",
+    "name:ca": "Florí",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "wikidata": "Q11935897",
+    "wikipedia": "ca:Mas de Florí"
+  }
+},
+{
+  "type": "node",
+  "id": 353779881,
+  "lat": 42.5129483,
+  "lon": 2.1509447,
+  "tags": {
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Sauto",
+    "name:ca": "Sautó",
+    "place": "village",
+    "population": "98",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q1445541",
+    "wikipedia": "ca:Sautó"
+  }
+},
+{
+  "type": "node",
+  "id": 353779976,
+  "lat": 42.5112128,
+  "lon": 2.1289240,
+  "tags": {
+    "name": "Fetges",
+    "name:ca": "Fetges",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 353780405,
+  "lat": 42.5044346,
+  "lon": 2.1670952,
+  "tags": {
+    "name": "Saint-Thomas",
+    "name:ca": "Sant Tomàs de Balaguer",
+    "place": "hamlet",
+    "wikidata": "Q53943621",
+    "wikipedia": "ca:Sant Tomàs de Balaguer"
+  }
+},
+{
+  "type": "node",
+  "id": 353780695,
+  "lat": 42.4985967,
+  "lon": 2.1713796,
+  "tags": {
+    "name": "Prats-Balaguer",
+    "name:ca": "Prats de Balaguer",
+    "place": "hamlet",
+    "wikidata": "Q21402454",
+    "wikipedia": "ca:Prats de Balaguer"
+  }
+},
+{
+  "type": "node",
+  "id": 353781126,
+  "lat": 42.4763087,
+  "lon": 2.0997171,
+  "tags": {
+    "name": "Eyne 2600",
+    "name:ca": "Eina 2600",
+    "name:fr": "Eyne 2600",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 353781696,
+  "lat": 42.4951002,
+  "lon": 2.1198673,
+  "tags": {
+    "addr:postcode": "66210",
+    "capital": "8",
+    "name": "Saint-Pierre-dels-Forcats",
+    "name:ca": "Sant Pere dels Forcats",
+    "place": "village",
+    "population": "261",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q190480",
+    "wikipedia": "ca:Sant Pere dels Forcats"
+  }
+},
+{
+  "type": "node",
+  "id": 372443902,
+  "lat": 42.3218595,
+  "lon": 2.0168227,
+  "tags": {
+    "capital": "8",
+    "ele": "1446",
+    "name": "Toses",
+    "name:1975": "Toses",
+    "name:ca": "Toses",
+    "place": "village",
+    "population": "73",
+    "population:date": "2025",
+    "ref:idescat": "1720180005601",
+    "ref:ine": "17201000501",
+    "website": "https://www.toses.cat/",
+    "wikidata": "Q12352",
+    "wikipedia": "ca:Toses"
+  }
+},
+{
+  "type": "node",
+  "id": 372444018,
+  "lat": 42.3219149,
+  "lon": 2.0697093,
+  "tags": {
+    "name": "Espinosa",
+    "name:ca": "Espinosa",
+    "place": "hamlet",
+    "population": "9",
+    "population:date": "2025",
+    "ref:idescat": "1720180002299",
+    "ref:ine": "17201000299",
+    "wikidata": "Q25434161"
+  }
+},
+{
+  "type": "node",
+  "id": 372444108,
+  "lat": 42.3372366,
+  "lon": 1.9400337,
+  "tags": {
+    "name": "Super Molina",
+    "name:ca": "Super Molina",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 373799158,
+  "lat": 42.3495722,
+  "lon": 2.1632838,
+  "tags": {
+    "capital": "8",
+    "ele": "1242",
+    "name": "Queralbs",
+    "name:ca": "Queralbs",
+    "place": "village",
+    "population": "151",
+    "population:date": "2025",
+    "ref:idescat": "1704330001701",
+    "ref:ine": "17043000101",
+    "wikidata": "Q12327",
+    "wikipedia": "ca:Queralbs"
+  }
+},
+{
+  "type": "node",
+  "id": 378202215,
+  "lat": 42.6245631,
+  "lon": 2.0959357,
+  "tags": {
+    "name": "Espousouille",
+    "name:ca": "Esposolla",
+    "place": "hamlet",
+    "ref:FR:FANTOIR": "66081B069P",
+    "wikidata": "Q17182060",
+    "wikipedia": "ca:Esposolla"
+  }
+},
+{
+  "type": "node",
+  "id": 430173186,
+  "lat": 42.4082414,
+  "lon": 1.6623902,
+  "tags": {
+    "admin_level": "10",
+    "alt_name": "Aransa",
+    "ele": "1466",
+    "name": "Arànser",
+    "name:ca": "Arànser",
+    "place": "hamlet",
+    "population": "41",
+    "population:date": "2025",
+    "ref:idescat": "2512720001701",
+    "ref:ine": "25127000101",
+    "wikidata": "Q9161007",
+    "wikipedia": "ca:Arànser"
+  }
+},
+{
+  "type": "node",
+  "id": 481886912,
+  "lat": 42.5210406,
+  "lon": 2.0596670,
+  "tags": {
+    "name": "Pyrénées 2000",
+    "name:ca": "Pirineus 2000",
+    "piste:type": "downhill",
+    "place": "hamlet",
+    "sport": "skiing"
+  }
+},
+{
+  "type": "node",
+  "id": 618343433,
+  "lat": 42.2572712,
+  "lon": 1.6190988,
+  "tags": {
+    "name": "Josa de Cadí",
+    "name:ca": "Josa de Cadí",
+    "place": "hamlet",
+    "population": "20",
+    "population:date": "2025",
+    "ref:idescat": "2591010001701",
+    "ref:ine": "25910000101",
+    "wikidata": "Q11728291",
+    "wikipedia": "ca:Josa de Cadí"
+  }
+},
+{
+  "type": "node",
+  "id": 778885120,
+  "lat": 42.3457680,
+  "lon": 1.6619980,
+  "tags": {
+    "name": "Béixec",
+    "name:ca": "Béixec",
+    "place": "hamlet",
+    "population": "6",
+    "population:date": "2025",
+    "ref:idescat": "2513990001799",
+    "ref:ine": "25139000199",
+    "wikidata": "Q9182904",
+    "wikipedia": "ca:Béixec"
+  }
+},
+{
+  "type": "node",
+  "id": 806404076,
+  "lat": 42.3406442,
+  "lon": 1.6007157,
+  "tags": {
+    "name": "Vinyoles",
+    "name:ca": "Vinyoles",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 806404077,
+  "lat": 42.3507602,
+  "lon": 1.5830268,
+  "tags": {
+    "capital": "8",
+    "ele": "941",
+    "name": "Arsèguel",
+    "name:ca": "Arsèguel",
+    "place": "village",
+    "population": "63",
+    "population:date": "2025",
+    "ref:idescat": "2503280001701",
+    "ref:ine": "25032000101",
+    "wikidata": "Q1645033",
+    "wikipedia": "ca:Arsèguel"
+  }
+},
+{
+  "type": "node",
+  "id": 806404078,
+  "lat": 42.3252262,
+  "lon": 1.5841084,
+  "tags": {
+    "capital": "8",
+    "ele": "1342",
+    "name": "Ansovell",
+    "name:ca": "Ansovell",
+    "place": "village",
+    "population": "19",
+    "population:date": "2025",
+    "ref:idescat": "2507140001701",
+    "ref:ine": "25071000101",
+    "wikidata": "Q9156088",
+    "wikimedia_commons": "Category:Ansovell",
+    "wikipedia": "ca:Ansovell"
+  }
+},
+{
+  "type": "node",
+  "id": 806404079,
+  "lat": 42.3251075,
+  "lon": 1.6057884,
+  "tags": {
+    "ele": "1302",
+    "name": "Cava",
+    "name:ca": "Cava",
+    "place": "hamlet",
+    "population": "4",
+    "population:date": "2025",
+    "ref:idescat": "2507140002201",
+    "ref:ine": "25071000201",
+    "wikidata": "Q126616317"
+  }
+},
+{
+  "type": "node",
+  "id": 813893244,
+  "lat": 42.4489784,
+  "lon": 1.7759664,
+  "tags": {
+    "ele": "1573",
+    "name": "Girul",
+    "name:ca": "Girul",
+    "place": "hamlet",
+    "population": "17",
+    "population:date": "2025",
+    "ref:idescat": "1709980002201",
+    "ref:ine": "17099000201",
+    "wikidata": "Q9268362"
+  }
+},
+{
+  "type": "node",
+  "id": 887024062,
+  "lat": 42.3233047,
+  "lon": 1.6360083,
+  "tags": {
+    "ele": "1382",
+    "name": "el Querforadat",
+    "name:ca": "el Querforadat",
+    "place": "hamlet",
+    "population": "11",
+    "population:date": "2025",
+    "ref:idescat": "2507140003801",
+    "ref:ine": "25071000301",
+    "wikidata": "Q9252236",
+    "wikipedia": "ca:El Querforadat"
+  }
+},
+{
+  "type": "node",
+  "id": 887024064,
+  "lat": 42.3622880,
+  "lon": 1.6286810,
+  "tags": {
+    "ele": "1236",
+    "name": "Toloriu",
+    "name:ca": "Toloriu",
+    "place": "hamlet",
+    "population": "21",
+    "population:date": "2025",
+    "ref:idescat": "2503060006901",
+    "ref:ine": "25030000601",
+    "wikidata": "Q4892347",
+    "wikipedia": "ca:Toloriu"
+  }
+},
+{
+  "type": "node",
+  "id": 887024076,
+  "lat": 42.3586107,
+  "lon": 1.6393613,
+  "tags": {
+    "capital": "8",
+    "ele": "1188",
+    "name": "Bar",
+    "name:ca": "Bar",
+    "place": "village",
+    "population": "26",
+    "population:date": "2025",
+    "ref:idescat": "2503060003801",
+    "ref:ine": "25030000301",
+    "wikidata": "Q9165147",
+    "wikipedia": "ca:Bar (el Pont de Bar)"
+  }
+},
+{
+  "type": "node",
+  "id": 915282469,
+  "lat": 42.5304053,
+  "lon": 2.1280741,
+  "tags": {
+    "name": "Els Colls",
+    "name:ca": "Els Colls",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 930678654,
+  "lat": 42.5287446,
+  "lon": 2.1371363,
+  "tags": {
+    "name": "Les Cortals",
+    "name:ca": "els Cortals",
+    "old_name": "els Cortals d'Ovança",
+    "place": "hamlet",
+    "wikidata": "Q54877575",
+    "wikipedia": "ca:Els Cortals (la Llaguna)"
+  }
+},
+{
+  "type": "node",
+  "id": 947221213,
+  "lat": 42.3781028,
+  "lon": 1.8175789,
+  "tags": {
+    "ele": "1039",
+    "name": "Isòvol",
+    "name:ca": "Isòvol",
+    "place": "hamlet",
+    "population": "60",
+    "population:date": "2025",
+    "ref:idescat": "1708490002201",
+    "ref:ine": "17084000201",
+    "wikidata": "Q13747",
+    "wikipedia": "ca:Isòvol"
+  }
+},
+{
+  "type": "node",
+  "id": 947221351,
+  "lat": 42.4178850,
+  "lon": 1.8798183,
+  "tags": {
+    "capital": "8",
+    "ele": "1129",
+    "name": "Bolvir",
+    "name:ca": "Bolvir",
+    "place": "village",
+    "population": "299",
+    "population:date": "2025",
+    "ref:idescat": "1702420002201",
+    "ref:ine": "17024000201",
+    "wikidata": "Q13733",
+    "wikipedia": "ca:Bolvir"
+  }
+},
+{
+  "type": "node",
+  "id": 1003111884,
+  "lat": 42.4324096,
+  "lon": 1.9160917,
+  "tags": {
+    "ele": "1142",
+    "name": "Sant Martí d'Aravó",
+    "name:ca": "Sant Martí d'Aravó",
+    "place": "hamlet",
+    "population": "158",
+    "population:date": "2025",
+    "ref:idescat": "1708280002201",
+    "ref:ine": "17082000201",
+    "wikidata": "Q9333716"
+  }
+},
+{
+  "type": "node",
+  "id": 1035806046,
+  "lat": 42.3544796,
+  "lon": 1.7048785,
+  "tags": {
+    "alt_name": "Montellà de Cadí",
+    "alt_name:ca": "Montellà de Cadí",
+    "ele": "1150",
+    "name": "Montellà",
+    "name:ca": "Montellà",
+    "place": "hamlet",
+    "population": "138",
+    "population:date": "2025",
+    "ref:idescat": "2513990004301",
+    "ref:ine": "25139000401",
+    "wikidata": "Q11785345",
+    "wikipedia": "ca:Montellà"
+  }
+},
+{
+  "type": "node",
+  "id": 1094039169,
+  "lat": 42.4597200,
+  "lon": 1.8922086,
+  "tags": {
+    "name": "Iravals",
+    "name:fr": "Yravals",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 1141516954,
+  "lat": 42.3415541,
+  "lon": 1.5524738,
+  "tags": {
+    "ele": "1265",
+    "name": "Vilanova de Banat",
+    "name:ca": "Vilanova de Banat",
+    "place": "hamlet",
+    "population": "15",
+    "population:date": "2025",
+    "ref:idescat": "2500580007501",
+    "ref:ine": "25005000701",
+    "source": "PNOA;Instituto Geográfico Nacional",
+    "wikidata": "Q9368739",
+    "wikipedia": "ca:Vilanova de Banat"
+  }
+},
+{
+  "type": "node",
+  "id": 1241591259,
+  "lat": 42.4113762,
+  "lon": 1.8838281,
+  "tags": {
+    "ele": "1131",
+    "name": "la Corona",
+    "name:ca": "la Corona",
+    "place": "neighbourhood",
+    "population": "7",
+    "population:date": "2025",
+    "ref:idescat": "1702420006901",
+    "ref:ine": "17024000601",
+    "wikidata": "Q126598690"
+  }
+},
+{
+  "type": "node",
+  "id": 1304039753,
+  "lat": 42.6148017,
+  "lon": 2.0967819,
+  "tags": {
+    "alt_name": "les Cases d'Amunt",
+    "alt_name:ca": "les Cases d'Amunt",
+    "name": "Andorra",
+    "name:ca": "Andorra",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 1337852848,
+  "lat": 42.4511596,
+  "lon": 2.0434926,
+  "tags": {
+    "addr:postcode": "66800",
+    "name": "Vedrinyans",
+    "name:ca": "Vedrinyans",
+    "place": "hamlet",
+    "ref:FR:FANTOIR": "66167B040J",
+    "wikidata": "Q16511656",
+    "wikipedia": "fr:Vedrinyans"
+  }
+},
+{
+  "type": "node",
+  "id": 1341010321,
+  "lat": 42.4885585,
+  "lon": 2.1219294,
+  "tags": {
+    "name": "El Moli",
+    "name:ca": "Molí del Riu",
+    "old_name": "Riufred",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 1367922682,
+  "lat": 42.4079047,
+  "lon": 1.9521361,
+  "tags": {
+    "ele": "1170",
+    "name": "Vilallobent",
+    "name:ca": "Vilallobent",
+    "place": "hamlet",
+    "population": "112",
+    "population:date": "2025",
+    "ref:idescat": "1714110009401",
+    "ref:ine": "17141000901",
+    "wikidata": "Q18008839"
+  }
+},
+{
+  "type": "node",
+  "id": 1367950946,
+  "lat": 42.3334979,
+  "lon": 2.0676904,
+  "tags": {
+    "ele": "1550",
+    "name": "Dòrria",
+    "name:ca": "Dòrria",
+    "place": "hamlet",
+    "population": "12",
+    "population:date": "2025",
+    "ref:idescat": "1720180001701",
+    "ref:ine": "17201000101",
+    "wikidata": "Q17300833"
+  }
+},
+{
+  "type": "node",
+  "id": 1407177913,
+  "lat": 42.3873693,
+  "lon": 1.9101969,
+  "tags": {
+    "name": "Urtx",
+    "name:ca": "Urtx",
+    "place": "hamlet",
+    "population": "79",
+    "population:date": "2025",
+    "ref:idescat": "1706940008101",
+    "ref:ine": "17069000801",
+    "wikidata": "Q613223"
+  }
+},
+{
+  "type": "node",
+  "id": 1460478173,
+  "lat": 42.3654525,
+  "lon": 1.8372016,
+  "tags": {
+    "capital": "8",
+    "ele": "1104",
+    "name": "Prats",
+    "name:ca": "Prats",
+    "place": "village",
+    "population": "129",
+    "population:date": "2025",
+    "ref:idescat": "2517520001702",
+    "ref:ine": "25175000102",
+    "wikidata": "Q13757",
+    "wikipedia": "ca:Prats i Sansor"
+  }
+},
+{
+  "type": "node",
+  "id": 1460478540,
+  "lat": 42.3975832,
+  "lon": 1.8383794,
+  "tags": {
+    "capital": "8",
+    "ele": "1102",
+    "name": "All",
+    "name:ca": "All",
+    "place": "village",
+    "population": "191",
+    "population:date": "2025",
+    "ref:idescat": "1708490001701",
+    "ref:ine": "17084000101",
+    "wikidata": "Q11685443",
+    "wikipedia": "ca:All (Isòvol)"
+  }
+},
+{
+  "type": "node",
+  "id": 1460478591,
+  "lat": 42.3845494,
+  "lon": 1.8998509,
+  "tags": {
+    "capital": "8",
+    "ele": "1149",
+    "name": "el Vilar d'Urtx",
+    "name:ca": "el Vilar d'Urtx",
+    "place": "village",
+    "population": "105",
+    "population:date": "2025",
+    "ref:idescat": "1706940009401",
+    "ref:ine": "17069000901",
+    "wikidata": "Q9252250",
+    "wikipedia": "ca:El Vilar d'Urtx"
+  }
+},
+{
+  "type": "node",
+  "id": 1460478740,
+  "lat": 42.3451931,
+  "lon": 1.8261265,
+  "tags": {
+    "capital": "8",
+    "ele": "1172",
+    "name": "Riu de Cerdanya",
+    "name:ca": "Riu de Cerdanya",
+    "old_name": "Riu de Pendís",
+    "place": "village",
+    "population": "96",
+    "population:date": "2025",
+    "ref:idescat": "2591390001701",
+    "ref:ine": "25913000101",
+    "wikidata": "Q13764",
+    "wikipedia": "ca:Riu de Cerdanya"
+  }
+},
+{
+  "type": "node",
+  "id": 1460478853,
+  "lat": 42.2946353,
+  "lon": 2.1405635,
+  "tags": {
+    "capital": "8",
+    "ele": "1301",
+    "name": "Campelles",
+    "name:ca": "Campelles",
+    "place": "village",
+    "population": "119",
+    "population:date": "2025",
+    "ref:idescat": "1703720002201",
+    "ref:ine": "17037000201",
+    "website": "https://www.campelles.cat/",
+    "wikidata": "Q12240",
+    "wikipedia": "ca:Campelles"
+  }
+},
+{
+  "type": "node",
+  "id": 1463036052,
+  "lat": 42.3129306,
+  "lon": 2.0782906,
+  "tags": {
+    "name": "Nevà",
+    "name:ca": "Nevà",
+    "place": "hamlet",
+    "population": "34",
+    "population:date": "2025",
+    "ref:idescat": "1720180004301",
+    "ref:ine": "17201000401",
+    "wikidata": "Q11938645"
+  }
+},
+{
+  "type": "node",
+  "id": 1463036054,
+  "lat": 42.3188834,
+  "lon": 2.0983211,
+  "tags": {
+    "name": "Planès",
+    "name:ca": "Planès",
+    "place": "hamlet",
+    "population": "41",
+    "population:date": "2025",
+    "ref:idescat": "1713490006901",
+    "ref:ine": "17134000601",
+    "wikidata": "Q21197693"
+  }
+},
+{
+  "type": "node",
+  "id": 1470837894,
+  "lat": 42.3736381,
+  "lon": 1.8871916,
+  "tags": {
+    "capital": "8",
+    "ele": "1158",
+    "name": "Alp",
+    "name:ca": "Alp",
+    "place": "village",
+    "population": "1042",
+    "population:date": "2025",
+    "ref:idescat": "1700620001701",
+    "ref:ine": "17006000101",
+    "wikidata": "Q13731",
+    "wikipedia": "ca:Alp"
+  }
+},
+{
+  "type": "node",
+  "id": 1470838074,
+  "lat": 42.2527659,
+  "lon": 1.8625903,
+  "tags": {
+    "capital": "8",
+    "ele": "787",
+    "name": "Bagà",
+    "name:ca": "Bagà",
+    "place": "village",
+    "population": "1907",
+    "population:date": "2025",
+    "ref:idescat": "0801680001701",
+    "ref:ine": "08016000101",
+    "wikidata": "Q15486",
+    "wikipedia": "ca:Bagà"
+  }
+},
+{
+  "type": "node",
+  "id": 1470838088,
+  "lat": 42.3702061,
+  "lon": 1.7745202,
+  "tags": {
+    "capital": "8",
+    "ele": "1046",
+    "name": "Bellver de Cerdanya",
+    "name:ca": "Bellver de Cerdanya",
+    "name:es": "Bellver de Cerdanya",
+    "old_name:es": "Bellver de Cerdaña",
+    "place": "village",
+    "population": "1564",
+    "population:date": "2025",
+    "ref:idescat": "2505180003801",
+    "ref:ine": "25051000301",
+    "wikidata": "Q13732",
+    "wikipedia": "ca:Bellver de Cerdanya"
+  }
+},
+{
+  "type": "node",
+  "id": 1470838793,
+  "lat": 42.4317966,
+  "lon": 1.9278693,
+  "tags": {
+    "capital": "7",
+    "ele": "1206",
+    "name": "Puigcerdà",
+    "name:ca": "Puigcerdà",
+    "name:lt": "Puigserda",
+    "place": "town",
+    "population": "7909",
+    "population:date": "2025",
+    "ref:idescat": "1714110002201",
+    "ref:ine": "17141000201",
+    "wikidata": "Q13765",
+    "wikipedia": "ca:Puigcerdà"
+  }
+},
+{
+  "type": "node",
+  "id": 1470838805,
+  "lat": 42.3057283,
+  "lon": 2.1678170,
+  "tags": {
+    "capital": "8",
+    "ele": "908",
+    "name": "Ribes de Freser",
+    "name:ca": "Ribes de Freser",
+    "place": "village",
+    "population": "1653",
+    "population:date": "2025",
+    "ref:idescat": "1714500005601",
+    "ref:ine": "17145000501",
+    "website": "https://www.ajribesdefreser.cat/",
+    "wikidata": "Q12330",
+    "wikipedia": "ca:Ribes de Freser"
+  }
+},
+{
+  "type": "node",
+  "id": 1529800229,
+  "lat": 42.4760069,
+  "lon": 1.9692373,
+  "tags": {
+    "name": "Cereja",
+    "name:ca": "Cereja",
+    "place": "hamlet",
+    "population": "49",
+    "population:date": "2025",
+    "ref:idescat": "1709470001701",
+    "ref:ine": "17094000101",
+    "wikidata": "Q4894761",
+    "wikipedia": "ca:Cereja"
+  }
+},
+{
+  "type": "node",
+  "id": 1529800236,
+  "lat": 42.4542120,
+  "lon": 1.9973267,
+  "tags": {
+    "name": "Gorguja Petita",
+    "name:ca": "Gorguja Petita",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 1529800240,
+  "lat": 42.4571878,
+  "lon": 2.0015218,
+  "tags": {
+    "name": "Gorguja",
+    "name:ca": "Gorguja",
+    "place": "hamlet",
+    "population": "19",
+    "population:date": "2025",
+    "ref:idescat": "1709470002201",
+    "ref:ine": "17094000201",
+    "wikidata": "Q1805483",
+    "wikipedia": "ca:Gorguja"
+  }
+},
+{
+  "type": "node",
+  "id": 1576085138,
+  "lat": 42.4583078,
+  "lon": 2.0186010,
+  "tags": {
+    "addr:postcode": "66800",
+    "name": "Rô",
+    "name:ca": "Ro",
+    "place": "hamlet",
+    "ref:FR:FANTOIR": "66167B045P"
+  }
+},
+{
+  "type": "node",
+  "id": 1610815962,
+  "lat": 42.5107314,
+  "lon": 2.0649575,
+  "tags": {
+    "name": "Super Bolquère",
+    "name:ca": "Superbolquera",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2012"
+  }
+},
+{
+  "type": "node",
+  "id": 1612920949,
+  "lat": 42.4425153,
+  "lon": 1.9648866,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "Caldégas",
+    "name:ca": "Càldegues",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2012",
+    "wikidata": "Q11916345",
+    "wikipedia": "ca:Càldegues"
+  }
+},
+{
+  "type": "node",
+  "id": 1612920959,
+  "lat": 42.4454869,
+  "lon": 1.9609962,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "El Moli",
+    "name:ca": "El Molí",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre ; mise à jour : 2012"
+  }
+},
+{
+  "type": "node",
+  "id": 1612920960,
+  "lat": 42.4338377,
+  "lon": 1.9542449,
+  "tags": {
+    "name": "Hix",
+    "name:ca": "Ix",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2012",
+    "wikidata": "Q17182098",
+    "wikipedia": "ca:Ix (Alta Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 1612920963,
+  "lat": 42.4477278,
+  "lon": 1.9665028,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "name": "Onzes",
+    "name:ca": "Oncés",
+    "place": "hamlet",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre;mise à jour : 2009",
+    "wikidata": "Q20108554",
+    "wikipedia": "ca:Oncés"
+  }
+},
+{
+  "type": "node",
+  "id": 1666336345,
+  "lat": 42.3986819,
+  "lon": 1.8012158,
+  "tags": {
+    "name": "Cortàs",
+    "name:1975": "Cortás",
+    "name:ca": "Cortàs",
+    "place": "hamlet",
+    "population": "21",
+    "population:date": "2025",
+    "ref:idescat": "2505180006901",
+    "ref:ine": "25051000601",
+    "wikidata": "Q9196355",
+    "wikipedia": "en:Cortàs"
+  }
+},
+{
+  "type": "node",
+  "id": 1666344189,
+  "lat": 42.4160800,
+  "lon": 1.7935563,
+  "tags": {
+    "name": "Éller",
+    "name:1975": "Éllar",
+    "name:ca": "Éller",
+    "place": "hamlet",
+    "population": "25",
+    "population:date": "2025",
+    "ref:idescat": "2505180007501",
+    "ref:ine": "25051000701",
+    "wikidata": "Q9393623",
+    "wikipedia": "en:Éller"
+  }
+},
+{
+  "type": "node",
+  "id": 1666381324,
+  "lat": 42.4201399,
+  "lon": 1.8628695,
+  "tags": {
+    "alt_name": "Mas de Sallent",
+    "ele": "1161",
+    "name": "la Pleta de Saga",
+    "name:ca": "la Pleta de Saga",
+    "place": "neighbourhood",
+    "population": "30",
+    "population:date": "2025",
+    "ref:idescat": "1707890007501",
+    "ref:ine": "17078000701",
+    "wikidata": "Q11752465"
+  }
+},
+{
+  "type": "node",
+  "id": 1666470880,
+  "lat": 42.4196858,
+  "lon": 1.8690383,
+  "tags": {
+    "name": "la Pleta de Bolvir",
+    "name:ca": "la Pleta de Bolvir",
+    "place": "neighbourhood",
+    "population": "7",
+    "population:date": "2025",
+    "ref:idescat": "1702420009401",
+    "ref:ine": "17024000901",
+    "wikidata": "Q11752464"
+  }
+},
+{
+  "type": "node",
+  "id": 1666613483,
+  "lat": 42.3452435,
+  "lon": 1.8110457,
+  "tags": {
+    "ele": "1132",
+    "name": "Pedra",
+    "name:ca": "Pedra",
+    "place": "hamlet",
+    "population": "22",
+    "population:date": "2025",
+    "ref:idescat": "2505180011599",
+    "ref:ine": "25051001199",
+    "wikidata": "Q744527",
+    "wikipedia": "ca:Pedra (Bellver de Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 1668729387,
+  "lat": 42.3635181,
+  "lon": 1.8096341,
+  "tags": {
+    "name": "Baltarga",
+    "name:ca": "Baltarga",
+    "place": "hamlet",
+    "population": "67",
+    "population:date": "2025",
+    "ref:idescat": "2505180002201",
+    "ref:ine": "25051000201",
+    "wikidata": "Q9164729",
+    "wikipedia": "ca:Baltarga"
+  }
+},
+{
+  "type": "node",
+  "id": 1668786756,
+  "lat": 42.4014808,
+  "lon": 1.7739752,
+  "tags": {
+    "name": "Ordèn",
+    "name:ca": "Ordèn",
+    "name:de": "Ordèn",
+    "name:en": "Ordèn",
+    "name:es": "Ordèn",
+    "name:fr": "Ordèn",
+    "name:it": "Ordèn",
+    "place": "hamlet",
+    "population": "10",
+    "population:date": "2025",
+    "ref:idescat": "2505180010801",
+    "ref:ine": "25051001001",
+    "wikidata": "Q67447022",
+    "wikipedia": "ca:Ordèn"
+  }
+},
+{
+  "type": "node",
+  "id": 1668786768,
+  "lat": 42.4035225,
+  "lon": 1.7655132,
+  "tags": {
+    "name": "Talltendre",
+    "name:ca": "Talltendre",
+    "place": "hamlet",
+    "population": "14",
+    "population:date": "2025",
+    "ref:idescat": "2505180019201",
+    "ref:ine": "25051001901",
+    "wikidata": "Q9355371",
+    "wikipedia": "ca:Talltendre"
+  }
+},
+{
+  "type": "node",
+  "id": 1668790951,
+  "lat": 42.3881272,
+  "lon": 1.7186130,
+  "tags": {
+    "name": "Ardòvol",
+    "name:ca": "Ardòvol",
+    "place": "hamlet",
+    "population": "7",
+    "population:date": "2025",
+    "ref:idescat": "2517900001799",
+    "ref:ine": "25179000199",
+    "wikidata": "Q9159374"
+  }
+},
+{
+  "type": "node",
+  "id": 1675959332,
+  "lat": 42.4810456,
+  "lon": 1.9572133,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66760",
+    "capital": "8",
+    "name": "Angoustrine-Villeneuve-des-Escaldes",
+    "name:ca": "Angostrina i Vilanova de les Escaldes",
+    "name:fr": "Angoustrine-Villeneuve-des-Escaldes",
+    "place": "village",
+    "population": "554",
+    "population:date": "2021",
+    "source:population": "INSEE 2024",
+    "wikidata": "Q736003",
+    "wikipedia": "fr:Angoustrine-Villeneuve-des-Escaldes"
+  }
+},
+{
+  "type": "node",
+  "id": 1675959342,
+  "lat": 42.4965705,
+  "lon": 2.0416766,
+  "tags": {
+    "addr:country": "FR",
+    "addr:postcode": "66120",
+    "alt_name": "Font-Romeu",
+    "alt_name:ca": "Font-Romeu",
+    "alt_name:fr": "Font-Romeu",
+    "capital": "8",
+    "name": "Font-Romeu-Odeillo-Via",
+    "name:ca": "Font-romeu, Odelló i Vià",
+    "name:es": "Font-Romeu-Odeillo-Via",
+    "name:fr": "Font-Romeu-Odeillo-Via",
+    "place": "village",
+    "population": "1780",
+    "population:date": "2021",
+    "source": "cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre. Mise à jour : 2009",
+    "source:population": "INSEE 2024",
+    "website": "https://www.font-romeu.fr/",
+    "wikidata": "Q458715",
+    "wikipedia": "fr:Font-Romeu-Odeillo-Via"
+  }
+},
+{
+  "type": "node",
+  "id": 1709949887,
+  "lat": 42.3421371,
+  "lon": 2.1842587,
+  "tags": {
+    "ele": "1354",
+    "name": "Serrat",
+    "name:ca": "Serrat",
+    "place": "hamlet",
+    "population": "24",
+    "population:date": "2025",
+    "ref:idescat": "1704330006901",
+    "ref:ine": "17043000601",
+    "wikidata": "Q20107026"
+  }
+},
+{
+  "type": "node",
+  "id": 1742748460,
+  "lat": 42.3974530,
+  "lon": 1.9201753,
+  "tags": {
+    "name": "Queixans",
+    "name:ca": "Queixans",
+    "place": "hamlet",
+    "population": "184",
+    "population:date": "2025",
+    "ref:idescat": "1706940001701",
+    "ref:ine": "17069000101",
+    "wikidata": "Q11832886"
+  }
+},
+{
+  "type": "node",
+  "id": 1775869052,
+  "lat": 42.4037727,
+  "lon": 1.8993816,
+  "tags": {
+    "name": "Talltorta",
+    "name:ca": "Talltorta",
+    "place": "hamlet",
+    "population": "17",
+    "population:date": "2025",
+    "ref:idescat": "1702420003801",
+    "ref:ine": "17024000301",
+    "wikidata": "Q9355372",
+    "wikipedia": "ca:Talltorta"
+  }
+},
+{
+  "type": "node",
+  "id": 1823177829,
+  "lat": 42.3855225,
+  "lon": 1.8505170,
+  "tags": {
+    "name": "Sanavastre",
+    "name:ca": "Sanavastre",
+    "place": "hamlet",
+    "population": "76",
+    "population:date": "2025",
+    "ref:idescat": "1706170003801",
+    "ref:ine": "17061000301",
+    "wikidata": "Q9333505"
+  }
+},
+{
+  "type": "node",
+  "id": 1871609201,
+  "lat": 42.3179640,
+  "lon": 2.1355952,
+  "tags": {
+    "name": "Ventolà",
+    "name:ca": "Ventolà",
+    "place": "hamlet",
+    "wikidata": "Q67150590"
+  }
+},
+{
+  "type": "node",
+  "id": 1962427867,
+  "lat": 42.2852746,
+  "lon": 1.8483879,
+  "tags": {
+    "name": "Gréixer",
+    "name:ca": "Gréixer",
+    "place": "hamlet",
+    "population": "3",
+    "source:population": "https://www.poblesabandonats.cat/fitxes/1286#",
+    "wikidata": "Q19831002"
+  }
+},
+{
+  "type": "node",
+  "id": 2006444160,
+  "lat": 42.3795189,
+  "lon": 1.6232733,
+  "tags": {
+    "name": "Aristot",
+    "name:ca": "Aristot",
+    "place": "hamlet",
+    "population": "28",
+    "population:date": "2025",
+    "ref:idescat": "2503060001701",
+    "ref:ine": "25030000101",
+    "wikidata": "Q629021",
+    "wikipedia": "ca:Aristot"
+  }
+},
+{
+  "type": "node",
+  "id": 2008534372,
+  "lat": 42.3751536,
+  "lon": 1.6880367,
+  "tags": {
+    "name": "Travesseres",
+    "name:ca": "Travesseres",
+    "place": "hamlet",
+    "population": "32",
+    "population:date": "2025",
+    "ref:idescat": "2512720004301",
+    "ref:ine": "25127000401",
+    "wikidata": "Q9361376",
+    "wikipedia": "ca:Travesseres"
+  }
+},
+{
+  "type": "node",
+  "id": 2008803870,
+  "lat": 42.4189117,
+  "lon": 1.9451488,
+  "tags": {
+    "name": "Age",
+    "name:ca": "Age",
+    "old_name": "Aja",
+    "place": "hamlet",
+    "population": "113",
+    "population:date": "2025",
+    "ref:idescat": "1714110008101",
+    "ref:ine": "17141000801",
+    "wikidata": "Q11904283",
+    "wikipedia": "ca:Age"
+  }
+},
+{
+  "type": "node",
+  "id": 2010348805,
+  "lat": 42.4444000,
+  "lon": 1.9012025,
+  "tags": {
+    "name": "Saneja",
+    "name:ca": "Saneja",
+    "place": "hamlet",
+    "population": "113",
+    "population:date": "2025",
+    "ref:idescat": "1708280004301",
+    "ref:ine": "17082000401",
+    "wikidata": "Q9333568"
+  }
+},
+{
+  "type": "node",
+  "id": 2103974823,
+  "lat": 42.5125981,
+  "lon": 2.0462881,
+  "tags": {
+    "name": "L'Ermitage",
+    "name:ca": "Ermitatge de Font-romeu",
+    "place": "hamlet",
+    "wikidata": "Q3056738",
+    "wikipedia": "ca:Ermitatge de Font-romeu"
+  }
+},
+{
+  "type": "node",
+  "id": 2125730238,
+  "lat": 42.5105107,
+  "lon": 1.5592332,
+  "tags": {
+    "name": "Engolasters",
+    "name:ca": "Engolasters",
+    "name:ru": "Энголастерс",
+    "place": "village",
+    "wikidata": "Q746899",
+    "wikipedia": "ca:Engolasters"
+  }
+},
+{
+  "type": "node",
+  "id": 2156103870,
+  "lat": 42.5677137,
+  "lon": 2.1080976,
+  "tags": {
+    "name": "Le Lac",
+    "name:ca": "El Llac",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2160801237,
+  "lat": 42.3369926,
+  "lon": 2.1651684,
+  "tags": {
+    "name": "Vilamanya",
+    "name:ca": "Vilamanya",
+    "place": "neighbourhood",
+    "population": "2",
+    "population:date": "2025",
+    "ref:idescat": "1704330007599",
+    "ref:ine": "17043000799",
+    "wikidata": "Q21858029"
+  }
+},
+{
+  "type": "node",
+  "id": 2160801238,
+  "lat": 42.3557479,
+  "lon": 2.1650596,
+  "tags": {
+    "name": "la Ruïra",
+    "name:ca": "la Ruïra",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2161105769,
+  "lat": 42.2782742,
+  "lon": 2.1466085,
+  "tags": {
+    "name": "el Baell",
+    "name:ca": "el Baell",
+    "place": "hamlet",
+    "population": "38",
+    "population:date": "2025",
+    "ref:idescat": "1703720001701",
+    "ref:ine": "17037000101",
+    "wikidata": "Q66987823"
+  }
+},
+{
+  "type": "node",
+  "id": 2161330328,
+  "lat": 42.3263557,
+  "lon": 2.1663937,
+  "tags": {
+    "name": "Batet",
+    "name:ca": "Batet",
+    "place": "hamlet",
+    "population": "18",
+    "population:date": "2025",
+    "ref:idescat": "1714500002201",
+    "ref:ine": "17145000201",
+    "wikidata": "Q11908805",
+    "wikipedia": "ca:Batet"
+  }
+},
+{
+  "type": "node",
+  "id": 2185507195,
+  "lat": 42.4301445,
+  "lon": 1.8479750,
+  "tags": {
+    "name": "Niula",
+    "name:ca": "Niula",
+    "place": "hamlet",
+    "population": "1",
+    "population:date": "2025",
+    "ref:idescat": "1707890009401",
+    "ref:ine": "17078000901",
+    "wikidata": "Q17183553"
+  }
+},
+{
+  "type": "node",
+  "id": 2186955442,
+  "lat": 42.4123452,
+  "lon": 1.8256657,
+  "tags": {
+    "name": "Gréixer",
+    "name:ca": "Gréixer",
+    "place": "hamlet",
+    "population": "39",
+    "population:date": "2025",
+    "ref:idescat": "1707890001701",
+    "ref:ine": "17078000101",
+    "wikidata": "Q11702860",
+    "wikipedia": "ca:Gréixer"
+  }
+},
+{
+  "type": "node",
+  "id": 2187112642,
+  "lat": 42.4267244,
+  "lon": 1.9039136,
+  "tags": {
+    "name": "Sant Martí de Cerdanya",
+    "name:ca": "Sant Martí de Cerdanya",
+    "place": "neighbourhood",
+    "population": "93",
+    "population:date": "2025",
+    "ref:idescat": "1708280003801",
+    "ref:ine": "17082000301",
+    "wikidata": "Q9333717"
+  }
+},
+{
+  "type": "node",
+  "id": 2242350728,
+  "lat": 42.4968159,
+  "lon": 2.0929901,
+  "tags": {
+    "name": "La Perche",
+    "name:ca": "la Perxa",
+    "place": "hamlet",
+    "source": "Bing;cadastre-dgi-fr source : Direction Générale des Impôts - Cadastre. Mise à jour : 2013",
+    "wikidata": "Q56244304",
+    "wikipedia": "ca:La Perxa"
+  }
+},
+{
+  "type": "node",
+  "id": 2291940676,
+  "lat": 42.3934631,
+  "lon": 1.8159644,
+  "tags": {
+    "name": "Olopte",
+    "name:ca": "Olopte",
+    "place": "hamlet",
+    "population": "51",
+    "population:date": "2025",
+    "ref:idescat": "1708490003801",
+    "ref:ine": "17084000301",
+    "wikidata": "Q11798082",
+    "wikipedia": "ca:Olopte"
+  }
+},
+{
+  "type": "node",
+  "id": 2388348426,
+  "lat": 42.4020481,
+  "lon": 1.9328456,
+  "tags": {
+    "ele": "1136",
+    "name": "les Pereres",
+    "name:ca": "les Pereres",
+    "place": "hamlet",
+    "population": "17",
+    "population:date": "2025",
+    "ref:idescat": "1706940006901",
+    "ref:ine": "17069000601",
+    "wikidata": "Q661483",
+    "wikipedia": "ca:Les Pereres"
+  }
+},
+{
+  "type": "node",
+  "id": 2541323910,
+  "lat": 42.3243575,
+  "lon": 2.0475812,
+  "tags": {
+    "name": "Fornells de la Muntanya",
+    "name:ca": "Fornells de la Muntanya",
+    "place": "hamlet",
+    "population": "35",
+    "population:date": "2025",
+    "ref:idescat": "1720180003801",
+    "ref:ine": "17201000301",
+    "wikidata": "Q67150704"
+  }
+},
+{
+  "type": "node",
+  "id": 2612088736,
+  "lat": 42.5040922,
+  "lon": 2.0787993,
+  "tags": {
+    "name": "Lotissement El Prat",
+    "name:ca": "El Prat",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2651650156,
+  "lat": 42.3809799,
+  "lon": 1.6658814,
+  "tags": {
+    "name": "Músser",
+    "name:ca": "Músser",
+    "place": "hamlet",
+    "population": "37",
+    "population:date": "2025",
+    "ref:idescat": "2512720003801",
+    "ref:ine": "25127000301",
+    "wikidata": "Q11787831",
+    "wikipedia": "ca:Músser"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163958,
+  "lat": 42.4754159,
+  "lon": 1.8742972,
+  "tags": {
+    "alt_name": "Riuters",
+    "name": "Riutès",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163959,
+  "lat": 42.4793743,
+  "lon": 1.8625860,
+  "tags": {
+    "name": "Quers",
+    "name:ca": "Quers",
+    "name:fr": "Quès",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163960,
+  "lat": 42.4942975,
+  "lon": 1.8501580,
+  "tags": {
+    "name": "Cortvassill",
+    "name:ca": "Cortvassill",
+    "name:fr": "Courbassil",
+    "place": "hamlet",
+    "wikidata": "Q11915781",
+    "wikipedia": "ca:Cortvassill"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163961,
+  "lat": 42.4981691,
+  "lon": 1.8439917,
+  "tags": {
+    "name": "Carol",
+    "name:ca": "Querol",
+    "place": "hamlet",
+    "wikidata": "Q17184177",
+    "wikipedia": "ca:Querol (Alta Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163962,
+  "lat": 42.4814353,
+  "lon": 1.9081985,
+  "tags": {
+    "name": "Brangolí",
+    "name:ca": "Brangolí",
+    "name:fr": "Brangoly",
+    "place": "hamlet",
+    "wikidata": "Q11909943",
+    "wikipedia": "ca:Brangolí"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163963,
+  "lat": 42.4826306,
+  "lon": 1.9016663,
+  "tags": {
+    "name": "Fanès",
+    "name:ca": "Feners",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163964,
+  "lat": 42.4876355,
+  "lon": 1.9529467,
+  "tags": {
+    "name": "Les Escaldes",
+    "name:ca": "Les Escaldes",
+    "place": "hamlet",
+    "wikidata": "Q61871587",
+    "wikipedia": "ca:Les Escaldes (Vilanova de les Escaldes)"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163965,
+  "lat": 42.4859198,
+  "lon": 1.9660008,
+  "tags": {
+    "name": "La Part Petita",
+    "name:ca": "La Part Petita",
+    "place": "hamlet",
+    "wikidata": "Q61867932",
+    "wikipedia": "ca:La Part Petita"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163976,
+  "lat": 42.4405869,
+  "lon": 2.0170290,
+  "tags": {
+    "name": "Llous",
+    "name:ca": "Lluç",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2989163977,
+  "lat": 42.4398298,
+  "lon": 1.9950715,
+  "tags": {
+    "name": "Palau",
+    "name:ca": "Palau de Santa Llocaia",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 2990624556,
+  "lat": 42.4577492,
+  "lon": 2.0517800,
+  "tags": {
+    "name": "Rohet",
+    "name:ca": "Roet",
+    "place": "hamlet",
+    "wikidata": "Q63384623",
+    "wikipedia": "ca:Roet"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854943,
+  "lat": 42.3846284,
+  "lon": 1.8911582,
+  "tags": {
+    "name": "Escadarcs",
+    "name:ca": "Escadarcs",
+    "place": "hamlet",
+    "population": "35",
+    "population:date": "2025",
+    "ref:idescat": "1706940002201",
+    "ref:ine": "17069000201",
+    "wikidata": "Q9254926"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854944,
+  "lat": 42.3860476,
+  "lon": 1.8861263,
+  "tags": {
+    "name": "Estoll",
+    "name:ca": "Estoll",
+    "place": "hamlet",
+    "population": "36",
+    "population:date": "2025",
+    "ref:idescat": "1706940004301",
+    "ref:ine": "17069000401",
+    "wikidata": "Q11010682",
+    "wikipedia": "ca:Estoll"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854945,
+  "lat": 42.3972537,
+  "lon": 1.8813000,
+  "tags": {
+    "name": "Soriguerola",
+    "name:ca": "Soriguerola",
+    "place": "hamlet",
+    "population": "31",
+    "population:date": "2025",
+    "ref:idescat": "1706940007501",
+    "ref:ine": "17069000701",
+    "wikidata": "Q9339672",
+    "wikipedia": "ca:Soriguerola"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854946,
+  "lat": 42.4159153,
+  "lon": 1.6957548,
+  "tags": {
+    "name": "Viliella",
+    "name:ca": "Viliella",
+    "place": "hamlet",
+    "population": "25",
+    "population:date": "2025",
+    "ref:idescat": "2512720005601",
+    "ref:ine": "25127000501",
+    "wikidata": "Q9368754",
+    "wikipedia": "ca:Viliella"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854947,
+  "lat": 42.3689817,
+  "lon": 1.8233743,
+  "tags": {
+    "name": "Sansor",
+    "name:ca": "Sansor",
+    "place": "hamlet",
+    "population": "0",
+    "population:date": "2025",
+    "ref:idescat": "2517520002299",
+    "ref:ine": "25175000299",
+    "wikidata": "Q9333704"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854948,
+  "lat": 42.3700363,
+  "lon": 1.8466612,
+  "tags": {
+    "ele": "1116",
+    "name": "el Pla",
+    "name:ca": "el Pla",
+    "place": "hamlet",
+    "population": "108",
+    "population:date": "2025",
+    "ref:idescat": "2517520004301",
+    "ref:ine": "25175000401",
+    "wikidata": "Q9252225"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854949,
+  "lat": 42.3659327,
+  "lon": 1.8579790,
+  "tags": {
+    "ele": "1133",
+    "name": "Tartera",
+    "name:ca": "Tartera",
+    "place": "neighbourhood",
+    "population": "15",
+    "population:date": "2025",
+    "ref:idescat": "1706170005601",
+    "ref:ine": "17061000501",
+    "wikidata": "Q126681320"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854950,
+  "lat": 42.3758742,
+  "lon": 1.8660365,
+  "tags": {
+    "name": "Mosoll",
+    "name:ca": "Mosoll",
+    "place": "hamlet",
+    "population": "14",
+    "population:date": "2025",
+    "ref:idescat": "1706170002201",
+    "ref:ine": "17061000201",
+    "wikidata": "Q593287"
+  }
+},
+{
+  "type": "node",
+  "id": 3038854951,
+  "lat": 42.4464781,
+  "lon": 1.9386448,
+  "tags": {
+    "name": "Rigolisa",
+    "name:ca": "Rigolisa",
+    "place": "hamlet",
+    "population": "43",
+    "population:date": "2025",
+    "ref:idescat": "1714110003899",
+    "ref:ine": "17141000399",
+    "wikidata": "Q67150559"
+  }
+},
+{
+  "type": "node",
+  "id": 3121987115,
+  "lat": 42.2704185,
+  "lon": 1.8508697,
+  "tags": {
+    "name": "Riugréixer",
+    "name:ca": "Riugréixer",
+    "place": "hamlet",
+    "wikidata": "Q67131268"
+  }
+},
+{
+  "type": "node",
+  "id": 3146973438,
+  "lat": 42.2774574,
+  "lon": 2.1863809,
+  "tags": {
+    "name": "Bruguera",
+    "name:ca": "Bruguera",
+    "place": "hamlet",
+    "population": "62",
+    "population:date": "2025",
+    "ref:idescat": "1714500003801",
+    "ref:ine": "17145000301",
+    "wikidata": "Q11910031",
+    "wikipedia": "ca:Bruguera (Ribes de Freser)"
+  }
+},
+{
+  "type": "node",
+  "id": 3688137544,
+  "lat": 42.2562660,
+  "lon": 2.1948335,
+  "tags": {
+    "name": "Sant Julià de Saltor",
+    "name:ca": "Sant Julià de Saltor",
+    "place": "hamlet",
+    "population": "4",
+    "population:date": "2025",
+    "ref:idescat": "1711220002299",
+    "ref:ine": "17112000299",
+    "wikidata": "Q67150401"
+  }
+},
+{
+  "type": "node",
+  "id": 3717477984,
+  "lat": 42.2791572,
+  "lon": 2.1851664,
+  "tags": {
+    "name": "la Gonàs",
+    "name:ca": "la Gonàs",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3940604188,
+  "lat": 42.5599673,
+  "lon": 1.6848967,
+  "tags": {
+    "name": "les Bordes d'Envalira",
+    "place": "village"
+  }
+},
+{
+  "type": "node",
+  "id": 4176096606,
+  "lat": 42.2771108,
+  "lon": 2.0256278,
+  "tags": {
+    "name": "Cal Ros",
+    "name:ca": "Cal Ros",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4194765684,
+  "lat": 42.3873341,
+  "lon": 1.5822260,
+  "tags": {
+    "name": "Castellnou de Carcolze",
+    "name:ca": "Castellnou de Carcolze",
+    "place": "hamlet",
+    "population": "16",
+    "population:date": "2025",
+    "ref:idescat": "2503060004301",
+    "ref:ine": "25030000401",
+    "wikidata": "Q9185131",
+    "wikipedia": "ca:Castellnou de Carcolze"
+  }
+},
+{
+  "type": "node",
+  "id": 4394599302,
+  "lat": 42.3614710,
+  "lon": 1.5890236,
+  "tags": {
+    "ele": "802",
+    "name": "el Pont d'Arsèguel",
+    "name:ca": "el Pont d'Arsèguel",
+    "place": "hamlet",
+    "population": "17",
+    "population:date": "2025",
+    "ref:idescat": "2503280002299",
+    "ref:ine": "25032000299",
+    "wikidata": "Q66987565"
+  }
+},
+{
+  "type": "node",
+  "id": 5043080439,
+  "lat": 42.4115726,
+  "lon": 1.8472085,
+  "tags": {
+    "capital": "8",
+    "ele": "1135",
+    "name": "Ger",
+    "name:ca": "Ger",
+    "place": "village",
+    "population": "371",
+    "population:date": "2025",
+    "ref:idescat": "1707890002201",
+    "ref:ine": "17078000201",
+    "website": "https://www.ajger.cat/",
+    "wikidata": "Q13749",
+    "wikipedia": "ca:Ger"
+  }
+},
+{
+  "type": "node",
+  "id": 5043080440,
+  "lat": 42.4133286,
+  "lon": 1.8548551,
+  "tags": {
+    "name": "la Devesa de Saga",
+    "name:ca": "la Devesa de Saga",
+    "place": "hamlet",
+    "population": "4",
+    "population:date": "2025",
+    "ref:idescat": "1707890006901",
+    "ref:ine": "17078000601",
+    "wikidata": "Q11752434"
+  }
+},
+{
+  "type": "node",
+  "id": 5043080441,
+  "lat": 42.4162500,
+  "lon": 1.8596660,
+  "tags": {
+    "name": "Saga",
+    "name:ca": "Saga",
+    "place": "hamlet",
+    "population": "30",
+    "population:date": "2025",
+    "ref:idescat": "1707890005601",
+    "ref:ine": "17078000501",
+    "wikidata": "Q4411375"
+  }
+},
+{
+  "type": "node",
+  "id": 5046582578,
+  "lat": 42.3522214,
+  "lon": 1.7636444,
+  "tags": {
+    "name": "Pi",
+    "name:ca": "Pi",
+    "place": "hamlet",
+    "population": "127",
+    "population:date": "2025",
+    "ref:idescat": "2505180012001",
+    "ref:ine": "25051001201",
+    "wikidata": "Q764663",
+    "wikipedia": "ca:Pi (Bellver de Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 5333207826,
+  "lat": 42.3520412,
+  "lon": 1.8534065,
+  "tags": {
+    "capital": "8",
+    "ele": "1264",
+    "loc_name": "Grús",
+    "name": "Urús",
+    "name:ca": "Urús",
+    "old_name": "Grús",
+    "place": "village",
+    "population": "180",
+    "population:date": "2025",
+    "ref:idescat": "1720600001701",
+    "ref:ine": "17206000101",
+    "website": "https://webspobles.ddgi.cat/sites/urus",
+    "wikidata": "Q13761",
+    "wikipedia": "ca:Urús"
+  }
+},
+{
+  "type": "node",
+  "id": 5602413788,
+  "lat": 42.3148273,
+  "lon": 2.1029743,
+  "tags": {
+    "capital": "8",
+    "name": "Planoles",
+    "name:ca": "Planoles",
+    "place": "village",
+    "population": "219",
+    "population:date": "2025",
+    "ref:idescat": "1713490007501",
+    "ref:ine": "17134000701",
+    "wikidata": "Q12318",
+    "wikipedia": "ca:Planoles"
+  }
+},
+{
+  "type": "node",
+  "id": 6118271058,
+  "lat": 42.5013060,
+  "lon": 2.0823177,
+  "tags": {
+    "name": "Les Esclosetes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6312742113,
+  "lat": 42.4973204,
+  "lon": 1.5725423,
+  "tags": {
+    "description": "UNESCO World Cultur Heritage",
+    "name": "Ràmio",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 6533776954,
+  "lat": 42.4981805,
+  "lon": 1.5601251,
+  "tags": {
+    "description": "UNESCO World Cultural heritage",
+    "ele": "1470",
+    "name": "Entremesaigües",
+    "place": "hamlet",
+    "population": "0",
+    "source": "local knowledge;aerial imagery"
+  }
+},
+{
+  "type": "node",
+  "id": 6733266335,
+  "lat": 42.2826009,
+  "lon": 2.0165927,
+  "tags": {
+    "capital": "8",
+    "ele": "1397",
+    "name": "Castellar de n'Hug",
+    "name:ca": "Castellar de n'Hug",
+    "name:es": "Castellar de n'Hug",
+    "place": "village",
+    "population": "162",
+    "population:date": "2025",
+    "ref:idescat": "0805220001701",
+    "ref:ine": "08052000101",
+    "wikidata": "Q15493",
+    "wikipedia": "ca:Castellar de n'Hug"
+  }
+},
+{
+  "type": "node",
+  "id": 6835281785,
+  "lat": 42.3204304,
+  "lon": 1.6620469,
+  "tags": {
+    "name": "Estana",
+    "name:ca": "Estana",
+    "place": "hamlet",
+    "population": "0",
+    "population:date": "2025",
+    "ref:idescat": "2513990002201",
+    "ref:ine": "25139000201",
+    "wikidata": "Q11697146",
+    "wikipedia": "ca:Estana"
+  }
+},
+{
+  "type": "node",
+  "id": 7014686673,
+  "lat": 42.2650687,
+  "lon": 1.8230716,
+  "tags": {
+    "name": "Faia",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 7114351002,
+  "lat": 42.3585036,
+  "lon": 1.7361259,
+  "tags": {
+    "name": "Santa Eugènia de Nerellà",
+    "name:ca": "Santa Eugènia de Nerellà",
+    "place": "neighbourhood",
+    "population": "20",
+    "population:date": "2025",
+    "ref:idescat": "2505180016799",
+    "ref:ine": "25051001699",
+    "wikidata": "Q9333734",
+    "wikipedia": "en:Santa Eugènia de Nerellà"
+  }
+},
+{
+  "type": "node",
+  "id": 7114362776,
+  "lat": 42.3417002,
+  "lon": 1.7751867,
+  "tags": {
+    "ele": "1245",
+    "name": "Santa Magdalena",
+    "name:ca": "Santa Magdalena",
+    "place": "neighbourhood",
+    "population": "13",
+    "population:date": "2025",
+    "ref:idescat": "2505180017399",
+    "ref:ine": "25051001799",
+    "wikidata": "Q9333740",
+    "wikipedia": "ca:Santa Magdalena de Talló"
+  }
+},
+{
+  "type": "node",
+  "id": 7114362777,
+  "lat": 42.3488017,
+  "lon": 1.7440626,
+  "tags": {
+    "name": "Nas",
+    "name:ca": "Nas",
+    "place": "neighbourhood",
+    "population": "30",
+    "population:date": "2025",
+    "ref:idescat": "2505180008101",
+    "ref:ine": "25051000801",
+    "wikidata": "Q11789827",
+    "wikipedia": "en:Nas (Bellver de Cerdaña)"
+  }
+},
+{
+  "type": "node",
+  "id": 7114362778,
+  "lat": 42.3549349,
+  "lon": 1.7429636,
+  "tags": {
+    "name": "Olià",
+    "name:ca": "Olià",
+    "place": "neighbourhood",
+    "population": "38",
+    "population:date": "2025",
+    "ref:idescat": "2505180009401",
+    "ref:ine": "25051000901",
+    "wikidata": "Q25416543",
+    "wikipedia": "ca:Olià"
+  }
+},
+{
+  "type": "node",
+  "id": 7114418031,
+  "lat": 42.3630549,
+  "lon": 1.7817247,
+  "tags": {
+    "name": "Talló",
+    "name:ca": "Talló",
+    "place": "hamlet",
+    "population": "33",
+    "population:date": "2025",
+    "ref:idescat": "2505180018901",
+    "ref:ine": "25051001801",
+    "wikidata": "Q9355375",
+    "wikipedia": "en:Talló"
+  }
+},
+{
+  "type": "node",
+  "id": 7114418032,
+  "lat": 42.3667875,
+  "lon": 1.7869296,
+  "tags": {
+    "name": "Riu de Santa Maria",
+    "name:ca": "Riu de Santa Maria",
+    "place": "neighbourhood",
+    "population": "108",
+    "population:date": "2025",
+    "ref:idescat": "2505180014101",
+    "ref:ine": "25051001401",
+    "wikidata": "Q9310620"
+  }
+},
+{
+  "type": "node",
+  "id": 7321317935,
+  "lat": 42.3560893,
+  "lon": 1.8056544,
+  "tags": {
+    "name": "Beders",
+    "name:ca": "Beders",
+    "place": "hamlet",
+    "population": "26",
+    "population:date": "2025",
+    "ref:idescat": "2505180001701",
+    "ref:ine": "25051000101",
+    "wikidata": "Q8245558",
+    "wikipedia": "ca:Beders"
+  }
+},
+{
+  "type": "node",
+  "id": 7321317942,
+  "lat": 42.3538879,
+  "lon": 1.7844640,
+  "tags": {
+    "name": "Coborriu de Bellver",
+    "name:ca": "Coborriu de Bellver",
+    "place": "hamlet",
+    "population": "0",
+    "population:date": "2025",
+    "ref:idescat": "2505180005699",
+    "ref:ine": "25051000599",
+    "wikidata": "Q11691277",
+    "wikipedia": "ca:Coborriu de Bellver"
+  }
+},
+{
+  "type": "node",
+  "id": 7653128407,
+  "lat": 42.2525833,
+  "lon": 1.8913087,
+  "tags": {
+    "name": "Brocà",
+    "name:ca": "Brocà",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 8613327956,
+  "lat": 42.3721732,
+  "lon": 1.6047661,
+  "tags": {
+    "name": "el Pont de Bar",
+    "name:ca": "el Pont de Bar",
+    "place": "hamlet",
+    "population": "22",
+    "population:date": "2025",
+    "ref:idescat": "2503060005601",
+    "ref:ine": "25030000501",
+    "wikidata": "Q126616322"
+  }
+},
+{
+  "type": "node",
+  "id": 8900465349,
+  "lat": 42.4981887,
+  "lon": 1.9945731,
+  "tags": {
+    "name": "Veïnat de Baix",
+    "name:ca": "Veïnat de Baix",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8996154278,
+  "lat": 42.3121630,
+  "lon": 2.1492844,
+  "tags": {
+    "name": "Roques Blanques",
+    "name:ca": "Roques Blanques",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8996290806,
+  "lat": 42.3713353,
+  "lon": 1.6190853,
+  "tags": {
+    "name": "el Pont de Bar Vell",
+    "name:ca": "el Pont de Bar Vell",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9679528916,
+  "lat": 42.4184670,
+  "lon": 1.9283618,
+  "tags": {
+    "ele": "1126",
+    "name": "Sant Marc",
+    "name:ca": "Sant Marc",
+    "place": "hamlet",
+    "population": "267",
+    "population:date": "2025",
+    "ref:idescat": "1714110004399",
+    "ref:ine": "17141000499",
+    "wikidata": "Q67150557"
+  }
+},
+{
+  "type": "node",
+  "id": 9753977756,
+  "lat": 42.5118459,
+  "lon": 1.5633317,
+  "tags": {
+    "name": "Bordes d'Engolasters",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 9753977757,
+  "lat": 42.5093027,
+  "lon": 1.5598934,
+  "tags": {
+    "name": "Les Cases del Vilar",
+    "name:ca": "Les Cases del Vilar",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 9753977758,
+  "lat": 42.5122374,
+  "lon": 1.5573950,
+  "tags": {
+    "name": "Bordes del Vilar",
+    "name:ca": "Bordes del Vilar",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658589,
+  "lat": 42.5038985,
+  "lon": 2.1198585,
+  "tags": {
+    "alt_name": "Las Moulines",
+    "name": "Hameau des Moulins",
+    "name:ca": "Els Molins",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658590,
+  "lat": 42.5046017,
+  "lon": 2.1139008,
+  "tags": {
+    "name": "Ple Sol",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658591,
+  "lat": 42.4971411,
+  "lon": 2.0913736,
+  "tags": {
+    "name": "Lotissement Patau",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658606,
+  "lat": 42.5011135,
+  "lon": 2.1026292,
+  "tags": {
+    "name": "Lotissement Las Fustes",
+    "name:ca": "Les Fustes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658607,
+  "lat": 42.5015446,
+  "lon": 2.1042922,
+  "tags": {
+    "name": "Lotissement Les Lupins",
+    "name:ca": "Els Tramucs",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658608,
+  "lat": 42.5014616,
+  "lon": 2.1077174,
+  "tags": {
+    "name": "Lotissement Les Mélèzes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658609,
+  "lat": 42.5014200,
+  "lon": 2.1092945,
+  "tags": {
+    "name": "Les Artigues",
+    "name:ca": "Les Artigues",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162658610,
+  "lat": 42.5015347,
+  "lon": 2.1111184,
+  "tags": {
+    "name": "Lotissement Bourre",
+    "name:ca": "Els Isards",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162661737,
+  "lat": 42.5032531,
+  "lon": 2.1128994,
+  "tags": {
+    "name": "Lotissement Fauveau",
+    "name:ca": "Els Cérvols",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10162661751,
+  "lat": 42.5041054,
+  "lon": 2.1151847,
+  "tags": {
+    "name": "Lotissement Les Marmottes",
+    "name:ca": "Les Marmotes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10177147794,
+  "lat": 42.5061540,
+  "lon": 2.1234003,
+  "tags": {
+    "name": "Le Casteillas",
+    "name:ca": "El Castellàs",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10177147795,
+  "lat": 42.5012658,
+  "lon": 2.1067652,
+  "tags": {
+    "name": "Roques Blanques",
+    "name:ca": "Roques Blanques",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10177147797,
+  "lat": 42.5004965,
+  "lon": 2.1162871,
+  "tags": {
+    "name": "Résidence Les Douanes",
+    "name:ca": "Les Duanes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10177147798,
+  "lat": 42.5007595,
+  "lon": 2.1181458,
+  "tags": {
+    "name": "Résidence de la Têt",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10177147799,
+  "lat": 42.5087996,
+  "lon": 2.1155360,
+  "tags": {
+    "alt_name": "Résidence Vauban",
+    "name": "Lotissement Vauban",
+    "name:ca": "Les Llúdries",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616243,
+  "lat": 42.5262207,
+  "lon": 2.1179849,
+  "tags": {
+    "name": "Plein Soleil",
+    "name:ca": "Ple Sol",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616244,
+  "lat": 42.5276508,
+  "lon": 2.1176845,
+  "tags": {
+    "name": "Vista Alegre",
+    "name:ca": "Vista Alegre",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616245,
+  "lat": 42.5297293,
+  "lon": 2.1192697,
+  "tags": {
+    "name": "Les Sorbiers",
+    "name:ca": "Els Sorbers",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616246,
+  "lat": 42.5280887,
+  "lon": 2.1184087,
+  "tags": {
+    "name": "Le Cambre d'Aze",
+    "name:ca": "Cambradasa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616247,
+  "lat": 42.5259104,
+  "lon": 2.1169335,
+  "tags": {
+    "name": "La Frèche",
+    "name:ca": "La Freixa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616248,
+  "lat": 42.5272229,
+  "lon": 2.1163031,
+  "tags": {
+    "name": "Le Carretal",
+    "name:ca": "El Carretal",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10210616249,
+  "lat": 42.5278159,
+  "lon": 2.1199483,
+  "tags": {
+    "name": "La Font",
+    "name:ca": "La Font",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10211778385,
+  "lat": 42.5288012,
+  "lon": 2.1199764,
+  "tags": {
+    "name": "El Còrrec",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 10555172678,
+  "lat": 42.3455784,
+  "lon": 1.7542670,
+  "tags": {
+    "name": "Cortariu",
+    "name:ca": "Cortariu",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10873577042,
+  "lat": 42.2578364,
+  "lon": 1.8616203,
+  "tags": {
+    "name": "Sant Sebastià",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10873577043,
+  "lat": 42.2616815,
+  "lon": 1.8600031,
+  "tags": {
+    "name": "Solà de Sant Sebastià",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10873577044,
+  "lat": 42.2529863,
+  "lon": 1.8576420,
+  "tags": {
+    "name": "Camp de Sallent",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 10962323433,
+  "lat": 42.3059506,
+  "lon": 1.8786617,
+  "tags": {
+    "name": "El Claper",
+    "place": "hamlet",
+    "ruins": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12257842301,
+  "lat": 42.2739857,
+  "lon": 2.1830477,
+  "tags": {
+    "name": "Barri del Serrat Roig",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031593,
+  "lat": 42.3665181,
+  "lon": 1.8394805,
+  "tags": {
+    "ele": "1119",
+    "name": "Capdevila",
+    "name:ca": "Capdevila",
+    "place": "neighbourhood",
+    "population": "15",
+    "population:date": "2025",
+    "ref:idescat": "2517520003801",
+    "ref:ine": "25175000301",
+    "wikidata": "Q9184476"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031594,
+  "lat": 42.3467031,
+  "lon": 1.8021824,
+  "tags": {
+    "ele": "1104",
+    "name": "Bor",
+    "name:ca": "Bor",
+    "place": "hamlet",
+    "population": "90",
+    "population:date": "2025",
+    "ref:idescat": "2505180004301",
+    "ref:ine": "25051000401",
+    "wikidata": "Q11688610",
+    "wikipedia": "ca:Bor (Bellver de Cerdanya)"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031597,
+  "lat": 42.3434423,
+  "lon": 1.7640388,
+  "tags": {
+    "name": "Nèfol",
+    "name:ca": "Nèfol",
+    "place": "hamlet",
+    "population": "9",
+    "population:date": "2025",
+    "ref:idescat": "2505180021399",
+    "ref:ine": "25051002199",
+    "wikidata": "Q18005124",
+    "wikipedia": "ca:Nèfol"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031598,
+  "lat": 42.3537066,
+  "lon": 1.7740331,
+  "tags": {
+    "ele": "1076",
+    "name": "Vilella",
+    "name:ca": "Vilella",
+    "place": "hamlet",
+    "population": "6",
+    "population:date": "2025",
+    "ref:idescat": "2505180020601",
+    "ref:ine": "25051002001",
+    "wikidata": "Q9368749"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031599,
+  "lat": 42.3913411,
+  "lon": 1.7463596,
+  "tags": {
+    "name": "Orèn",
+    "name:ca": "Orèn",
+    "place": "hamlet",
+    "population": "2",
+    "population:date": "2025",
+    "ref:idescat": "2517900007599",
+    "ref:ine": "25179000799",
+    "wikidata": "Q11799429"
+  }
+},
+{
+  "type": "node",
+  "id": 12523031600,
+  "lat": 42.4037070,
+  "lon": 1.7295074,
+  "tags": {
+    "name": "la Bastida",
+    "name:ca": "la Bastida",
+    "place": "hamlet",
+    "population": "5",
+    "population:date": "2025",
+    "ref:idescat": "2517900004399",
+    "ref:ine": "25179000499",
+    "wikidata": "Q126598700"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066801,
+  "lat": 42.3720365,
+  "lon": 1.7467729,
+  "tags": {
+    "ele": "997",
+    "name": "la Clota",
+    "name:ca": "la Clota",
+    "place": "hamlet",
+    "population": "2",
+    "population:date": "2025",
+    "ref:idescat": "2517900005699",
+    "ref:ine": "25179000599",
+    "wikidata": "Q126598702"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066802,
+  "lat": 42.3827027,
+  "lon": 1.7283811,
+  "tags": {
+    "name": "Sotanut",
+    "name:ca": "Sotanut",
+    "place": "hamlet",
+    "population": "6",
+    "population:date": "2025",
+    "ref:idescat": "2517900010899",
+    "ref:ine": "25179001099",
+    "wikidata": "Q9339755"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066803,
+  "lat": 42.3768732,
+  "lon": 1.7149655,
+  "tags": {
+    "ele": "1232",
+    "name": "la Serra",
+    "name:ca": "la Serra",
+    "place": "hamlet",
+    "population": "4",
+    "population:date": "2025",
+    "ref:idescat": "2517900008199",
+    "ref:ine": "25179000899",
+    "wikidata": "Q11752473"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066804,
+  "lat": 42.3675679,
+  "lon": 1.7195876,
+  "tags": {
+    "ele": "1028",
+    "name": "Narvils",
+    "name:ca": "Narvils",
+    "place": "hamlet",
+    "population": "8",
+    "population:date": "2025",
+    "ref:idescat": "2517900006999",
+    "ref:ine": "25179000699",
+    "wikidata": "Q11789780"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066805,
+  "lat": 42.3634252,
+  "lon": 1.6491259,
+  "tags": {
+    "ele": "906",
+    "name": "els Arenys",
+    "name:ca": "els Arenys",
+    "place": "hamlet",
+    "population": "7",
+    "population:date": "2025",
+    "ref:idescat": "2503060008199",
+    "ref:ine": "25030000899",
+    "wikidata": "Q11754766",
+    "wikipedia": "ca:Els Arenys"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066806,
+  "lat": 42.3743258,
+  "lon": 1.6401015,
+  "tags": {
+    "name": "Ardaix",
+    "name:ca": "Ardaix",
+    "place": "hamlet",
+    "population": "12",
+    "population:date": "2025",
+    "ref:idescat": "2503060007599",
+    "ref:ine": "25030000799",
+    "wikidata": "Q9159361",
+    "wikipedia": "ca:Ardaix"
+  }
+},
+{
+  "type": "node",
+  "id": 12523066823,
+  "lat": 42.3336964,
+  "lon": 1.6741368,
+  "tags": {
+    "ele": "1094",
+    "name": "Víllec",
+    "name:ca": "Víllec",
+    "place": "hamlet",
+    "population": "11",
+    "population:date": "2025",
+    "ref:idescat": "2513990005699",
+    "ref:ine": "25139000599",
+    "wikidata": "Q9369250",
+    "wikipedia": "ca:Víllec"
+  }
+},
+{
+  "type": "node",
+  "id": 12646067394,
+  "lat": 42.5043654,
+  "lon": 2.0349289,
+  "tags": {
+    "name": "Résidence les Soldanelles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12646067395,
+  "lat": 42.5051574,
+  "lon": 2.0330527,
+  "tags": {
+    "name": "Résidence la Pardalera",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270320,
+  "lat": 42.4320727,
+  "lon": 1.9190454,
+  "tags": {
+    "ele": "1138",
+    "name": "Sant Martí",
+    "name:ca": "Sant Martí",
+    "place": "neighbourhood",
+    "population": "275",
+    "population:date": "2025",
+    "ref:idescat": "1714110005699",
+    "ref:ine": "17141000599",
+    "wikidata": "Q67150558"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270321,
+  "lat": 42.3504013,
+  "lon": 1.8615550,
+  "tags": {
+    "alt_name": "la Balira",
+    "ele": "1278",
+    "name": "la Valira",
+    "name:ca": "la Valira",
+    "place": "neighbourhood",
+    "population": "20",
+    "population:date": "2025",
+    "ref:idescat": "1720600002201",
+    "ref:ine": "17206000201",
+    "wikidata": "Q11752480"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270322,
+  "lat": 42.4395317,
+  "lon": 1.9297099,
+  "tags": {
+    "ele": "1223",
+    "name": "Deuloféu",
+    "name:ca": "Deuloféu",
+    "place": "neighbourhood",
+    "population": "365",
+    "population:date": "2025",
+    "ref:idescat": "1714110006901",
+    "ref:ine": "17141000601",
+    "wikidata": "Q67150562"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270323,
+  "lat": 42.4238010,
+  "lon": 1.9136542,
+  "tags": {
+    "name": "Urbanització Puigcerdà Residencial",
+    "name:ca": "Urbanització Puigcerdà Residencial",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270324,
+  "lat": 42.4330368,
+  "lon": 1.9376412,
+  "tags": {
+    "ele": "1137",
+    "name": "la Guingueta",
+    "name:ca": "la Guingueta",
+    "place": "neighbourhood",
+    "population": "958",
+    "population:date": "2025",
+    "ref:idescat": "1714110001701",
+    "ref:ine": "17141000101",
+    "wikidata": "Q67150560"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270325,
+  "lat": 42.4186965,
+  "lon": 1.8676409,
+  "tags": {
+    "ele": "1186",
+    "name": "la Pleta de Ger",
+    "name:ca": "la Pleta de Ger",
+    "place": "neighbourhood",
+    "population": "10",
+    "population:date": "2025",
+    "ref:idescat": "1707890008101",
+    "ref:ine": "17078000801",
+    "wikidata": "Q126598693"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270326,
+  "lat": 42.4237100,
+  "lon": 1.8851557,
+  "tags": {
+    "name": "la Ferratgeta",
+    "name:ca": "la Ferratgeta",
+    "place": "neighbourhood",
+    "population": "31",
+    "population:date": "2025",
+    "ref:idescat": "1702420008101",
+    "ref:ine": "17024000801",
+    "wikidata": "Q67148133"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270327,
+  "lat": 42.4178788,
+  "lon": 1.8753961,
+  "tags": {
+    "name": "les Espiraltes",
+    "name:ca": "les Espiraltes",
+    "place": "neighbourhood",
+    "population": "12",
+    "population:date": "2025",
+    "ref:idescat": "1702420007501",
+    "ref:ine": "17024000701",
+    "wikidata": "Q67151579"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270328,
+  "lat": 42.4200984,
+  "lon": 1.8905711,
+  "tags": {
+    "ele": "1157",
+    "name": "el Remei",
+    "name:ca": "el Remei",
+    "place": "neighbourhood",
+    "population": "29",
+    "population:date": "2025",
+    "ref:idescat": "1702420005601",
+    "ref:ine": "17024000501",
+    "wikidata": "Q9252240"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270329,
+  "lat": 42.4165580,
+  "lon": 1.8984783,
+  "tags": {
+    "ele": "1123",
+    "name": "el Golf",
+    "name:ca": "el Golf",
+    "place": "neighbourhood",
+    "population": "27",
+    "population:date": "2025",
+    "ref:idescat": "1702420004399",
+    "ref:ine": "17024000499",
+    "wikidata": "Q11752489"
+  }
+},
+{
+  "type": "node",
+  "id": 12856270330,
+  "lat": 42.4225616,
+  "lon": 1.8831038,
+  "tags": {
+    "name": "el Castell",
+    "name:ca": "el Castell",
+    "place": "neighbourhood",
+    "population": "64",
+    "population:date": "2025",
+    "ref:idescat": "1702420001701",
+    "ref:ine": "17024000101",
+    "wikidata": "Q66987693"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133617,
+  "lat": 42.3130128,
+  "lon": 2.1042895,
+  "tags": {
+    "ele": "1049",
+    "name": "el Molí",
+    "name:ca": "el Molí",
+    "place": "neighbourhood",
+    "population": "13",
+    "population:date": "2025",
+    "ref:idescat": "1713490005699",
+    "ref:ine": "17134000599",
+    "wikidata": "Q126488551"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133618,
+  "lat": 42.3204582,
+  "lon": 2.1074706,
+  "tags": {
+    "ele": "1213",
+    "name": "el Puig",
+    "name:ca": "el Puig",
+    "place": "neighbourhood",
+    "population": "11",
+    "population:date": "2025",
+    "ref:idescat": "1713490008101",
+    "ref:ine": "17134000801",
+    "wikidata": "Q67150525"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133619,
+  "lat": 42.3220328,
+  "lon": 2.1039730,
+  "tags": {
+    "ele": "1309",
+    "name": "Fosses",
+    "name:ca": "Fosses",
+    "place": "neighbourhood",
+    "population": "10",
+    "population:date": "2025",
+    "ref:idescat": "1713490003899",
+    "ref:ine": "17134000399",
+    "wikidata": "Q126488549"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133620,
+  "lat": 42.3083000,
+  "lon": 2.0984128,
+  "tags": {
+    "ele": "1250",
+    "name": "Aspre",
+    "name:ca": "Aspre",
+    "place": "hamlet",
+    "population": "5",
+    "population:date": "2025",
+    "ref:idescat": "1713490001799",
+    "ref:ine": "17134000199",
+    "wikidata": "Q126488548"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133621,
+  "lat": 42.3593962,
+  "lon": 1.8534172,
+  "tags": {
+    "ele": "1173",
+    "name": "Tartera",
+    "name:ca": "Tartera",
+    "place": "hamlet",
+    "population": "9",
+    "population:date": "2025",
+    "ref:idescat": "1706170004301",
+    "ref:ine": "17061000401",
+    "wikidata": "Q18008284"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133622,
+  "lat": 42.3180823,
+  "lon": 2.1306395,
+  "tags": {
+    "ele": "1303",
+    "name": "el Solà i Ventolà",
+    "name:ca": "el Solà i Ventolà",
+    "place": "hamlet",
+    "population": "27",
+    "population:date": "2025",
+    "ref:idescat": "1714500008101",
+    "ref:ine": "17145000801",
+    "wikidata": "Q126488555"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133623,
+  "lat": 42.3164639,
+  "lon": 2.1250498,
+  "tags": {
+    "name": "el Solà",
+    "name:ca": "el Solà",
+    "place": "hamlet",
+    "wikidata": "Q67150591"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133624,
+  "lat": 42.3187804,
+  "lon": 2.1807057,
+  "tags": {
+    "ele": "1096",
+    "name": "Ribesaltes",
+    "name:ca": "Ribesaltes",
+    "place": "hamlet",
+    "population": "42",
+    "population:date": "2025",
+    "ref:idescat": "1714500006999",
+    "ref:ine": "17145000699",
+    "wikidata": "Q21811392"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133625,
+  "lat": 42.3203868,
+  "lon": 2.1118078,
+  "tags": {
+    "ele": "1139",
+    "name": "Croells i Serrat",
+    "name:ca": "Croells i Serrat",
+    "place": "hamlet",
+    "population": "4",
+    "population:date": "2025",
+    "ref:idescat": "1713490004399",
+    "ref:ine": "17134000499",
+    "wikidata": "Q126488550"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133626,
+  "lat": 42.3142782,
+  "lon": 2.1118373,
+  "tags": {
+    "ele": "1065",
+    "name": "les Casetes",
+    "name:ca": "les Casetes",
+    "place": "hamlet",
+    "population": "7",
+    "population:date": "2025",
+    "ref:idescat": "1713490002201",
+    "ref:ine": "17134000201",
+    "wikidata": "Q66761935"
+  }
+},
+{
+  "type": "node",
+  "id": 12858133628,
+  "lat": 42.3421665,
+  "lon": 2.1707547,
+  "tags": {
+    "ele": "1170",
+    "name": "Fustanyà",
+    "name:ca": "Fustanyà",
+    "place": "hamlet",
+    "population": "9",
+    "population:date": "2025",
+    "ref:idescat": "1704330003899",
+    "ref:ine": "17043000399",
+    "wikidata": "Q21856359"
+  }
+},
+{
+  "type": "node",
+  "id": 12891769580,
+  "lat": 42.2656501,
+  "lon": 2.0859686,
+  "tags": {
+    "ele": "1365",
+    "name": "Montgrony",
+    "name:ca": "Montgrony",
+    "place": "hamlet",
+    "population": "10",
+    "population:date": "2025",
+    "ref:idescat": "1708060004399",
+    "ref:ine": "17080000499",
+    "wikidata": "Q11937458",
+    "wikipedia": "ca:Montgrony"
+  }
+},
+{
+  "type": "node",
+  "id": 12937036951,
+  "lat": 42.2680442,
+  "lon": 2.1592909,
+  "tags": {
+    "ele": "817",
+    "name": "Armàncies",
+    "name:ca": "Armàncies",
+    "place": "hamlet",
+    "population": "14",
+    "population:date": "2025",
+    "ref:idescat": "1714500001799",
+    "ref:ine": "17145000199",
+    "wikidata": "Q67150592"
+  }
+},
+{
+  "type": "node",
+  "id": 13021631057,
+  "lat": 42.4384660,
+  "lon": 1.9436319,
+  "tags": {
+    "name": "Mas d'en Piques",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164879,
+  "lat": 42.6104070,
+  "lon": 2.0927158,
+  "tags": {
+    "name": "Cazeilles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164880,
+  "lat": 42.6107307,
+  "lon": 2.0922652,
+  "tags": {
+    "name": "Balcère",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164881,
+  "lat": 42.6146550,
+  "lon": 2.0995957,
+  "tags": {
+    "name": "Plein Soleil",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164882,
+  "lat": 42.6132535,
+  "lon": 2.0980802,
+  "tags": {
+    "name": "Les Esplaneilles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164883,
+  "lat": 42.6104011,
+  "lon": 2.1040106,
+  "tags": {
+    "name": "Camí des Angles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164884,
+  "lat": 42.6128330,
+  "lon": 2.1055153,
+  "tags": {
+    "name": "Les Sorbiers",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164885,
+  "lat": 42.6120316,
+  "lon": 2.1078354,
+  "tags": {
+    "name": "Les Carlines",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164886,
+  "lat": 42.6131094,
+  "lon": 2.1070495,
+  "tags": {
+    "name": "L'Oratori",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164887,
+  "lat": 42.6135249,
+  "lon": 2.1067370,
+  "tags": {
+    "name": "Les Bassettes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164888,
+  "lat": 42.6139740,
+  "lon": 2.1074787,
+  "tags": {
+    "name": "Les Jonquilles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164889,
+  "lat": 42.6148247,
+  "lon": 2.1051210,
+  "tags": {
+    "name": "La Lladura",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164890,
+  "lat": 42.6156597,
+  "lon": 2.1056253,
+  "tags": {
+    "name": "Plaza",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164891,
+  "lat": 42.6167749,
+  "lon": 2.1079615,
+  "tags": {
+    "name": "Las Closes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164892,
+  "lat": 42.6173473,
+  "lon": 2.1069369,
+  "tags": {
+    "name": "La Source",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164893,
+  "lat": 42.6171657,
+  "lon": 2.1052498,
+  "tags": {
+    "name": "Les Couloumines 1",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164894,
+  "lat": 42.6171717,
+  "lon": 2.1059726,
+  "tags": {
+    "name": "L'Écrin des Neiges",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093164900,
+  "lat": 42.6172032,
+  "lon": 2.1037048,
+  "tags": {
+    "name": "Les Couloumines 2",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236203,
+  "lat": 42.6166052,
+  "lon": 2.1029565,
+  "tags": {
+    "name": "Sol i Neu",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236204,
+  "lat": 42.6180342,
+  "lon": 2.1050164,
+  "tags": {
+    "name": "Terra del Sol 3",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236205,
+  "lat": 42.6186560,
+  "lon": 2.1056038,
+  "tags": {
+    "name": "Les Hauts du Capcir",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236206,
+  "lat": 42.6186915,
+  "lon": 2.1051586,
+  "tags": {
+    "name": "Terra del Sol 2",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236207,
+  "lat": 42.6186481,
+  "lon": 2.1062475,
+  "tags": {
+    "name": "Terra del Sol",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13093236208,
+  "lat": 42.6181661,
+  "lon": 2.1068362,
+  "tags": {
+    "name": "Les Myrtilles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13121499939,
+  "lat": 42.6100418,
+  "lon": 2.0919138,
+  "tags": {
+    "name": "Résidence de la Devèze",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13178970262,
+  "lat": 42.4999270,
+  "lon": 1.9966981,
+  "tags": {
+    "name": "Lotissement Sol y Neu",
+    "name:ca": "Veïnat Sol i Neu",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13178970263,
+  "lat": 42.4988517,
+  "lon": 2.0004262,
+  "tags": {
+    "name": "Veïnat de Dalt",
+    "name:ca": "Veïnat de Dalt",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13183925266,
+  "lat": 42.5044900,
+  "lon": 2.0193534,
+  "tags": {
+    "check_date": "2025-08-29",
+    "name": "Les Tourrigueilles",
+    "place": "neighbourhood",
+    "source": "commune"
+  }
+},
+{
+  "type": "node",
+  "id": 13183979401,
+  "lat": 42.4998215,
+  "lon": 2.0175916,
+  "tags": {
+    "check_date": "2025-09-18",
+    "name": "Village",
+    "place": "neighbourhood",
+    "source": "commune"
+  }
+},
+{
+  "type": "node",
+  "id": 13183979404,
+  "lat": 42.5023936,
+  "lon": 2.0163793,
+  "tags": {
+    "check_date": "2025-08-29",
+    "name": "Prats d'Amunt",
+    "place": "neighbourhood",
+    "source": "commune"
+  }
+},
+{
+  "type": "node",
+  "id": 13193611832,
+  "lat": 42.5009613,
+  "lon": 2.0228228,
+  "tags": {
+    "name": "Ponsaille Cinglatane",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13193611833,
+  "lat": 42.5010502,
+  "lon": 2.0186520,
+  "tags": {
+    "name": "Belvédère",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13193611834,
+  "lat": 42.5013587,
+  "lon": 2.0162219,
+  "tags": {
+    "name": "Nouvelle Mairie",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13538901807,
+  "lat": 42.4242940,
+  "lon": 1.9974464,
+  "tags": {
+    "name": "Lotissement Torrent Mitja",
+    "name:ca": "Veïnat Torrent Mitja",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13538901808,
+  "lat": 42.4255938,
+  "lon": 1.9939716,
+  "tags": {
+    "name": "Résidence La Coume",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13572193662,
+  "lat": 42.2842166,
+  "lon": 2.0184913,
+  "tags": {
+    "name": "la Ribera",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13572193663,
+  "lat": 42.2854926,
+  "lon": 2.0172897,
+  "tags": {
+    "name": "l'Erola",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13595461112,
+  "lat": 42.6091799,
+  "lon": 1.8144055,
+  "tags": {
+    "name": "Bordes de Saillens",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 14115030545,
+  "lat": 42.5660932,
+  "lon": 1.6026942,
+  "tags": {
+    "name": "Urbanització Els Refugis",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 14115030576,
+  "lat": 42.5350533,
+  "lon": 1.5865294,
+  "tags": {
+    "name": "Urbanització Els Pastoressos",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 14115030578,
+  "lat": 42.5371936,
+  "lon": 1.5878008,
+  "tags": {
+    "name": "Urbanització Rossell",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 119311569,
+  "center": {
+    "lat": 42.4937528,
+    "lon": 2.1413646
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Planès de Dalt",
+    "name:ca": "Planès de Dalt",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 119311573,
+  "center": {
+    "lat": 42.4917669,
+    "lon": 2.1379308
+  },
+  "tags": {
+    "alt_name": "Al Mig",
+    "landuse": "residential",
+    "name": "Al Mitg",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 119311575,
+  "center": {
+    "lat": 42.4938295,
+    "lon": 2.1358325
+  },
+  "tags": {
+    "alt_name": "Hameau du Château",
+    "landuse": "residential",
+    "name": "El Castell",
+    "name:ca": "El Castell",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 293586084,
+  "center": {
+    "lat": 42.4793770,
+    "lon": 1.8625457
+  },
+  "tags": {
+    "name": "Quers",
+    "name:ca": "Quers",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 293587576,
+  "center": {
+    "lat": 42.4753087,
+    "lon": 1.8743596
+  },
+  "tags": {
+    "name": "Riutès",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 368472454,
+  "center": {
+    "lat": 42.5722719,
+    "lon": 1.6081117
+  },
+  "tags": {
+    "name": "el Vilar",
+    "name:ca": "el Vilar",
+    "place": "hamlet",
+    "wikidata": "Q24411",
+    "wikipedia": "ca:El Vilar (Canillo)"
+  }
+},
+{
+  "type": "way",
+  "id": 990193481,
+  "center": {
+    "lat": 42.2793424,
+    "lon": 2.1464111
+  },
+  "tags": {
+    "name": "el Baell",
+    "name:ca": "el Baell",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "way",
+  "id": 1365617145,
+  "center": {
+    "lat": 42.5047302,
+    "lon": 2.0323225
+  },
+  "tags": {
+    "email": "fontromeu@odalys-vacances.com",
+    "image": "https://media.odalys-vacances.com/imgResize-1280-820/output/information/lieu_hebergement/25/tmp3FD7_location-ski-font-romeu-residence-odalys-mille-soleils-1.jpg",
+    "name": "Mille Soleils",
+    "network": "Odalys",
+    "operator": "Odalys",
+    "phone": "+33468047259",
+    "place": "neighbourhood",
+    "tourism": "chalet",
+    "website": "https://www.odalys-vacances.com/location-montagne/pyrenees/font-romeu/mille-soleils-.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1453361311,
+  "center": {
+    "lat": 42.4349696,
+    "lon": 2.0167157
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Résidence la Pleta del Puigmal",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 1453361312,
+  "center": {
+    "lat": 42.4389683,
+    "lon": 2.0180741
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Résidence Els Prats",
+    "place": "neighbourhood"
+  }
+}
+
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "retrievedAt": "2026-09-06",
+  "catalogue": "160 pobles i nuclis, 17 municipis de la Baixa Cerdanya i 27 de l’àmbit històric ampli de l’Alta Cerdanya",
+  "sources": [
+    {"name":"OpenStreetMap", "url":"https://www.openstreetmap.org/copyright", "licence":"ODbL 1.0", "use":"Coordenades, noms i variants, altituds documentades i límits de la Baixa Cerdanya"},
+    {"name":"Idescat — Nomenclàtor 2025", "url":"https://www.idescat.cat/codis/?id=50&n=9", "use":"Contrast dels 17 municipis; tots els nuclis compactes amb població superior a zero presents al catàleg"},
+    {"name":"IEC — Nomenclàtor toponímic de la Catalunya del Nord", "url":"https://publicacions.iec.cat/repository/pdf/00000044/00000018.pdf", "use":"Consulta i contrast de topònims; no se’n redistribueix el contingut"},
+    {"name":"API Découpage administratif / IGN", "url":"https://geo.api.gouv.fr/decoupage-administratif", "licence":"Licence Ouverte 2.0", "use":"Límits municipals francesos"},
+    {"name":"ICGC — Ortofoto territorial", "url":"https://www.icgc.cat/ca/El-ICGC/Informacio-publica/Transparencia/Reutilitzacio-de-la-informacio", "licence":"CC BY 4.0", "use":"Mapa derivat de l’Ortofoto de Catalunya de l’Institut Cartogràfic i Geològic de Catalunya"},
+    {"name":"IGN — BD ORTHO", "url":"https://geoservices.ign.fr/bdortho", "licence":"Licence Ouverte Etalab 2.0", "use":"Ortofotografia de França"},
+    {"name":"Mapzen Terrain Tiles", "url":"https://github.com/tilezen/joerd/blob/master/docs/attribution.md", "use":"Elevació transfronterera; fonts SRTM i altres segons el manifest del proveïdor"}
+  ],
+  "coverageNotes": [
+    "Àmbit històric ampli: inclou la Cabanassa, Montlluís, Planès, Sant Pere dels Forcats i la Llaguna a l’entorn del coll de la Perxa; hi ha classificacions comarcals alternatives.",
+    "Llívia, Cereja i Gorguja es classifiquen a la Baixa Cerdanya segons adscripció administrativa.",
+    "Els barris sense entitat pròpia i els duplicats administratius de municipis compostos es descarten.",
+    "Un nucli compacte sense habitants pot pertànyer a un poble amb població disseminada: Estana es conserva.",
+    "Sansor consta amb zero habitants a Idescat 2025 i queda exclòs de la llista de nuclis habitats; el municipi Prats i Sansor es pot cercar.",
+    "Molí de Ger i Ambret són entitats disseminades de masies i queden fora de l’abast. No es mostren xifres de població a les fitxes.",
+    "Els nuclis francesos provenen de la fotografia d’OpenStreetMap consultada; no hi ha una garantia d’exhaustivitat d’un nomenclàtor inframunicipal únic transfronterer."
+  ]
+}
