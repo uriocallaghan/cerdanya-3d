@@ -130,3 +130,27 @@ test('Selected labels have priority and collision edges are stable', () => {
   assert.equal(intersects([0, 0, 100, 20], [90, 10, 120, 30]), true);
   assert.equal(intersects([0, 0, 100, 20], [100, 0, 150, 20]), false);
 });
+
+test('Official settlement categories always carry an Idescat source; OSM-only localities remain unclassified', () => {
+  for (const { properties: p } of places.features) {
+    if (p.statisticalKind) {
+      assert.ok(
+        ['Nucli de població', 'Entitat singular de població'].includes(
+          p.statisticalKind,
+        ),
+      );
+      assert.equal(
+        new URL(p.classificationSource!).hostname,
+        'www.idescat.cat',
+      );
+      assert.equal(p.sector, 'baixa');
+    } else assert.equal(p.classificationSource, null);
+  }
+  const ventajola = places.features.find(
+    (p) => p.properties.name === 'Ventajola',
+  )!;
+  assert.equal(
+    ventajola.properties.statisticalKind,
+    'Entitat singular de població',
+  );
+});

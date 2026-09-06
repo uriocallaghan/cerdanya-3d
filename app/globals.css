@@ -7,15 +7,15 @@
 @import 'maplibre-gl/dist/maplibre-gl.css';
 :root {
   --ink: #172b35;
-  --panel: #19313ded;
-  --snow: #f1f5ed;
-  --muted: #a8b9bb;
-  --accent: #eee1a0;
-  --line: #aec1c026;
-  --blue: #97c3d1;
+  --panel: #fffffff2;
+  --snow: #243945;
+  --muted: #657985;
+  --accent: #47697b;
+  --line: #dce5e9;
+  --blue: #5e91ac;
   --body: 'Source Sans 3', sans-serif;
   --display: 'Barlow Condensed', sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -24,7 +24,7 @@ body {
   margin: 0;
   font-family: var(--body);
   color: var(--snow);
-  background: var(--ink);
+  background: #eef2f3;
 }
 button,
 input {
@@ -71,19 +71,13 @@ button:hover {
 .map-surface {
   position: absolute;
   inset: 0;
-  background: #465b51;
+  background: #eef2f3;
 }
 .map-vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    #10232bc9 0,
-    transparent 22%,
-    transparent 64%,
-    #10232bba 100%
-  );
+  display: none;
 }
 .masthead {
   position: absolute;
@@ -136,7 +130,7 @@ button:hover {
   gap: 12px;
   font-size: 10px;
   letter-spacing: 1.6px;
-  color: #d3dfd8;
+  color: #657985;
 }
 .header-rule {
   width: 35px;
@@ -177,12 +171,12 @@ button:hover {
   text-align: left;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 22px;
   backdrop-filter: blur(18px);
   font-size: 14px;
 }
 .explorer-toggle.open {
-  border-radius: 8px 8px 0 0;
+  border-radius: 22px 22px 0 0;
   border-bottom: 0;
 }
 .explorer-toggle.open > svg:last-child {
@@ -194,13 +188,13 @@ button:hover {
   color: var(--accent);
   padding: 2px 6px;
   background: #eee1a013;
-  border-radius: 4px;
+  border-radius: 10px;
 }
 .explorer-panel {
   background: var(--panel);
   border: 1px solid var(--line);
   border-top: 0;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 22px 22px;
   backdrop-filter: blur(18px);
   overflow: hidden;
 }
@@ -229,9 +223,9 @@ button:hover {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: #0c222b79;
+  background: #f1f5f7;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 12px;
   margin: 0 18px;
   height: 42px;
   padding: 0 11px;
@@ -250,7 +244,7 @@ button:hover {
   border-color: var(--accent);
 }
 .search-field input::placeholder {
-  color: #a8b9bb8c;
+  color: #7c8d96;
 }
 .search-field button {
   padding: 3px;
@@ -296,12 +290,12 @@ button:hover {
   padding: 10px 12px;
   width: 100%;
   text-align: left;
-  border-radius: 4px;
+  border-radius: 10px;
   min-height: 53px;
 }
 .place-row:hover,
 .place-row.selected {
-  background: #d3e3df0c;
+  background: #eaf1f5;
 }
 .place-row-copy {
   flex: 1;
@@ -359,12 +353,12 @@ button:hover {
   bottom: 112px;
   pointer-events: none;
   z-index: 3;
-  text-shadow: 0 2px 20px #152a37;
+  text-shadow: none;
 }
 .map-caption .eyebrow {
   font-size: 8px;
   letter-spacing: 2px;
-  color: #d9e3da;
+  color: #657985;
 }
 .map-caption h1 {
   font-family: var(--display);
@@ -379,7 +373,7 @@ button:hover {
 }
 .map-caption > p:last-child {
   font-size: 12px;
-  color: #d6e0d9;
+  color: #657985;
   margin: 10px 0 0;
 }
 .map-labels {
@@ -434,7 +428,7 @@ button:hover {
   align-items: center;
   gap: 7px;
   margin-bottom: 13px;
-  text-shadow: 0 1px 10px #000;
+  text-shadow: none;
 }
 .compass-button span {
   font-size: 10px;
@@ -448,7 +442,7 @@ button:hover {
 .tool-single {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 16px;
   backdrop-filter: blur(16px);
 }
 .tool-group {
@@ -505,7 +499,7 @@ button:hover {
   padding: 15px 20px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 22px;
   backdrop-filter: blur(18px);
   color: var(--muted);
 }
@@ -566,7 +560,7 @@ input[type='range']::-moz-range-thumb {
   transform: translateX(-25%);
   font-size: 9px;
   letter-spacing: 0.25px;
-  color: #e5eaddaa;
+  color: #657985;
   pointer-events: none;
 }
 .gesture-hint span {
@@ -601,7 +595,7 @@ input[type='range']::-moz-range-thumb {
   border: 1px solid var(--line);
   padding: 19px;
   width: 270px;
-  border-radius: 8px;
+  border-radius: 22px;
 }
 .settings-title {
   display: flex;
@@ -663,7 +657,7 @@ input[type='range']::-moz-range-thumb {
   background: var(--panel);
   backdrop-filter: blur(20px);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 22px;
   padding: 25px;
   z-index: 5;
   box-shadow: 0 16px 50px #0b21252e;
@@ -746,7 +740,7 @@ input[type='range']::-moz-range-thumb {
   padding: 17px 24px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 22px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -772,7 +766,7 @@ input[type='range']::-moz-range-thumb {
   left: 50%;
   transform: translateX(-35%);
   z-index: 20;
-  background: #243940;
+  background: #ffffff;
   border: 1px solid #eee1a058;
   padding: 13px 17px;
   border-radius: 7px;
@@ -820,7 +814,7 @@ input[type='range']::-moz-range-thumb {
   padding: 12px 18px;
   background: var(--accent);
   color: var(--ink);
-  border-radius: 5px;
+  border-radius: 12px;
 }
 .modal-backdrop {
   position: absolute;
@@ -1145,4 +1139,158 @@ input[type='range']::-moz-range-thumb {
 }
 .about-modal::backdrop {
   background: transparent;
+}
+
+/* Light atlas: floating, rounded controls over a neutral geographic stage. */
+.masthead {
+  pointer-events: none;
+}
+.masthead > * {
+  pointer-events: auto;
+}
+.brand {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 14px 20px 14px 14px;
+  letter-spacing: 2px;
+}
+.brand-symbol {
+  border-color: var(--line);
+  background: #f0f5f7;
+}
+.brand-3d {
+  border-color: var(--line);
+  border-radius: 5px;
+}
+.header-middle {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 12px 18px;
+}
+.info-button,
+.compass-button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.info-button {
+  width: 44px;
+  height: 44px;
+}
+.compass-button {
+  padding: 11px;
+  border-radius: 24px;
+}
+.explorer-toggle,
+.terrain-control,
+.settings-panel,
+.place-detail,
+.tool-group,
+.tool-single {
+  box-shadow: 0 5px 24px #203d4d0b;
+}
+.count-chip {
+  background: #eaf1f5;
+  border-radius: 20px;
+  padding: 3px 8px;
+}
+.sector-tabs {
+  background: #eef3f6;
+  border: 0;
+  padding: 4px;
+  border-radius: 14px;
+}
+.sector-tabs button {
+  border: 0;
+  border-radius: 10px;
+  padding: 7px;
+}
+.sector-tabs button.active {
+  background: white;
+  box-shadow: 0 1px 4px #18364610;
+}
+.map-caption {
+  background: #ffffffed;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.map-caption h1 {
+  font-size: clamp(30px, 2.8vw, 42px);
+}
+.map-caption .eyebrow {
+  margin: 0;
+}
+.village-label {
+  color: #263e4a;
+  background: #fffffff2;
+  text-shadow: none;
+  border: 1px solid #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #11262120;
+}
+.village-label:hover,
+.village-label.is-selected {
+  background: #f4e6a1;
+  color: #364134;
+  border-color: #f4e6a1;
+}
+.home-button {
+  background: var(--panel);
+  padding: 15px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.view-status {
+  background: var(--panel);
+  padding: 13px 17px;
+  border-radius: 18px;
+  width: auto;
+}
+.gesture-hint {
+  background: #ffffffeb;
+  border-radius: 20px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.place-category {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.place-category a {
+  text-decoration-color: #c5d3da;
+  text-underline-offset: 3px;
+}
+.maplibregl-ctrl-attrib {
+  background: #ffffffeb !important;
+  color: #657985 !important;
+  border-radius: 8px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #47697b !important;
+}
+.maplibregl-ctrl-attrib-button {
+  filter: none;
+}
+.about-modal {
+  color: var(--snow);
+  background: white;
+  border-radius: 28px;
+}
+@media (max-width: 760px) {
+  .brand {
+    padding: 10px 14px 10px 10px;
+    border-radius: 20px;
+  }
+  .map-caption {
+    padding: 16px 20px;
+  }
+  .home-button {
+    padding: 12px;
+  }
+  .view-status {
+    display: none;
+  }
 }

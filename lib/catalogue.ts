@@ -14,6 +14,8 @@ export type PlaceProperties = {
   municipalityId: string;
   sector: Sector;
   kind: string;
+  statisticalKind: string | null;
+  classificationSource: string | null;
   altitude: number | null;
   altitudeSource: string | null;
   sourceUrl: string;

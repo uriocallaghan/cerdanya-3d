@@ -1,3 +1,5 @@
+import { registerTerritoryTiles } from './territory-tiles';
+import { TERRITORY_BOUNDS } from './territory';
 import maplibregl, {
   type CustomLayerInterface,
   type CustomRenderMethodInput,
@@ -12,24 +14,21 @@ import {
 } from './catalogue';
 export const HOME = {
   center: [1.872, 42.423] as [number, number],
-  zoom: 10.85,
-  pitch: 61,
+  zoom: 10.35,
+  pitch: 55,
   bearing: -22,
 };
-const DEM =
-  'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const IGN =
-  'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
-const ICGC =
-  'https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}';
 const attribution =
   '<a href="https://www.icgc.cat" target="_blank">ICGC</a> · <a href="https://geoservices.ign.fr" target="_blank">IGN</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank">Mapzen / SRTM</a>';
-const style: StyleSpecification = {
+const makeStyle = (
+  tiles: ReturnType<typeof registerTerritoryTiles>,
+): StyleSpecification => ({
   version: 8,
   sources: {
     terrain: {
       type: 'raster-dem',
-      tiles: [DEM],
+      tiles: [tiles.url('terrain')],
+      bounds: TERRITORY_BOUNDS,
       tileSize: 256,
       encoding: 'terrarium',
       maxzoom: 15,
@@ -37,24 +36,24 @@ const style: StyleSpecification = {
     },
     ign: {
       type: 'raster',
-      tiles: [IGN],
+      tiles: [tiles.url('ign')],
       tileSize: 256,
       maxzoom: 19,
-      bounds: [1.4, 42.2, 2.4, 42.8],
+      bounds: TERRITORY_BOUNDS,
     },
     icgc: {
       type: 'raster',
-      tiles: [ICGC],
+      tiles: [tiles.url('icgc')],
       tileSize: 256,
       maxzoom: 19,
-      bounds: [1.4, 42.2, 2.4, 42.8],
+      bounds: TERRITORY_BOUNDS,
     },
   },
   layers: [
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': '#45564e' },
+      paint: { 'background-color': '#eef2f3' },
     },
     {
       id: 'ign',
@@ -79,14 +78,14 @@ const style: StyleSpecification = {
   ],
   terrain: { source: 'terrain', exaggeration: 2 },
   sky: {
-    'sky-color': '#aec7cd',
-    'horizon-color': '#e4ebdf',
-    'fog-color': '#c5d2c7',
-    'sky-horizon-blend': 0.8,
-    'horizon-fog-blend': 0.65,
-    'fog-ground-blend': 0.18,
+    'sky-color': '#eef2f3',
+    'horizon-color': '#eef2f3',
+    'fog-color': '#eef2f3',
+    'sky-horizon-blend': 0,
+    'horizon-fog-blend': 0,
+    'fog-ground-blend': 0,
   },
-};
+});
 export type MapController = {
   select: (p: Place | null) => void;
   filter: (p: Place[]) => void;
@@ -115,21 +114,44 @@ export function createMap(
   onFatal: () => void,
 ): MapController {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const map = new maplibregl.Map({
-    container,
-    style,
+  const homeView = () => ({
     ...HOME,
-    maxBounds: [
-      [1.42, 42.18],
-      [2.33, 42.78],
-    ],
-    minZoom: 9,
-    maxZoom: 16.5,
-    maxPitch: 78,
-    canvasContextAttributes: { antialias: true },
-    attributionControl: false,
-    fadeDuration: reduced ? 0 : 250,
+    zoom:
+      HOME.zoom +
+      Math.min(0, Math.log2(container.clientWidth / 1440)) +
+      (container.clientWidth < 760 ? 0.7 : 0),
+    bearing: container.clientWidth < 760 ? 55 : HOME.bearing,
+    pitch: container.clientWidth < 760 ? 45 : HOME.pitch,
   });
+  const tiles = registerTerritoryTiles(municipalities);
+  let map: maplibregl.Map;
+  try {
+    map = new maplibregl.Map({
+      container,
+      style: makeStyle(tiles),
+      ...homeView(),
+      renderWorldCopies: false,
+      transformCameraUpdate: ({ center }) => ({
+        center: new maplibregl.LngLat(
+          Math.max(1.58, Math.min(2.17, center.lng)),
+          Math.max(42.27, Math.min(42.63, center.lat)),
+        ),
+      }),
+      minZoom: Math.min(9.7, homeView().zoom - 0.35),
+      maxZoom: 16.5,
+      maxPitch: 70,
+      canvasContextAttributes: { antialias: true },
+      attributionControl: false,
+      fadeDuration: reduced ? 0 : 250,
+      locale: {
+        'AttributionControl.ToggleAttribution': 'Mostra les atribucions',
+      },
+    });
+  } catch (error) {
+    tiles.dispose();
+    throw error;
+  }
+  map.on('remove', tiles.dispose);
   map.addControl(
     new maplibregl.AttributionControl({ compact: true }),
     'bottom-right',
@@ -306,6 +328,102 @@ export function createMap(
       overlay.remove();
     },
   };
+  const highlight = (id: string) =>
+    map.setPaintProperty('municipality-fill', 'fill-opacity', [
+      'case',
+      ['==', ['get', 'id'], id],
+      0.3,
+      0,
+    ]);
+  map.on('mousemove', 'municipality-fill', (e) => {
+    if (showBoundaries && !map.isMoving())
+      highlight(e.features?.[0]?.properties.id ?? '');
+  });
+  map.on('mouseleave', 'municipality-fill', () => {
+    if (ready) highlight('');
+  });
+  map.on('movestart', () => {
+    if (ready) highlight('');
+  });
+
+  // Option/Alt + left drag orbits about the terrain point under the cursor.
+  const canvas = map.getCanvas();
+  let orbit: {
+    pivot: maplibregl.LngLat;
+    x: number;
+    y: number;
+    bearing: number;
+    pitch: number;
+    pointerId: number;
+    anchor: [number, number];
+  } | null = null;
+  const down = (event: PointerEvent) => {
+    if (!event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    map.stop();
+    map.dragPan.disable();
+    map.dragRotate.disable();
+    const rect = canvas.getBoundingClientRect();
+    orbit = {
+      pivot: map.unproject([
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+      ]),
+      x: event.clientX,
+      y: event.clientY,
+      bearing: map.getBearing(),
+      pitch: map.getPitch(),
+      pointerId: event.pointerId,
+      anchor: [event.clientX - rect.left, event.clientY - rect.top],
+    };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.style.cursor = 'grabbing';
+  };
+  const move = (event: PointerEvent) => {
+    if (!orbit) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    map.easeTo({
+      around: orbit.pivot,
+      bearing: orbit.bearing + (event.clientX - orbit.x) * 0.3,
+      pitch: Math.max(
+        0,
+        Math.min(70, orbit.pitch - (event.clientY - orbit.y) * 0.25),
+      ),
+      duration: 0,
+    });
+    // MapLibre's `around` works in the flat plane. Correct with terrain-aware
+    // project() so the elevated point remains at the original cursor position.
+    for (let i = 0; i < 4; i++) {
+      const point = map.project(orbit.pivot);
+      const dx = point.x - orbit.anchor[0],
+        dy = point.y - orbit.anchor[1];
+      if (Math.hypot(dx, dy) < 0.5) break;
+      map.panBy([dx, dy], { duration: 0 });
+    }
+  };
+  const up = () => {
+    if (!orbit) return;
+    if (canvas.hasPointerCapture(orbit.pointerId))
+      canvas.releasePointerCapture(orbit.pointerId);
+    orbit = null;
+    canvas.style.cursor = '';
+    map.dragPan.enable();
+    map.dragRotate.enable();
+  };
+  canvas.addEventListener('pointerdown', down, true);
+  canvas.addEventListener('pointermove', move, true);
+  canvas.addEventListener('pointerup', up, true);
+  canvas.addEventListener('pointercancel', up, true);
+  window.addEventListener('blur', up);
+  map.on('remove', () => {
+    window.removeEventListener('blur', up);
+    canvas.removeEventListener('pointerdown', down, true);
+    canvas.removeEventListener('pointermove', move, true);
+    canvas.removeEventListener('pointerup', up, true);
+    canvas.removeEventListener('pointercancel', up, true);
+  });
   map.on('load', () => {
     if (destroyed) return;
     try {
@@ -337,6 +455,7 @@ export function createMap(
       map.addLayer(layer);
       ready = true;
       onReady();
+      map.fire('move');
     } catch (error) {
       console.warn('Inicialització 3D:', error);
       destroyed = true;
@@ -368,13 +487,6 @@ export function createMap(
   return {
     select(p) {
       selected = p?.properties.id ?? null;
-      if (ready)
-        map.setPaintProperty('municipality-fill', 'fill-opacity', [
-          'case',
-          ['==', ['get', 'id'], p?.properties.municipalityId ?? ''],
-          0.13,
-          0,
-        ]);
       if (p)
         fly({
           center: p.geometry.coordinates as [number, number],
@@ -402,6 +514,7 @@ export function createMap(
     },
     boundaries(v) {
       showBoundaries = v;
+      if (ready) highlight('');
       if (ready)
         map.setLayoutProperty(
           'municipality-lines',
@@ -414,7 +527,7 @@ export function createMap(
       map.triggerRepaint();
     },
     home() {
-      fly({ ...HOME, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+      fly({ ...homeView(), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
     },
     zoom(n) {
       map.zoomTo(map.getZoom() + n, { duration: reduced ? 0 : 350 });

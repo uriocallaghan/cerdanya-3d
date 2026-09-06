@@ -167,6 +167,13 @@ for (const p of places) {
       municipalityId: m.id,
       sector: m.properties.sector,
       kind: t.place,
+      statisticalKind:
+        reference?.level === 'Nucli'
+          ? 'Nucli de població'
+          : reference?.level === 'Entitat singular' || entity
+            ? 'Entitat singular de població'
+            : null,
+      classificationSource: reference?.sourceUrl || entity?.sourceUrl || null,
       altitude: Number.isFinite(altitude) ? altitude : null,
       altitudeSource: Number.isFinite(altitude) ? 'OpenStreetMap (ele)' : null,
       sourceUrl: `https://www.openstreetmap.org/${p.type}/${p.id}`,
@@ -219,7 +226,9 @@ fs.writeFileSync(
     )
     .join('\n'),
 );
-console.log(`${municipalities.length} municipis; ${features.length} nuclis`);
+console.log(
+  `${municipalities.length} municipis; ${features.length} localitats`,
+);
 console.log(
   'Missing municipalities:',
   [...low, ...high].filter(

@@ -2,7 +2,7 @@
 
 Un atles navegable de l’Alta i la Baixa Cerdanya. Ortofotografia real, relleu exagerat i topònims suspesos sobre cada poble.
 
-**Web pública:** https://cerdanya-3d.goofy-fern-4116.chatgpt.site  
+**Web pública:** https://cerdanya-3d.uri-ocallaghan.chatgpt.site  
 **Codi privat:** https://github.com/uriocallaghan/cerdanya-3d
 
 ## Desenvolupament
@@ -27,7 +27,7 @@ npm run build
 
 ## Explorar
 
-Arrossega per moure’t, roda o pessiga per al zoom, clic dret i arrossegament per girar o inclinar. En dispositius tàctils també es pot girar amb dos dits. El mapa admet les fletxes i les tecles de zoom; la inclinació també té un control explícit a les opcions.
+Arrossega per moure’t, roda o pessiga per al zoom, Option (Alt) i arrossegament per orbitar sobre el punt sota el cursor; clic dret i arrossegament també permet girar o inclinar. En dispositius tàctils també es pot girar amb dos dits. El mapa admet les fletxes i les tecles de zoom; la inclinació també té un control explícit a les opcions.
 
 Cerca noms de pobles, municipis o variants franceses, amb accents o sense. Les fitxes mostren l’altitud real només quan està documentada a la font, independentment de l’exageració visual (1–4×). «Torna a la vall» restableix la càmera i els filtres; «Restableix la vista» també retorna les capes i l’exageració als valors inicials.
 
@@ -35,7 +35,7 @@ Les línies Three.js i les etiquetes comparteixen coordenades Mercator i elevaci
 
 ## Dades i actualització
 
-`public/data/places.geojson` conté 160 pobles i nuclis. `municipalities.geojson` conté 44 municipis. La política territorial, les llicències i les fonts es documenten a `public/data/sources.json`, accessible públicament. Cada poble inclou l’enllaç a l’element original; les variants estadístiques es mantenen com a àlies de cerca.
+`public/data/places.geojson` conté 160 localitats. `municipalities.geojson` conté 44 termes municipals. La política territorial, les llicències i les fonts es documenten a `public/data/sources.json`, accessible públicament. Cada poble inclou l’enllaç a l’element original; les variants estadístiques es mantenen com a àlies de cerca.
 
 Es conserva una fotografia de les fonts a `data/sources` i el contrast amb Idescat a `data/official-nuclei.json`. Per reproduir el catàleg sense cap crida externa:
 
@@ -57,3 +57,9 @@ GitHub Actions verifica tipus, lint, proves i compilació a cada push i pull req
 ## Llicències
 
 El codi de l’aplicació es manté privat, sense concessió de llicència pública. Això no restringeix les dades: el catàleg derivat d’OSM es distribueix públicament sota ODbL 1.0, els límits IGN sota Licence Ouverte 2.0, i les imatges ICGC sota CC BY 4.0. Les imatges es carreguen dels proveïdors; no es redistribueixen en aquesta repo. Consulta les atribucions dins del visor i `public/data/sources.json`.
+
+## Contorn i categories
+
+El visor retalla les tres fonts amb el mateix contorn municipal. Les tessel·les completament exteriors es resolen localment; les que travessen el límit es descarreguen i s’emmascaren. Fora del contorn, el DEM queda a zero metres i el fons és uniforme. Un marge tècnic de sis píxels al DEM manté la caiguda fora de l’ortofoto per evitar textures estirades. La càmera queda limitada a l’entorn immediat del territori.
+
+Els límits municipals només es ressalten en passar-hi el cursor amb la capa activada; seleccionar una localitat no emplena el municipi. Les fitxes distingeixen localitats, termes municipals i categoria estadística. `statisticalKind` i `classificationSource` només incorporen la categoria d’Idescat quan existeix una correspondència documentada. «Localitat» és una denominació cartogràfica general, no una categoria estadística ni un sinònim de municipi. Vegeu les [definicions d’Idescat](https://www.idescat.cat/codis/?id=50&n=22&inf=m).

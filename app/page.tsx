@@ -48,7 +48,7 @@ export default function Home() {
     [info, setInfo] = useState(false);
   const [position, setPosition] = useState({
     bearing: -22,
-    pitch: 61,
+    pitch: 55,
     lat: 42.423,
     lng: 1.872,
   });
@@ -266,7 +266,7 @@ export default function Home() {
               ))}
             </div>
             <div className="results-heading">
-              <span>{query ? 'RESULTATS' : 'POBLES I NUCLIS'}</span>
+              <span>{query ? 'RESULTATS' : 'LOCALITATS'}</span>
               <span>{filtered.length}</span>
             </div>
             <div className="place-list">
@@ -342,7 +342,20 @@ export default function Home() {
           </span>
           <h1>{selected.properties.name}</h1>
           <p className="municipality-label">
-            Municipi de {selected.properties.municipality}
+            Terme municipal: {selected.properties.municipality}
+          </p>
+          <p className="place-category">
+            {selected.properties.statisticalKind ? (
+              <a
+                href={selected.properties.classificationSource!}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {selected.properties.statisticalKind} · Idescat ↗
+              </a>
+            ) : (
+              'Localitat · OpenStreetMap'
+            )}
           </p>
           <div className="detail-data">
             <div>
@@ -467,7 +480,7 @@ export default function Home() {
               aria-label="Inclinació del mapa"
               type="range"
               min="0"
-              max="78"
+              max="70"
               value={position.pitch}
               onChange={(e) =>
                 controller.current?.pitch(Number(e.target.value))
@@ -532,8 +545,8 @@ export default function Home() {
         </div>
       )}
       <div className="gesture-hint">
-        Arrossega per explorar <span>·</span> Clic dret per girar <span>·</span>{' '}
-        Roda per apropar
+        Arrossega per explorar <span>·</span> ⌥ Option + arrossega per orbitar{' '}
+        <span>·</span> Roda per apropar
       </div>
       {info && (
         <div className="modal-backdrop">
@@ -562,12 +575,28 @@ export default function Home() {
             </p>
             <div className="about-stats">
               <span>
-                <strong>{places.length}</strong> pobles i nuclis
+                <strong>{places.length}</strong> localitats
               </span>
               <span>
-                <strong>{municipalities?.features.length}</strong> municipis
+                <strong>{municipalities?.features.length}</strong> termes
+                municipals
               </span>
             </div>
+            <h3>Localitats i termes municipals</h3>
+            <p>
+              Els noms suspesos identifiquen localitats: pobles, viles i altres
+              assentaments habitats. No són tots municipis. Els límits dibuixen
+              termes municipals —municipis al sud i comunes al nord—, cadascun
+              dels quals pot contenir diverses localitats.
+            </p>
+            <p>
+              La fitxa indica «nucli de població» o «entitat singular de
+              població» només quan hi ha correspondència documentada amb
+              Idescat. Una entitat singular pot incloure nuclis i població
+              disseminada. A la resta de punts s’utilitza «localitat», sense
+              equiparar la classificació d’OpenStreetMap amb una categoria
+              estadística oficial.
+            </p>
             <h3>Una altra escala del paisatge</h3>
             <p>
               El relleu s’exagera entre 1× i 4× per llegir millor les muntanyes.
@@ -596,7 +625,7 @@ export default function Home() {
               >
                 Mapzen Terrain Tiles / SRTM
               </a>
-              . Nuclis:{' '}
+              . Localitats:{' '}
               <a
                 href="https://www.openstreetmap.org/copyright"
                 target="_blank"
