@@ -390,26 +390,24 @@ button:hover {
   pointer-events: auto;
   color: #f7f6ea;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   text-shadow:
     0 1px 3px #081917,
     0 0 8px #061a14,
     0 1px 12px #061a14;
   padding: 5px 9px 6px;
-  border-radius: 3px;
-  background: #132c332e;
+  border-radius: 0;
+  background: transparent;
   line-height: 1.1;
   will-change: transform;
-  border-bottom: 1px solid #e3ecdd7a;
-  box-shadow: 0 2px 8px #11262116;
+  border: 0;
+  box-shadow: none;
 }
 .village-label:hover,
 .village-label.is-selected {
-  background: var(--accent);
-  color: #24392f;
-  text-shadow: none;
-  border-color: var(--accent);
+  background: transparent;
+  color: #ffe06b;
   z-index: 1;
 }
 .map-tools {
@@ -1223,20 +1221,6 @@ input[type='range']::-moz-range-thumb {
 }
 .map-caption .eyebrow {
   margin: 0;
-}
-.village-label {
-  color: #263e4a;
-  background: #fffffff2;
-  text-shadow: none;
-  border: 1px solid #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px #11262120;
-}
-.village-label:hover,
-.village-label.is-selected {
-  background: #f4e6a1;
-  color: #364134;
-  border-color: #f4e6a1;
 }
 .home-button {
   background: var(--panel);

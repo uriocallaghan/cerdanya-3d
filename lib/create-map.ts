@@ -327,8 +327,8 @@ export function createMap(
         if (ground === undefined) continue;
         // Elevations change with DEM arrivals/exaggeration, never with rotation.
         const stem = Math.max(
-          70,
-          Math.min(650, 360 * 2 ** (11 - map.getZoom())),
+          120,
+          Math.min(1100, 600 * 2 ** (11 - map.getZoom())),
         );
         const base = maplibregl.MercatorCoordinate.fromLngLat(ll, ground + 3);
         const top = maplibregl.MercatorCoordinate.fromLngLat(ll, ground + stem);
