@@ -400,7 +400,9 @@ button:hover {
   border-radius: 0;
   background: transparent;
   line-height: 1.1;
-  will-change: transform;
+  /* `will-change` is applied by the map only while a name is on screen.
+     Promoting all 160 at once would hand the compositor 160 layers, of which
+     roughly two dozen ever move. */
   border: 0;
   box-shadow: none;
 }
@@ -1787,6 +1789,7 @@ input[type='range']:active::-webkit-slider-thumb {
 .explorer-panel,
 .place-detail,
 .settings-panel,
+.terrain-control,
 .tool-single,
 .tool-group,
 .home-button,

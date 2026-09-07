@@ -46,22 +46,39 @@ export const normalize = (value: string) =>
     .replace(/[’'·-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+/** Normalising a name costs four passes over the string. Every locality is
+ * searched on every keystroke, so the searchable text is folded just once. */
+const haystacks = new WeakMap<Place, string>();
+const haystack = (place: Place) => {
+  let text = haystacks.get(place);
+  if (text === undefined) {
+    text = normalize(
+      [
+        place.properties.name,
+        place.properties.municipality,
+        ...place.properties.aliases,
+      ].join(' '),
+    );
+    haystacks.set(place, text);
+  }
+  return text;
+};
+/** One reusable collator; building one per comparison dominates a sort. */
+export const collator = new Intl.Collator('ca');
 export function filterPlaces(
   places: Place[],
   query: string,
   sector: Sector | 'all',
 ) {
   const q = normalize(query);
+  if (!q)
+    return sector === 'all'
+      ? places
+      : places.filter((p) => p.properties.sector === sector);
   return places.filter(
     (p) =>
       (sector === 'all' || p.properties.sector === sector) &&
-      normalize(
-        [
-          p.properties.name,
-          p.properties.municipality,
-          ...p.properties.aliases,
-        ].join(' '),
-      ).includes(q),
+      haystack(p).includes(q),
   );
 }
 export function labelCandidates(places: Place[], selected: string | null) {
@@ -70,7 +87,7 @@ export function labelCandidates(places: Place[], selected: string | null) {
       Number(b.properties.id === selected) -
         Number(a.properties.id === selected) ||
       b.properties.priority - a.properties.priority ||
-      a.properties.name.localeCompare(b.properties.name, 'ca'),
+      collator.compare(a.properties.name, b.properties.name),
   );
 }
 export function intersects(a: number[], b: number[]) {

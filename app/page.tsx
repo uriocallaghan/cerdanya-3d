@@ -1,5 +1,12 @@
 'use client';
-import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+  useSyncExternalStore,
+} from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -18,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  collator,
   filterPlaces,
   sectorName,
   type Place,
@@ -42,6 +50,85 @@ const reveal = {
 };
 import type { MapController } from '../lib/create-map';
 
+type Camera = { bearing: number; pitch: number };
+type CameraStore = {
+  subscribe: (listener: () => void) => () => void;
+  get: () => Camera;
+};
+/** The camera readouts change while the map turns. Feeding them through a
+ * store keeps that traffic inside the two controls that display it, instead of
+ * re-rendering the whole atlas — including the full locality list — mid-drag. */
+function useCameraStore() {
+  const camera = useRef<Camera>({ bearing: -22, pitch: 55 });
+  const listeners = useRef(new Set<() => void>());
+  const store = useMemo<CameraStore>(
+    () => ({
+      subscribe: (listener) => {
+        listeners.current.add(listener);
+        return () => {
+          listeners.current.delete(listener);
+        };
+      },
+      get: () => camera.current,
+    }),
+    [],
+  );
+  const report = useCallback((bearing: number, pitch: number) => {
+    camera.current = { bearing, pitch };
+    for (const listener of listeners.current) listener();
+  }, []);
+  return [store, report] as const;
+}
+const useCamera = (store: CameraStore) =>
+  useSyncExternalStore(store.subscribe, store.get, store.get);
+
+function CompassButton({
+  store,
+  onClick,
+}: {
+  store: CameraStore;
+  onClick: () => void;
+}) {
+  const { bearing } = useCamera(store);
+  return (
+    <button
+      className="compass-button"
+      onClick={onClick}
+      aria-label="Orienta el mapa al nord"
+    >
+      <span>N</span>
+      <Compass
+        size={29}
+        strokeWidth={1.1}
+        style={{ transform: `rotate(${-bearing}deg)` }}
+      />
+    </button>
+  );
+}
+
+function PitchControl({
+  store,
+  onChange,
+}: {
+  store: CameraStore;
+  onChange: (value: number) => void;
+}) {
+  const { pitch } = useCamera(store);
+  return (
+    <label className="pitch-label">
+      Inclinació <span>{Math.round(pitch)}°</span>
+      <input
+        aria-label="Inclinació del mapa"
+        type="range"
+        min="0"
+        max="70"
+        value={pitch}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}
+
 export default function Home() {
   const container = useRef<HTMLElement>(null),
     controller = useRef<MapController | null>(null);
@@ -61,12 +148,7 @@ export default function Home() {
   const [explorer, setExplorer] = useState(false),
     [settings, setSettings] = useState(false),
     [info, setInfo] = useState(false);
-  const [position, setPosition] = useState({
-    bearing: -22,
-    pitch: 55,
-    lat: 42.423,
-    lng: 1.872,
-  });
+  const [cameraStore, reportCamera] = useCameraStore();
   const filtered = useMemo(
     () => filterPlaces(places, query, sector),
     [places, query, sector],
@@ -130,7 +212,7 @@ export default function Home() {
             choose,
             () => setReady(true),
             setError,
-            setPosition,
+            reportCamera,
             () => {
               controller.current = null;
               setFallback(true);
@@ -155,7 +237,7 @@ export default function Home() {
       controller.current?.destroy();
       controller.current = null;
     };
-  }, [places, municipalities, attempt, choose]);
+  }, [places, municipalities, attempt, choose, reportCamera]);
   useEffect(() => {
     controller.current?.filter(filtered);
   }, [filtered, ready]);
@@ -210,12 +292,13 @@ export default function Home() {
     () =>
       [...filtered].sort((a, b) =>
         query
-          ? a.properties.name.localeCompare(b.properties.name, 'ca')
+          ? collator.compare(a.properties.name, b.properties.name)
           : b.properties.priority - a.properties.priority ||
-            a.properties.name.localeCompare(b.properties.name, 'ca'),
+            collator.compare(a.properties.name, b.properties.name),
       ),
     [filtered, query],
   );
+  const description = useMemo(() => getPlaceDescription(selected), [selected]);
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.24 }}>
       <main className="atlas">
@@ -408,10 +491,8 @@ export default function Home() {
                     'Localitat · OpenStreetMap'
                   )}
                 </p>
-                {getPlaceDescription(selected) && (
-                  <p className="place-description">
-                    {getPlaceDescription(selected)}
-                  </p>
+                {description && (
+                  <p className="place-description">{description}</p>
                 )}
                 <div className="detail-data">
                   <div>
@@ -472,18 +553,10 @@ export default function Home() {
             >
               <Info size={19} />
             </button>
-            <button
-              className="compass-button"
+            <CompassButton
+              store={cameraStore}
               onClick={() => controller.current?.north()}
-              aria-label="Orienta el mapa al nord"
-            >
-              <span>N</span>
-              <Compass
-                size={29}
-                strokeWidth={1.1}
-                style={{ transform: `rotate(${-position.bearing}deg)` }}
-              />
-            </button>
+            />
             <div className="tool-group">
               <button
                 aria-label="Apropa el mapa"
@@ -551,19 +624,10 @@ export default function Home() {
                     onChange={(e) => setLabels(e.target.checked)}
                   />
                 </label>
-                <label className="pitch-label">
-                  Inclinació <span>{Math.round(position.pitch)}°</span>
-                  <input
-                    aria-label="Inclinació del mapa"
-                    type="range"
-                    min="0"
-                    max="70"
-                    value={position.pitch}
-                    onChange={(e) =>
-                      controller.current?.pitch(Number(e.target.value))
-                    }
-                  />
-                </label>
+                <PitchControl
+                  store={cameraStore}
+                  onChange={(value) => controller.current?.pitch(value)}
+                />
                 <div className="terrain-control">
                   <Mountain size={19} />
                   <label htmlFor="exaggeration">
