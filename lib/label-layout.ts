@@ -1,0 +1,55 @@
+export type LabelCandidate = {
+  id: string;
+  box: number[];
+  priority: number;
+  selected: boolean;
+};
+const overlaps = (a: number[], b: number[], gap: number) =>
+  a[0] < b[2] + gap &&
+  a[2] + gap > b[0] &&
+  a[1] < b[3] + gap &&
+  a[3] + gap > b[1];
+/** Keep the current cast while navigating. Repack once settled; incumbents have
+ * priority and newcomers need extra space, avoiding threshold oscillations. */
+export class StableLabelLayout {
+  private visible = new Set<string>();
+  update(candidates: LabelCandidate[], moving: boolean, limit: number) {
+    if (moving && this.visible.size) {
+      const selected = candidates.find((c) => c.selected);
+      if (selected) this.visible.add(selected.id);
+      return this.visible;
+    }
+    const ranked = [...candidates].sort(
+      (a, b) =>
+        Number(b.selected) - Number(a.selected) ||
+        Number(this.visible.has(b.id)) - Number(this.visible.has(a.id)) ||
+        b.priority - a.priority ||
+        a.id.localeCompare(b.id),
+    );
+    const next = new Set<string>(),
+      boxes: number[][] = [];
+    for (const c of ranked) {
+      if (
+        !c.selected &&
+        (next.size >= limit ||
+          boxes.some((b) =>
+            overlaps(c.box, b, this.visible.has(c.id) ? -3 : 10),
+          ))
+      )
+        continue;
+      next.add(c.id);
+      boxes.push(c.box);
+    }
+    this.visible = next;
+    return next;
+  }
+  clear() {
+    this.visible.clear();
+  }
+}
+export function retainedElevation(
+  sample: number | null,
+  previous: number | undefined,
+) {
+  return sample !== null && Number.isFinite(sample) ? sample : previous;
+}

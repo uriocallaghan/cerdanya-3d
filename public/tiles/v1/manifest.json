@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "generatedAt": "2026-09-07T07:44:55.358Z",
+  "maxzoom": 12,
+  "bounds": [
+    1.55,
+    42.25,
+    2.19,
+    42.65
+  ],
+  "baseTiles": 56,
+  "sources": [
+    "Mapzen Terrain Tiles / SRTM",
+    "ICGC — CC BY 4.0",
+    "IGN BD ORTHO — Licence Ouverte 2.0"
+  ]
+}

@@ -1,3 +1,4 @@
+import { StableLabelLayout, retainedElevation } from './label-layout';
 import { registerTerritoryTiles } from './territory-tiles';
 import { TERRITORY_BOUNDS } from './territory';
 import maplibregl, {
@@ -6,12 +7,7 @@ import maplibregl, {
   type StyleSpecification,
 } from 'maplibre-gl';
 import * as THREE from 'three';
-import {
-  intersects,
-  labelCandidates,
-  type Place,
-  type Municipalities,
-} from './catalogue';
+import { type Place, type Municipalities } from './catalogue';
 export const HOME = {
   center: [1.872, 42.423] as [number, number],
   zoom: 10.35,
@@ -31,21 +27,14 @@ const makeStyle = (
       bounds: TERRITORY_BOUNDS,
       tileSize: 256,
       encoding: 'terrarium',
-      maxzoom: 15,
+      maxzoom: 11,
       attribution,
     },
-    ign: {
+    imagery: {
       type: 'raster',
-      tiles: [tiles.url('ign')],
+      tiles: [tiles.url('imagery')],
       tileSize: 256,
-      maxzoom: 19,
-      bounds: TERRITORY_BOUNDS,
-    },
-    icgc: {
-      type: 'raster',
-      tiles: [tiles.url('icgc')],
-      tileSize: 256,
-      maxzoom: 19,
+      maxzoom: 18,
       bounds: TERRITORY_BOUNDS,
     },
   },
@@ -56,23 +45,13 @@ const makeStyle = (
       paint: { 'background-color': '#eef2f3' },
     },
     {
-      id: 'ign',
+      id: 'imagery',
       type: 'raster',
-      source: 'ign',
+      source: 'imagery',
       paint: {
-        'raster-saturation': -0.15,
-        'raster-contrast': 0.06,
-        'raster-fade-duration': 250,
-      },
-    },
-    {
-      id: 'icgc',
-      type: 'raster',
-      source: 'icgc',
-      paint: {
-        'raster-saturation': -0.15,
-        'raster-contrast': 0.06,
-        'raster-fade-duration': 250,
+        'raster-saturation': -0.1,
+        'raster-contrast': 0.04,
+        'raster-fade-duration': 500,
       },
     },
   ],
@@ -123,7 +102,11 @@ export function createMap(
     bearing: container.clientWidth < 760 ? 55 : HOME.bearing,
     pitch: container.clientWidth < 760 ? 45 : HOME.pitch,
   });
-  const tiles = registerTerritoryTiles(municipalities);
+  const tiles = registerTerritoryTiles(municipalities, () =>
+    onError(
+      'El detall fotogràfic triga a carregar. Es manté visible la base del territori.',
+    ),
+  );
   let map: maplibregl.Map;
   try {
     map = new maplibregl.Map({
@@ -131,6 +114,9 @@ export function createMap(
       style: makeStyle(tiles),
       ...homeView(),
       renderWorldCopies: false,
+      trackResize: false,
+      maxTileCacheSize: 256,
+      maxTileCacheZoomLevels: 8,
       transformCameraUpdate: ({ center }) => ({
         center: new maplibregl.LngLat(
           Math.max(1.58, Math.min(2.17, center.lng)),
@@ -151,7 +137,22 @@ export function createMap(
     tiles.dispose();
     throw error;
   }
-  map.on('remove', tiles.dispose);
+  const observer = new ResizeObserver(() => {
+    map.setMinZoom(Math.min(9.7, homeView().zoom - 0.35));
+    map.resize();
+  });
+  observer.observe(container);
+  map.on('remove', () => {
+    observer.disconnect();
+    tiles.dispose();
+  });
+  map.on('style.load', () => {
+    // MapLibre uses DEM z = render z - 1. Fix render z12 and source z11
+    // together; parent discovery must never decide the terrain resolution.
+    const terrain = map.getSource('terrain');
+    if (terrain) terrain.calculateTileZoom = () => 12;
+    map.triggerRepaint();
+  });
   map.addControl(
     new maplibregl.AttributionControl({ compact: true }),
     'bottom-right',
@@ -175,7 +176,8 @@ export function createMap(
     b.title = `Explora ${p.properties.name}`;
     b.setAttribute('aria-label', `Explora ${p.properties.name}`);
     b.addEventListener('click', () => onSelect(p));
-    b.style.display = 'none';
+    b.style.opacity = '0';
+    b.style.visibility = 'hidden';
     overlay.appendChild(b);
     elements.set(p.properties.id, b);
   }
@@ -190,14 +192,14 @@ export function createMap(
   const origin = maplibregl.MercatorCoordinate.fromLngLat(HOME.center);
   const geometry = new THREE.BufferGeometry();
   const positions = new Float32Array(places.length * 6);
-  const colors = new Float32Array(places.length * 6);
+  const colors = new Float32Array(places.length * 8);
   geometry.setAttribute(
     'position',
     new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage),
   );
   geometry.setAttribute(
     'color',
-    new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage),
+    new THREE.BufferAttribute(colors, 4).setUsage(THREE.DynamicDrawUsage),
   );
   const material = new THREE.LineBasicMaterial({
     vertexColors: true,
@@ -216,7 +218,14 @@ export function createMap(
       THREE.DynamicDrawUsage,
     ),
   );
+  dotGeometry.setAttribute(
+    'color',
+    new THREE.BufferAttribute(new Float32Array(places.length * 4), 4).setUsage(
+      THREE.DynamicDrawUsage,
+    ),
+  );
   const dotMaterial = new THREE.PointsMaterial({
+    vertexColors: true,
     color: '#f2edc2',
     size: 4,
     sizeAttenuation: false,
@@ -228,6 +237,18 @@ export function createMap(
   const dots = new THREE.Points(dotGeometry, dotMaterial);
   dots.frustumCulled = false;
   scene.add(dots);
+  const layout = new StableLabelLayout();
+  const labelStates = new Map<
+    string,
+    { ground?: number; alpha: number; x?: number; y?: number }
+  >();
+  const settling = { until: 0, timer: 0 as ReturnType<typeof setTimeout> | 0 };
+  let lastFrame = performance.now();
+  map.on('moveend', () => {
+    settling.until = performance.now() + 180;
+    clearTimeout(settling.timer);
+    settling.timer = setTimeout(() => map.triggerRepaint(), 190);
+  });
   let renderer: THREE.WebGLRenderer | undefined;
   const layer: CustomLayerInterface = {
     id: 'village-stems',
@@ -251,20 +272,46 @@ export function createMap(
         .multiply(new THREE.Matrix4().makeTranslation(origin.x, origin.y, 0));
       const width = container.clientWidth,
         height = container.clientHeight;
-      const boxes: number[][] = [];
-      let count = 0;
-      for (const e of elements.values()) e.style.display = 'none';
+      const now = performance.now(),
+        dt = Math.min(64, now - lastFrame);
+      lastFrame = now;
       const current = places.find((p) => p.properties.id === selected);
       const candidates =
         current && !visible.includes(current) ? [current, ...visible] : visible;
-      for (const p of labelCandidates(candidates, selected)) {
-        const active = p.properties.id === selected;
-        if (!labelsVisible && !active) continue;
-        if (count > (width < 700 ? 20 : 42) && !active) continue;
+      const eligible = new Set(
+        candidates
+          .filter((p) => labelsVisible || p.properties.id === selected)
+          .map((p) => p.properties.id),
+      );
+      const projected: {
+        p: Place;
+        base: maplibregl.MercatorCoordinate;
+        top: maplibregl.MercatorCoordinate;
+        x: number;
+        y: number;
+        box: number[];
+        onscreen: boolean;
+      }[] = [];
+      let animating = false,
+        count = 0;
+      for (const p of places) {
+        const id = p.properties.id;
+        const state = labelStates.get(id) ?? { alpha: 0 };
+        labelStates.set(id, state);
+        if (!eligible.has(id) && state.alpha < 0.002) continue;
         const ll = p.geometry.coordinates as [number, number];
-        const ground = map.queryTerrainElevation(ll);
-        if (ground === null || !Number.isFinite(ground)) continue;
-        // queryTerrainElevation already includes exaggeration. Never multiply twice.
+        const sample = map.terrain?.getElevationForLngLatZoom(
+          new maplibregl.LngLat(...ll),
+          12,
+        );
+        const ground = retainedElevation(
+          sample && sample > 0 ? sample : null,
+          state.ground,
+        );
+        if (ground === undefined) continue;
+        // Keep the last valid surface through tile changes. Height sampling uses
+        // the same fixed DEM as the terrain; visual exaggeration is already included.
+        state.ground = ground;
         const stem = Math.max(
           70,
           Math.min(650, 360 * 2 ** (11 - map.getZoom())),
@@ -272,44 +319,80 @@ export function createMap(
         const base = maplibregl.MercatorCoordinate.fromLngLat(ll, ground + 3);
         const top = maplibregl.MercatorCoordinate.fromLngLat(ll, ground + stem);
         const clip = new THREE.Vector4(top.x, top.y, top.z, 1).applyMatrix4(m);
-        if (clip.w <= 0) continue;
         const x = ((clip.x / clip.w + 1) * width) / 2,
           y = ((1 - clip.y / clip.w) * height) / 2;
         const bw = Math.min(250, p.properties.name.length * 7.2 + 24);
-        const box = [x - bw / 2 - 6, y - 32, x + bw / 2 + 6, y + 6];
-        if (
-          x < 18 ||
-          x > width - 18 ||
-          y < 78 ||
-          y > height - 55 ||
-          clip.z / clip.w > 1
-        )
-          continue;
-        if (!active && boxes.some((b) => intersects(b, box))) continue;
-        boxes.push(box);
-        const el = elements.get(p.properties.id)!;
-        el.style.display = 'block';
-        el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+        projected.push({
+          p,
+          base,
+          top,
+          x,
+          y,
+          box: [x - bw / 2, y - 30, x + bw / 2, y + 3],
+          onscreen:
+            clip.w > 0 &&
+            clip.z / clip.w <= 1 &&
+            x > 10 &&
+            x < width - 10 &&
+            y > 25 &&
+            y < height - 25,
+        });
+      }
+      const chosen = layout.update(
+        projected
+          .filter((p) => p.onscreen && eligible.has(p.p.properties.id))
+          .map((p) => ({
+            id: p.p.properties.id,
+            box: p.box,
+            priority: p.p.properties.priority,
+            selected: p.p.properties.id === selected,
+          })),
+        map.isMoving() || now < settling.until,
+        width < 700 ? 16 : 34,
+      );
+      for (const p of projected) {
+        const id = p.p.properties.id,
+          state = labelStates.get(id)!,
+          el = elements.get(id)!;
+        const target = p.onscreen && eligible.has(id) && chosen.has(id) ? 1 : 0;
+        state.alpha = reduced
+          ? target
+          : state.alpha + (target - state.alpha) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(target - state.alpha) < 0.005) state.alpha = target;
+        else animating = true;
+        el.style.opacity = String(state.alpha);
+        el.style.visibility = state.alpha > 0 ? 'visible' : 'hidden';
+        el.style.pointerEvents = target ? 'auto' : 'none';
+        el.tabIndex = target ? 0 : -1;
+        el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%)`;
+        const active = id === selected;
         el.classList.toggle('is-selected', active);
+        if (state.alpha === 0) continue;
         positions.set(
           [
-            base.x - origin.x,
-            base.y - origin.y,
-            base.z,
-            top.x - origin.x,
-            top.y - origin.y,
-            top.z,
+            p.base.x - origin.x,
+            p.base.y - origin.y,
+            p.base.z,
+            p.top.x - origin.x,
+            p.top.y - origin.y,
+            p.top.z,
           ],
           count * 6,
         );
         const c = active ? [1, 0.88, 0.42] : [0.94, 0.97, 0.91];
-        colors.set([...c, ...c], count * 6);
+        colors.set([...c, state.alpha, ...c, state.alpha], count * 8);
         (dotGeometry.attributes.position.array as Float32Array).set(
-          [base.x - origin.x, base.y - origin.y, base.z],
+          [p.base.x - origin.x, p.base.y - origin.y, p.base.z],
           count * 3,
+        );
+        (dotGeometry.attributes.color.array as Float32Array).set(
+          [...c, state.alpha],
+          count * 4,
         );
         count++;
       }
+      if (animating) map.triggerRepaint();
+      dotGeometry.attributes.color.needsUpdate = true;
       geometry.setDrawRange(0, count * 2);
       geometry.attributes.position.needsUpdate = true;
       geometry.attributes.color.needsUpdate = true;
@@ -320,6 +403,7 @@ export function createMap(
       renderer.resetState();
     },
     onRemove() {
+      clearTimeout(settling.timer);
       geometry.dispose();
       material.dispose();
       dotGeometry.dispose();
@@ -328,13 +412,45 @@ export function createMap(
       overlay.remove();
     },
   };
-  const highlight = (id: string) =>
-    map.setPaintProperty('municipality-fill', 'fill-opacity', [
-      'case',
-      ['==', ['get', 'id'], id],
-      0.3,
-      0,
-    ]);
+  let hovered = '',
+    hoverFrame = 0,
+    hoverTime = 0;
+  const hoverStates = new Map<string, { value: number; target: number }>();
+  const animateHover = (now: number) => {
+    const dt = Math.min(64, now - hoverTime);
+    hoverTime = now;
+    let pending = false;
+    for (const [id, state] of hoverStates) {
+      state.value = reduced
+        ? state.target
+        : state.value + (state.target - state.value) * (1 - Math.exp(-dt / 65));
+      if (Math.abs(state.value - state.target) < 0.003)
+        state.value = state.target;
+      else pending = true;
+      map.setFeatureState(
+        { source: 'municipalities', id },
+        { hoverOpacity: state.value },
+      );
+      if (state.value === 0 && state.target === 0) hoverStates.delete(id);
+    }
+    hoverFrame = pending ? requestAnimationFrame(animateHover) : 0;
+  };
+  const highlight = (id: string) => {
+    if (id === hovered) return;
+    if (hovered && hoverStates.has(hovered))
+      hoverStates.get(hovered)!.target = 0;
+    hovered = id;
+    if (id) {
+      const state = hoverStates.get(id) ?? { value: 0, target: 0.3 };
+      state.target = 0.3;
+      hoverStates.set(id, state);
+    }
+    if (!hoverFrame) {
+      hoverTime = performance.now();
+      hoverFrame = requestAnimationFrame(animateHover);
+    }
+  };
+  map.on('remove', () => cancelAnimationFrame(hoverFrame));
   map.on('mousemove', 'municipality-fill', (e) => {
     if (showBoundaries && !map.isMoving())
       highlight(e.features?.[0]?.properties.id ?? '');
@@ -430,6 +546,7 @@ export function createMap(
       map.addSource('municipalities', {
         type: 'geojson',
         data: municipalities,
+        promoteId: 'id',
       });
       map.addLayer({
         id: 'municipality-fill',
@@ -437,18 +554,18 @@ export function createMap(
         source: 'municipalities',
         paint: {
           'fill-color': '#f1dd8c',
-          'fill-opacity': ['case', ['==', ['get', 'id'], ''], 0.13, 0],
+          'fill-opacity': ['coalesce', ['feature-state', 'hoverOpacity'], 0],
         },
       });
       map.addLayer({
         id: 'municipality-lines',
         type: 'line',
         source: 'municipalities',
-        layout: { visibility: showBoundaries ? 'visible' : 'none' },
         paint: {
           'line-color': '#efedc9',
           'line-width': 1.2,
-          'line-opacity': 0.65,
+          'line-opacity': showBoundaries ? 0.65 : 0,
+          'line-opacity-transition': { duration: reduced ? 0 : 220 },
           'line-dasharray': [4, 3],
         },
       });
@@ -482,27 +599,38 @@ export function createMap(
       lng: c.lng,
     });
   });
+  let selectionFlight: ReturnType<typeof setTimeout> | undefined;
+  map.on('dragstart', () => clearTimeout(selectionFlight));
+  map.on('remove', () => clearTimeout(selectionFlight));
   const fly = (opts: maplibregl.FlyToOptions) =>
     map.flyTo({ ...opts, duration: reduced ? 0 : 1500, essential: false });
   return {
     select(p) {
       selected = p?.properties.id ?? null;
+      clearTimeout(selectionFlight);
       if (p)
-        fly({
-          center: p.geometry.coordinates as [number, number],
-          zoom: 13.25,
-          pitch: 62,
-          padding: {
-            left: window.innerWidth > 760 ? 260 : 0,
-            right: 0,
-            top: 0,
-            bottom: window.innerWidth > 760 ? 0 : 180,
+        selectionFlight = setTimeout(
+          () => {
+            if (destroyed) return;
+            fly({
+              center: p.geometry.coordinates as [number, number],
+              zoom: 13.25,
+              pitch: 62,
+              padding: {
+                left: 0,
+                right: 0,
+                top: 0,
+                bottom: 0,
+              },
+            });
           },
-        });
+          reduced ? 0 : 360,
+        );
       map.triggerRepaint();
     },
     filter(p) {
       visible = p;
+      layout.clear();
       map.triggerRepaint();
     },
     exaggerate(n) {
@@ -516,10 +644,10 @@ export function createMap(
       showBoundaries = v;
       if (ready) highlight('');
       if (ready)
-        map.setLayoutProperty(
+        map.setPaintProperty(
           'municipality-lines',
-          'visibility',
-          v ? 'visible' : 'none',
+          'line-opacity',
+          v ? 0.65 : 0,
         );
     },
     labels(v) {
@@ -527,6 +655,7 @@ export function createMap(
       map.triggerRepaint();
     },
     home() {
+      clearTimeout(selectionFlight);
       fly({ ...homeView(), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
     },
     zoom(n) {
