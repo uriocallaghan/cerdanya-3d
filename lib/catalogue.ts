@@ -20,6 +20,7 @@ export type PlaceProperties = {
   altitudeSource: string | null;
   sourceUrl: string;
   priority: number;
+  description?: string;
 };
 export type Place = Feature<Point, PlaceProperties>;
 export type Places = FeatureCollection<Point, PlaceProperties>;

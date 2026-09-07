@@ -191,6 +191,12 @@ for (const p of places) {
             : t.place === 'village'
               ? 2
               : 1,
+      description:
+        fs.existsSync('data/descriptions.json')
+          ? JSON.parse(fs.readFileSync('data/descriptions.json', 'utf8'))[
+              `${name}::${m.properties.name}`
+            ] || null
+          : null,
     },
     geometry: { type: 'Point', coordinates: coordinate },
   });

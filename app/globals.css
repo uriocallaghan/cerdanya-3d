@@ -654,6 +654,8 @@ input[type='range']::-moz-range-thumb {
   bottom: 111px;
   left: 351px;
   width: 335px;
+  max-height: min(560px, calc(100dvh - 150px));
+  overflow-y: auto;
   background: var(--panel);
   backdrop-filter: blur(20px);
   border: 1px solid var(--line);
@@ -1262,6 +1264,12 @@ input[type='range']::-moz-range-thumb {
 .place-category a {
   text-decoration-color: #c5d3da;
   text-underline-offset: 3px;
+}
+.place-description {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 14px 0 2px;
 }
 .maplibregl-ctrl-attrib {
   background: #ffffffeb !important;

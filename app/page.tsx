@@ -25,6 +25,7 @@ import {
   type Municipalities,
   type Sector,
 } from '../lib/catalogue';
+import { getPlaceDescription } from '../lib/descriptions';
 import Link from 'next/link';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 const slide = {
@@ -407,6 +408,11 @@ export default function Home() {
                     'Localitat · OpenStreetMap'
                   )}
                 </p>
+                {getPlaceDescription(selected) && (
+                  <p className="place-description">
+                    {getPlaceDescription(selected)}
+                  </p>
+                )}
                 <div className="detail-data">
                   <div>
                     <span>ALTITUD REAL</span>

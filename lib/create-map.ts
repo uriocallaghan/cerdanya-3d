@@ -102,11 +102,7 @@ export function createMap(
     bearing: container.clientWidth < 760 ? 55 : HOME.bearing,
     pitch: container.clientWidth < 760 ? 45 : HOME.pitch,
   });
-  const tiles = registerTerritoryTiles(municipalities, () =>
-    onError(
-      'El detall fotogràfic triga a carregar. Es manté visible la base del territori.',
-    ),
-  );
+  const tiles = registerTerritoryTiles(municipalities);
   let map: maplibregl.Map;
   try {
     map = new maplibregl.Map({
