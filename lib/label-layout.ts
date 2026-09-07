@@ -53,3 +53,20 @@ export function retainedElevation(
 ) {
   return sample !== null && Number.isFinite(sample) ? sample : previous;
 }
+
+export type ElevationState = { ground?: number; revision: number };
+/** DEM samples are independent of camera movement. Failed reads remain retryable. */
+export function cachedElevation(
+  state: ElevationState,
+  revision: number,
+  query: () => number | undefined,
+) {
+  if (state.revision !== revision) {
+    const sample = query();
+    if (sample !== undefined && Number.isFinite(sample) && sample > 0) {
+      state.ground = sample;
+      state.revision = revision;
+    }
+  }
+  return state.ground;
+}

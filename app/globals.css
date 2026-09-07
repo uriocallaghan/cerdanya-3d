@@ -1295,13 +1295,12 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Docked interface: the map's middle is a dedicated, unobstructed viewport. */
+/* Floating controls never resize or paint a strip over the map. */
 .atlas {
   background: #eef2f3;
 }
 .map-surface {
-  inset: 0 88px 0 320px;
-  transition: inset 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  inset: 0;
 }
 .left-rail {
   position: absolute;
@@ -1496,9 +1495,6 @@ input[type='range']::-moz-range-thumb {
   bottom: 4px !important;
   right: 22px !important;
 }
-.atlas:has(.settings-panel, .about-modal) .map-surface {
-  right: 320px;
-}
 
 /* Motion follows interaction intent; geographical label positions never lag. */
 button,
@@ -1610,17 +1606,11 @@ input[type='range']:active::-webkit-slider-thumb {
     right: 56px;
     max-height: calc(100dvh - 48px);
   }
-  .atlas:has(.settings-panel) .map-surface {
-    right: 376px;
-  }
 }
 @media (max-width: 1000px) and (min-width: 761px) {
   .left-rail {
     width: 240px;
     left: 16px;
-  }
-  .map-surface {
-    left: 272px;
   }
   .brand {
     font-size: 25px;
@@ -1631,9 +1621,6 @@ input[type='range']:active::-webkit-slider-thumb {
   }
 }
 @media (max-width: 760px) {
-  .map-surface {
-    inset: 0 56px 0 0;
-  }
   .left-rail {
     inset: 16px auto 16px 12px;
     width: 176px;
@@ -1678,9 +1665,6 @@ input[type='range']:active::-webkit-slider-thumb {
   .left-rail:has(.explorer-panel, .place-detail, .fallback-message) {
     width: min(224px, 61vw);
     overflow-y: auto;
-  }
-  .atlas:has(.explorer-panel, .place-detail, .fallback-message) .map-surface {
-    left: min(246px, 65vw);
   }
   .place-list {
     max-height: 42vh;
@@ -1733,10 +1717,6 @@ input[type='range']:active::-webkit-slider-thumb {
     padding: 20px;
     max-height: calc(100dvh - 56px);
   }
-  .atlas:has(.settings-panel, .about-modal) .map-surface {
-    left: 0;
-    right: min(264px, 70vw);
-  }
   .atlas:has(.settings-panel, .about-modal) .left-rail {
     opacity: 0;
     pointer-events: none;
@@ -1770,9 +1750,7 @@ input[type='range']:active::-webkit-slider-thumb {
   opacity: 1;
 }
 .map-surface {
-  transition:
-    inset 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 550ms ease;
+  transition: opacity 550ms ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .map-surface {
@@ -1799,4 +1777,29 @@ input[type='range']:active::-webkit-slider-thumb {
     .map-surface {
     right: 0;
   }
+}
+
+/* Only the actual cards capture input; the space around them stays navigable. */
+.left-rail {
+  pointer-events: none;
+}
+.left-rail > * {
+  pointer-events: auto;
+}
+.map-caption {
+  pointer-events: none;
+}
+/* A flat, translucent card avoids re-blurring the moving 3D canvas each frame. */
+.brand,
+.explorer-toggle,
+.explorer-panel,
+.place-detail,
+.settings-panel,
+.tool-single,
+.tool-group,
+.home-button,
+.about-modal,
+.loading-indicator,
+.error-toast {
+  backdrop-filter: none;
 }

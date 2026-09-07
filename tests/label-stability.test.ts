@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { StableLabelLayout, retainedElevation } from '../lib/label-layout.ts';
+import {
+  StableLabelLayout,
+  retainedElevation,
+  cachedElevation,
+} from '../lib/label-layout.ts';
 test('An elevation tile transition never clears a previously visible settlement', () => {
   let elevation: number | undefined;
   for (const sample of [1200, null, NaN, null, 1202]) {
@@ -39,4 +43,51 @@ test('New labels wait for space; selected localities remain visible', () => {
     [...layout.update([a, { ...b, selected: true }], false, 1)],
     ['b'],
   );
+});
+
+test('Rotating for 240 frames reads each unchanged elevation only once', () => {
+  const state = { revision: -1 };
+  let reads = 0;
+  for (let frame = 0; frame < 240; frame++) {
+    assert.equal(
+      cachedElevation(state, 1, () => {
+        reads++;
+        return 1200;
+      }),
+      1200,
+    );
+  }
+  assert.equal(reads, 1);
+  assert.equal(
+    cachedElevation(state, 2, () => {
+      reads++;
+      return 2400;
+    }),
+    2400,
+  );
+  assert.equal(reads, 2);
+});
+
+test('A temporarily missing DEM is retried while its previous altitude stays visible', () => {
+  const state = { revision: -1 };
+  assert.equal(
+    cachedElevation(state, 1, () => 0),
+    undefined,
+  );
+  assert.equal(
+    cachedElevation(state, 1, () => 1200),
+    1200,
+  );
+  for (const missing of [0, undefined, NaN]) {
+    assert.equal(
+      cachedElevation(state, 2, () => missing),
+      1200,
+    );
+    assert.equal(state.revision, 1);
+  }
+  assert.equal(
+    cachedElevation(state, 2, () => 2400),
+    2400,
+  );
+  assert.equal(state.revision, 2);
 });

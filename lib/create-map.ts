@@ -1,4 +1,4 @@
-import { StableLabelLayout, retainedElevation } from './label-layout';
+import { StableLabelLayout, cachedElevation } from './label-layout';
 import { registerTerritoryTiles } from './territory-tiles';
 import { TERRITORY_BOUNDS } from './territory';
 import maplibregl, {
@@ -115,6 +115,7 @@ export function createMap(
       ...homeView(),
       renderWorldCopies: false,
       trackResize: false,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
       maxTileCacheSize: 256,
       maxTileCacheZoomLevels: 8,
       transformCameraUpdate: ({ center }) => ({
@@ -126,7 +127,10 @@ export function createMap(
       minZoom: Math.min(9.7, homeView().zoom - 0.35),
       maxZoom: 16.5,
       maxPitch: 70,
-      canvasContextAttributes: { antialias: true },
+      canvasContextAttributes: {
+        antialias: false,
+        powerPreference: 'high-performance',
+      },
       attributionControl: false,
       fadeDuration: reduced ? 0 : 250,
       locale: {
@@ -146,13 +150,27 @@ export function createMap(
     observer.disconnect();
     tiles.dispose();
   });
-  map.on('style.load', () => {
+  const boundedManagers = new WeakSet<object>();
+  const configureTerrain = () => {
     // MapLibre uses DEM z = render z - 1. Fix render z12 and source z11
     // together; parent discovery must never decide the terrain resolution.
     const terrain = map.getSource('terrain');
     if (terrain) terrain.calculateTileZoom = () => 12;
+    // Source bounds limit downloads, but MapLibre 5.21's terrain manager still
+    // creates and draws a full viewport of blank meshes. Cull those meshes from
+    // both the terrain draw passes and the render-to-texture pass. Keep the
+    // original 128-cell mesh and fixed DEM so surface detail/anchors stay intact.
+    const manager = map.terrain?.tileManager;
+    if (manager && terrain?.hasTile && !boundedManagers.has(manager)) {
+      boundedManagers.add(manager);
+      const renderable = manager.getRenderableTiles.bind(manager);
+      manager.getRenderableTiles = () =>
+        renderable().filter((tile) => terrain.hasTile!(tile.tileID));
+    }
     map.triggerRepaint();
-  });
+  };
+  map.on('style.load', configureTerrain);
+  map.on('terrain', configureTerrain);
   map.addControl(
     new maplibregl.AttributionControl({ compact: true }),
     'bottom-right',
@@ -238,9 +256,13 @@ export function createMap(
   dots.frustumCulled = false;
   scene.add(dots);
   const layout = new StableLabelLayout();
+  let elevationRevision = 0;
+  map.on('sourcedata', (event) => {
+    if (event.sourceId === 'terrain') elevationRevision++;
+  });
   const labelStates = new Map<
     string,
-    { ground?: number; alpha: number; x?: number; y?: number }
+    { ground?: number; revision: number; alpha: number }
   >();
   const settling = { until: 0, timer: 0 as ReturnType<typeof setTimeout> | 0 };
   let lastFrame = performance.now();
@@ -258,7 +280,7 @@ export function createMap(
       renderer = new THREE.WebGLRenderer({
         canvas: map.getCanvas(),
         context: gl as WebGL2RenderingContext,
-        antialias: true,
+        antialias: false,
       });
       renderer.autoClear = false;
     },
@@ -296,22 +318,18 @@ export function createMap(
         count = 0;
       for (const p of places) {
         const id = p.properties.id;
-        const state = labelStates.get(id) ?? { alpha: 0 };
+        const state = labelStates.get(id) ?? { alpha: 0, revision: -1 };
         labelStates.set(id, state);
         if (!eligible.has(id) && state.alpha < 0.002) continue;
         const ll = p.geometry.coordinates as [number, number];
-        const sample = map.terrain?.getElevationForLngLatZoom(
-          new maplibregl.LngLat(...ll),
-          12,
-        );
-        const ground = retainedElevation(
-          sample && sample > 0 ? sample : null,
-          state.ground,
+        const ground = cachedElevation(state, elevationRevision, () =>
+          map.terrain?.getElevationForLngLatZoom(
+            new maplibregl.LngLat(...ll),
+            12,
+          ),
         );
         if (ground === undefined) continue;
-        // Keep the last valid surface through tile changes. Height sampling uses
-        // the same fixed DEM as the terrain; visual exaggeration is already included.
-        state.ground = ground;
+        // Elevations change with DEM arrivals/exaggeration, never with rotation.
         const stem = Math.max(
           70,
           Math.min(650, 360 * 2 ** (11 - map.getZoom())),
@@ -360,6 +378,7 @@ export function createMap(
           : state.alpha + (target - state.alpha) * (1 - Math.exp(-dt / 90));
         if (Math.abs(target - state.alpha) < 0.005) state.alpha = target;
         else animating = true;
+        if (state.alpha === 0 && el.style.visibility === 'hidden') continue;
         el.style.opacity = String(state.alpha);
         el.style.visibility = state.alpha > 0 ? 'visible' : 'hidden';
         el.style.pointerEvents = target ? 'auto' : 'none';
@@ -590,7 +609,9 @@ export function createMap(
       'No s’ha pogut carregar una part del mapa. Comprova la connexió i torna-ho a provar.',
     );
   });
-  map.on('move', () => {
+  let lastCameraUpdate = 0;
+  const reportCamera = () => {
+    lastCameraUpdate = performance.now();
     const c = map.getCenter();
     onMove({
       bearing: map.getBearing(),
@@ -598,7 +619,11 @@ export function createMap(
       lat: c.lat,
       lng: c.lng,
     });
+  };
+  map.on('move', () => {
+    if (performance.now() - lastCameraUpdate >= 80) reportCamera();
   });
+  map.on('moveend', reportCamera);
   let selectionFlight: ReturnType<typeof setTimeout> | undefined;
   map.on('dragstart', () => clearTimeout(selectionFlight));
   map.on('remove', () => clearTimeout(selectionFlight));
@@ -609,23 +634,23 @@ export function createMap(
       selected = p?.properties.id ?? null;
       clearTimeout(selectionFlight);
       if (p)
-        selectionFlight = setTimeout(
-          () => {
-            if (destroyed) return;
-            fly({
-              center: p.geometry.coordinates as [number, number],
-              zoom: 13.25,
-              pitch: 62,
-              padding: {
-                left: 0,
-                right: 0,
-                top: 0,
-                bottom: 0,
-              },
-            });
-          },
-          reduced ? 0 : 360,
-        );
+        selectionFlight = setTimeout(() => {
+          if (destroyed) return;
+          fly({
+            center: p.geometry.coordinates as [number, number],
+            zoom: 13.25,
+            pitch: 62,
+            padding: {
+              left: Math.min(
+                container.clientWidth * 0.65,
+                container.clientWidth <= 760 ? 246 : 320,
+              ),
+              right: container.clientWidth <= 760 ? 12 : 88,
+              top: 0,
+              bottom: 0,
+            },
+          });
+        }, 0);
       map.triggerRepaint();
     },
     filter(p) {
@@ -636,6 +661,7 @@ export function createMap(
     exaggerate(n) {
       if (map.getTerrain()?.exaggeration === n) return;
       map.stop();
+      elevationRevision++;
       map.setTerrain({ source: 'terrain', exaggeration: n });
       map.jumpTo({ center: map.getCenter(), zoom: map.getZoom() });
       map.triggerRepaint();

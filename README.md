@@ -72,4 +72,13 @@ El relleu fa servir una resolució fixa: DEM z11 i malla z12 (MapLibre busca el 
 
 Les fotografies de detall d’IGN i ICGC es componen abans d’entrar al mapa, amb una transició de 500 ms. Una cua compartida limita la concurrència a quatre tessel·les i la memòria cau a 32 MB; cancel·la el treball quan perd l’últim consumidor. Si falla el detall, es manté la fotografia regional en lloc d’un buit. «Torna-ho a provar» reconstrueix la font i permet recuperar el detall.
 
-Les etiquetes mantenen el conjunt visible mentre es navega i es redistribueixen després d’una pausa, amb preferència pels noms que ja eren visibles i un marge extra per als entrants. Textos, línies i punts comparteixen el mateix fos. La UI s’acobla als laterals i reserva un espai propi per al mapa; Motion anima l’entrada/sortida dels panells i els resultats, i CSS anima els controls. Es respecta la preferència de moviment reduït.
+Les etiquetes mantenen el conjunt visible mentre es navega i es redistribueixen després d’una pausa, amb preferència pels noms que ja eren visibles i un marge extra per als entrants. Textos, línies i punts comparteixen el mateix fos. La UI flota als laterals sobre un mapa de pantalla completa, sense canviar-ne la mida; Motion anima l’entrada/sortida dels panells i els resultats, i CSS anima els controls. Es respecta la preferència de moviment reduït.
+
+
+## Rendiment del visor
+
+El DEM conserva z11 i la malla z12 amb 128 subdivisions. MapLibre 5.21 limita les descàrregues amb `bounds`, però el gestor de terreny també genera malles buides fora d’aquest àmbit. `configureTerrain` filtra aquestes malles amb `source.hasTile` abans dels passos de dibuix i composició de textures. S’aplica a cada esdeveniment `terrain`, també quan canvia l’exageració, i és idempotent per gestor. Cal verificar aquest adaptador en actualitzar MapLibre.
+
+El context WebGL prescindeix de multisampling i limita la densitat del canvas a 1,5; els textos i controls mantenen la resolució nativa del navegador. Les altituds dels noms es memoritzen fins que canvia el DEM o l’exageració, i les lectures temporàriament buides es tornen a intentar. Els controls de càmera s’actualitzen com a màxim cada 80 ms, amb una última actualització exacta al final del gest. Els panells animen opacitat i posició, sense redimensionar el canvas ni desenfocar el mapa a cada fotograma.
+
+Diagnòstic del 7 de setembre de 2026, rotació constant de 90° durant quatre segons, al mateix navegador: 361 × 764, de 36 FPS i 158 malles a 60 FPS i 49 malles; 1440 × 900, de 33 FPS amb malles limitades però multisampling actiu a 60 FPS sense multisampling. La interfície completa va donar 52–60 FPS i 60 FPS després de passar el relleu a 4×. La consulta de terreny va baixar d’unes 162 lectures per fotograma a 2 (les consultes pròpies de la càmera). Són mesures locals, no una garantia per a qualsevol dispositiu.
