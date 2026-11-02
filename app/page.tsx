@@ -205,6 +205,12 @@ export default function Home() {
             places,
             municipalities,
             (p) => live() && choose(p),
+            () => {
+              if (!live()) return;
+              setExplorer(false);
+              setSettings(false);
+              setInfo(false);
+            },
             () => live() && setReady(true),
             (message) => live() && setError(message),
             (state) => live() && cameraStore.set(state),

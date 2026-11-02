@@ -2,8 +2,12 @@ import maplibregl from 'maplibre-gl';
 import type { Municipalities } from './catalogue';
 import { territoryPolygons, mercator, TERRITORY_BOUNDS } from './territory';
 import { TileStore } from './tile-store';
+import { classifyTile, NORTH, SOUTH, type Coverage } from './coverage';
 let sequence = 0;
 const ROOT = '/tiles/v1';
+/** Resolution of the territory coverage raster. 512 keeps it at 256 KiB while
+ * still resolving a single close-up tile. */
+const COVERAGE_CELLS = 512;
 /** iOS Safari before 17.4 ships neither helper; without a fallback every tile
  * request throws and the whole map degrades to the textual catalogue. */
 function anySignal(signals: AbortSignal[]): AbortSignal {
@@ -91,7 +95,7 @@ export function registerTerritoryTiles(
     store = new TileStore(),
     lifetime = new AbortController();
   let warned = false;
-  const polygons = territoryPolygons(outline).map((rings) => ({
+  const withBounds = (rings: [number, number][][]) => ({
     rings,
     bounds: [
       Math.min(...rings[0].map((p) => p[0])),
@@ -99,7 +103,73 @@ export function registerTerritoryTiles(
       Math.max(...rings[0].map((p) => p[0])),
       Math.max(...rings[0].map((p) => p[1])),
     ],
-  }));
+  });
+  const polygons = territoryPolygons(outline).map(withBounds);
+  const sectorPolygons: Record<number, ReturnType<typeof withBounds>[]> = {
+    [SOUTH]: territoryPolygons({
+      ...outline,
+      features: outline.features.filter((f) => f.properties.sector !== 'alta'),
+    }).map(withBounds),
+    [NORTH]: territoryPolygons({
+      ...outline,
+      features: outline.features.filter((f) => f.properties.sector === 'alta'),
+    }).map(withBounds),
+  };
+  /** Fills `shapes` into `ctx`, mapping normalised Mercator onto the canvas
+   * with `(value - origin) * scale`, and skipping shapes outside the window. */
+  const trace = (
+    ctx: OffscreenCanvasRenderingContext2D,
+    shapes: ReturnType<typeof withBounds>[],
+    window: [number, number, number, number],
+    scaleX: number,
+    scaleY: number,
+  ) => {
+    const [x0, y0, x1, y1] = window;
+    for (const { rings, bounds: b } of shapes) {
+      if (b[0] > x1 || b[2] < x0 || b[1] > y1 || b[3] < y0) continue;
+      ctx.beginPath();
+      for (const ring of rings) {
+        for (let i = 0; i < ring.length; i++) {
+          const tx = (ring[i][0] - x0) * scaleX,
+            ty = (ring[i][1] - y0) * scaleY;
+          if (i === 0) ctx.moveTo(tx, ty);
+          else ctx.lineTo(tx, ty);
+        }
+        ctx.closePath();
+      }
+      ctx.fill('evenodd');
+    }
+  };
+  // Built on the first close-up tile, never for a visitor who only looks at
+  // the valley from above.
+  let coverage: Coverage | undefined;
+  const territoryCoverage = () => {
+    if (coverage) return coverage;
+    const size = COVERAGE_CELLS;
+    const [west, south, east, north] = TERRITORY_BOUNDS;
+    const topLeft = mercator(west, north),
+      bottomRight = mercator(east, south);
+    const spanX = bottomRight[0] - topLeft[0],
+      spanY = bottomRight[1] - topLeft[1];
+    const bits = new Uint8Array(size * size);
+    const canvas = new OffscreenCanvas(size, size),
+      ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    for (const flag of [SOUTH, NORTH] as const) {
+      ctx.clearRect(0, 0, size, size);
+      trace(
+        ctx,
+        sectorPolygons[flag],
+        [topLeft[0], topLeft[1], bottomRight[0], bottomRight[1]],
+        size / spanX,
+        size / spanY,
+      );
+      const { data } = ctx.getImageData(0, 0, size, size);
+      for (let i = 0; i < bits.length; i++)
+        if (data[i * 4 + 3] > 0) bits[i] |= flag;
+    }
+    coverage = { size, bits, x0: topLeft[0], y0: topLeft[1], spanX, spanY };
+    return coverage;
+  };
   const request = async (
     url: string,
     retries = 0,
@@ -117,6 +187,61 @@ export function registerTerritoryTiles(
         await new Promise((r) => setTimeout(r, 250));
       }
   };
+  const decode = async (bytes: ArrayBuffer) =>
+    createImageBitmap(new Blob([bytes]));
+  /** Upstream photography for the providers that actually own this tile. */
+  const compose = async (urls: string[], signal: AbortSignal) => {
+    const buffers = await Promise.all(
+      urls.map((url) => request(url, 1, signal)),
+    );
+    const canvas = new OffscreenCanvas(256, 256),
+      ctx = canvas.getContext('2d')!;
+    for (const buffer of buffers) {
+      const image = await decode(buffer);
+      ctx.drawImage(image, 0, 0);
+      image.close();
+    }
+    return canvas;
+  };
+  /** The pre-rendered z12 photography, enlarged: real imagery beats a blank
+   * tile when a provider is slow or unavailable. */
+  const parentCrop = async (
+    z: number,
+    x: number,
+    y: number,
+    signal: AbortSignal,
+  ) => {
+    const factor = 2 ** (z - 12);
+    const bytes = await request(
+      localURL('imagery', 12, Math.floor(x / factor), Math.floor(y / factor)),
+      0,
+      signal,
+    );
+    const image = await decode(bytes);
+    const canvas = new OffscreenCanvas(256, 256),
+      ctx = canvas.getContext('2d')!;
+    ctx.drawImage(
+      image,
+      ((x % factor) * 256) / factor,
+      ((y % factor) * 256) / factor,
+      256 / factor,
+      256 / factor,
+      0,
+      0,
+      256,
+      256,
+    );
+    image.close();
+    return canvas;
+  };
+  const encode = async (canvas: OffscreenCanvas, alpha: boolean) =>
+    (
+      await canvas.convertToBlob(
+        alpha
+          ? { type: 'image/png' }
+          : { type: 'image/jpeg', quality: 0.86 },
+      )
+    ).arrayBuffer();
   maplibregl.addProtocol(protocol, async (params, abort) => {
     const [source, zText, xText, yText] = params.url.split('://')[1].split('/');
     const z = Number(zText),
@@ -129,98 +254,61 @@ export function registerTerritoryTiles(
           throw new DOMException('Disposed', 'AbortError');
         if (z <= 12 || source === 'terrain')
           return request(localURL(source, z, x, y), 0, signal);
-        const n = 2 ** z,
-          canvas = new OffscreenCanvas(256, 256),
-          ctx = canvas.getContext('2d')!;
-        let touched = false;
-        for (const { rings, bounds: b } of polygons) {
-          if (
-            b[0] > (x + 1) / n ||
-            b[2] < x / n ||
-            b[1] > (y + 1) / n ||
-            b[3] < y / n
-          )
-            continue;
-          touched = true;
-          ctx.beginPath();
-          for (const ring of rings) {
-            ring.forEach(([px, py], i) => {
-              const tx = (px * n - x) * 256,
-                ty = (py * n - y) * 256;
-              if (i === 0) ctx.moveTo(tx, ty);
-              else ctx.lineTo(tx, ty);
-            });
-            ctx.closePath();
-          }
-          ctx.fill('evenodd');
-        }
-        // Reading back 256 KiB per tile stalls the main thread while zooming.
-        // Skip the read entirely when no polygon even overlaps the tile, and
-        // otherwise sample a 4 px grid, which cannot miss a real mask.
-        if (!touched || !hasCoverage(ctx))
+        const n = 2 ** z;
+        const window: [number, number, number, number] = [
+          x / n,
+          y / n,
+          (x + 1) / n,
+          (y + 1) / n,
+        ];
+        const { providers, full } = classifyTile(
+          territoryCoverage(),
+          ...window,
+        );
+        if (!providers)
           return emptyImage(() =>
             request(`${ROOT}/empty-image.png`, 0, signal),
           );
         const E = 20037508.342789244,
           bbox = [
-            (x / n) * 2 * E - E,
-            E - ((y + 1) / n) * 2 * E,
-            ((x + 1) / n) * 2 * E - E,
-            E - (y / n) * 2 * E,
+            window[0] * 2 * E - E,
+            E - window[3] * 2 * E,
+            window[2] * 2 * E - E,
+            E - window[1] * 2 * E,
           ].join(',');
-        try {
-          const urls = [
+        const urls: string[] = [];
+        if (providers & NORTH)
+          urls.push(
             `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`,
-            `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX=${bbox}`,
-          ];
-          const buffers = await Promise.all(
-            urls.map((url) => request(url, 1, signal)),
           );
-          const photo = new OffscreenCanvas(256, 256),
-            pc = photo.getContext('2d')!;
-          for (const b of buffers) {
-            const image = await createImageBitmap(new Blob([b]));
-            pc.drawImage(image, 0, 0);
-            image.close();
-          }
-          ctx.globalCompositeOperation = 'source-in';
-          ctx.drawImage(photo, 0, 0);
+        if (providers & SOUTH)
+          urls.push(
+            `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX=${bbox}`,
+          );
+        let photo: OffscreenCanvas;
+        try {
+          // Deep inside one provider's area nothing has to be masked or
+          // recompressed: its bytes are already the finished tile.
+          if (full && urls.length === 1) return await request(urls[0], 1, signal);
+          photo = await compose(urls, signal);
         } catch (error) {
           if (lifetime.signal.aborted || signal.aborted) throw error;
-          // Preserve actual photography when a provider is slow/unavailable.
-          const factor = 2 ** (z - 12),
-            parent = await request(
-              localURL(
-                'imagery',
-                12,
-                Math.floor(x / factor),
-                Math.floor(y / factor),
-              ),
-              0,
-              signal,
-            );
-          const image = await createImageBitmap(new Blob([parent]));
-          ctx.globalCompositeOperation = 'source-in';
-          ctx.drawImage(
-            image,
-            ((x % factor) * 256) / factor,
-            ((y % factor) * 256) / factor,
-            256 / factor,
-            256 / factor,
-            0,
-            0,
-            256,
-            256,
-          );
-          image.close();
+          photo = await parentCrop(z, x, y, signal);
           if (!warned) {
             warned = true;
             onDegraded();
           }
         }
-        return (
-          await canvas.convertToBlob({ type: 'image/png' })
-        ).arrayBuffer();
+        if (full) return encode(photo, false);
+        // Along the border the photography is clipped to the municipal
+        // outline, which is the only case that needs a mask and an alpha
+        // channel to carry it.
+        const canvas = new OffscreenCanvas(256, 256),
+          ctx = canvas.getContext('2d')!;
+        trace(ctx, polygons, window, n * 256, n * 256);
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.drawImage(photo, 0, 0);
+        return encode(canvas, true);
       },
       abort.signal,
     );
@@ -237,14 +325,6 @@ export function registerTerritoryTiles(
   };
 }
 
-/** Sampled alpha coverage: a 4 px grid over a 256 px tile, 16x less readback. */
-function hasCoverage(ctx: OffscreenCanvasRenderingContext2D) {
-  const { data } = ctx.getImageData(0, 0, 256, 256);
-  for (let y = 0; y < 256; y += 4)
-    for (let x = 0; x < 256; x += 4)
-      if (data[(y * 256 + x) * 4 + 3] > 0) return true;
-  return false;
-}
 let emptyTile: Promise<ArrayBuffer> | undefined;
 function emptyImage(load: () => Promise<ArrayBuffer>) {
   emptyTile ??= load().catch((error) => {

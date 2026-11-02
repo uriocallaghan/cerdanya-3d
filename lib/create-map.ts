@@ -3,15 +3,22 @@ import {
   cachedElevation,
   labelMoved,
   labelOnScreen,
+  type LabelCandidate,
 } from './label-layout';
 import { registerTerritoryTiles } from './territory-tiles';
 import { TERRITORY_BOUNDS } from './territory';
+import {
+  StemField,
+  mercatorX,
+  mercatorY,
+  mercatorZPerMetre,
+  translateMatrix,
+} from './stems';
 import maplibregl, {
   type CustomLayerInterface,
   type CustomRenderMethodInput,
   type StyleSpecification,
 } from 'maplibre-gl';
-import * as THREE from 'three';
 import { type Place, type Municipalities } from './catalogue';
 export const HOME = {
   center: [1.872, 42.423] as [number, number],
@@ -23,6 +30,7 @@ const attribution =
   '<a href="https://www.icgc.cat" target="_blank">ICGC</a> · <a href="https://geoservices.ign.fr" target="_blank">IGN</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank">Mapzen / SRTM</a>';
 const makeStyle = (
   tiles: ReturnType<typeof registerTerritoryTiles>,
+  fade: number,
 ): StyleSpecification => ({
   version: 8,
   sources: {
@@ -56,7 +64,7 @@ const makeStyle = (
       paint: {
         'raster-saturation': -0.1,
         'raster-contrast': 0.04,
-        'raster-fade-duration': 500,
+        'raster-fade-duration': fade,
       },
     },
   ],
@@ -96,11 +104,14 @@ const ELEVATION_COOLDOWN_MS = 220;
 const LOAD_TIMEOUT_MS = 20000;
 /** How long a parsed style may keep streaming before the map is shown anyway. */
 const REVEAL_TIMEOUT_MS = 6000;
+/** Extra reach around a name's box for a finger tap. */
+const TAP_SLOP = 12;
 export function createMap(
   container: HTMLElement,
   places: Place[],
   municipalities: Municipalities,
   onSelect: (p: Place) => void,
+  onDismiss: () => void,
   onReady: () => void,
   onError: (message: string) => void,
   onMove: (state: CameraState) => void,
@@ -133,7 +144,9 @@ export function createMap(
   try {
     map = new maplibregl.Map({
       container,
-      style: makeStyle(tiles),
+      // A long cross-fade keeps the whole raster layer repainting after the
+      // camera has already stopped; a phone feels that on every pan.
+      style: makeStyle(tiles, reduced ? 0 : lightweight ? 180 : 500),
       ...homeView(),
       renderWorldCopies: false,
       trackResize: false,
@@ -151,13 +164,19 @@ export function createMap(
       }),
       minZoom: floorZoom(),
       maxZoom: 16.5,
-      maxPitch: 70,
+      // A near-horizon view multiplies the terrain tiles in flight for very
+      // little to look at, which a phone pays for twice over.
+      maxPitch: lightweight ? 62 : 70,
       canvasContextAttributes: {
         antialias: false,
         powerPreference: 'high-performance',
       },
       attributionControl: false,
-      fadeDuration: reduced ? 0 : 250,
+      // A finger never holds still the way a mouse does; 3px turns ordinary
+      // taps into one-pixel drags that swallow the click.
+      clickTolerance: 6,
+      fadeDuration: reduced ? 0 : lightweight ? 120 : 250,
+      refreshExpiredTiles: false,
       locale: {
         'AttributionControl.ToggleAttribution': 'Mostra les atribucions',
       },
@@ -237,7 +256,6 @@ export function createMap(
     // taps are resolved against the same boxes by the map's own click handler.
     if (coarsePointer) overlay.classList.add('is-passive');
     container.appendChild(overlay);
-    const placeById = new Map(places.map((p) => [p.properties.id, p]));
     const elements = new Map<string, HTMLButtonElement>();
     for (const p of places) {
       const b = document.createElement('button');
@@ -260,81 +278,44 @@ export function createMap(
       ready = false;
     // Collision boxes from a character-count guess clip wide names at the edge
     // and pack neighbours badly. Measure once, and again when the webfont lands.
-    const labelWidths = new Map<string, number>();
+    const labelWidths = new Float64Array(places.length);
     const measureLabels = () => {
-      for (const [id, el] of elements) {
-        const width = el.offsetWidth;
-        if (width > 0) labelWidths.set(id, width);
-      }
+      places.forEach((p, i) => {
+        const measured = elements.get(p.properties.id)!.offsetWidth;
+        labelWidths[i] =
+          measured > 0
+            ? measured
+            : Math.min(250, p.properties.name.length * 7.2 + 24);
+      });
       if (!destroyed) map.triggerRepaint();
     };
     measureLabels();
     void document.fonts?.ready.then(() => {
       if (!destroyed) measureLabels();
     });
-    const scene = new THREE.Scene(),
-      camera = new THREE.Camera();
-    const origin = maplibregl.MercatorCoordinate.fromLngLat(HOME.center);
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(places.length * 6);
-    const colors = new Float32Array(places.length * 8);
-    geometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage),
-    );
-    geometry.setAttribute(
-      'color',
-      new THREE.BufferAttribute(colors, 4).setUsage(THREE.DynamicDrawUsage),
-    );
-    const material = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85,
-      depthTest: true,
-      depthWrite: false,
+    // Everything about a place that the frame loop needs, computed once.
+    // Mercator x/y are fixed for a fixed coordinate, and the z scale is a
+    // constant per latitude, so a frame only multiplies by the altitude.
+    const anchors = places.map((p) => {
+      const [lng, lat] = p.geometry.coordinates as [number, number];
+      return {
+        id: p.properties.id,
+        priority: p.properties.priority,
+        x: mercatorX(lng),
+        y: mercatorY(lat),
+        zPerMetre: mercatorZPerMetre(lat),
+        lng,
+        lat,
+      };
     });
-    const lines = new THREE.LineSegments(geometry, material);
-    lines.frustumCulled = false;
-    scene.add(lines);
-    const dotGeometry = new THREE.BufferGeometry();
-    const dotPositions = new Float32Array(places.length * 3);
-    const dotColors = new Float32Array(places.length * 4);
-    dotGeometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(dotPositions, 3).setUsage(
-        THREE.DynamicDrawUsage,
-      ),
-    );
-    dotGeometry.setAttribute(
-      'color',
-      new THREE.BufferAttribute(dotColors, 4).setUsage(THREE.DynamicDrawUsage),
-    );
-    const dotMaterial = new THREE.PointsMaterial({
-      vertexColors: true,
-      color: '#f2edc2',
-      // gl_PointSize is in device pixels, so match the canvas pixel ratio.
-      size:
-        4 * Math.min(window.devicePixelRatio || 1, lightweight ? 1.25 : 1.5),
-      sizeAttenuation: false,
-      transparent: true,
-      opacity: 0.95,
-      depthTest: true,
-      depthWrite: false,
-    });
-    const dots = new THREE.Points(dotGeometry, dotMaterial);
-    dots.frustumCulled = false;
-    scene.add(dots);
-    let disposed3D = false;
-    const dispose3D = () => {
-      if (disposed3D) return;
-      disposed3D = true;
-      geometry.dispose();
-      material.dispose();
-      dotGeometry.dispose();
-      dotMaterial.dispose();
-      renderer?.dispose();
-      renderer = undefined;
-    };
+    const indexById = new Map(anchors.map((a, i) => [a.id, i]));
+    const originX = mercatorX(HOME.center[0]),
+      originY = mercatorY(HOME.center[1]);
+    const field = { instance: null as StemField | null };
+    const stemMatrix = new Float32Array(16);
+    // gl_PointSize is in device pixels, so match the canvas pixel ratio.
+    const dotSize =
+      4 * Math.min(window.devicePixelRatio || 1, lightweight ? 1.25 : 1.5);
     const layout = new StableLabelLayout();
     let elevationRevision = 0,
       elevationStale = false,
@@ -353,7 +334,6 @@ export function createMap(
       interactive: boolean;
       active: boolean;
     };
-    const labelStates = new Map<string, LabelState>();
     const newState = (): LabelState => ({
       alpha: 0,
       revision: -1,
@@ -376,49 +356,48 @@ export function createMap(
       }, SETTLE_MS + 10);
     });
     map.on('remove', () => clearTimeout(settling.timer));
-    // Reused each frame: per-frame allocation is what makes rotation stutter.
-    const projection = new THREE.Matrix4(),
-      offset = new THREE.Matrix4(),
-      clip = new THREE.Vector4(),
-      probe = new maplibregl.LngLat(0, 0);
-    offset.makeTranslation(origin.x, origin.y, 0);
-    type Projected = {
-      p: Place;
-      base: maplibregl.MercatorCoordinate;
-      top: maplibregl.MercatorCoordinate;
-      x: number;
-      y: number;
-      box: number[];
-      onscreen: boolean;
-    };
-    const projected: Projected[] = [];
-    const candidates: {
-      id: string;
-      box: number[];
-      priority: number;
-      selected: boolean;
-    }[] = [];
-    /** Boxes of the labels drawn last frame, for touch hit-testing. */
-    const hitboxes: { id: string; box: number[] }[] = [];
-    let renderer: THREE.WebGLRenderer | undefined;
+    // Nothing below allocates per frame: every buffer, record and box is
+    // created once here and written in place, so a pan produces no garbage.
+    const n = places.length;
+    const frameTopX = new Float64Array(n),
+      frameTopY = new Float64Array(n),
+      frameTopZ = new Float64Array(n),
+      frameFootZ = new Float64Array(n),
+      frameScreenX = new Float64Array(n),
+      frameScreenY = new Float64Array(n),
+      frameOnscreen = new Uint8Array(n),
+      pending = new Int32Array(n);
+    const boxes: number[][] = places.map(() => [0, 0, 0, 0]);
+    const candidatePool: LabelCandidate[] = places.map((p, i) => ({
+      id: p.properties.id,
+      box: boxes[i],
+      priority: p.properties.priority,
+      selected: false,
+    }));
+    const candidates: LabelCandidate[] = [];
+    const probe = new maplibregl.LngLat(0, 0);
+    const frame = { w: 0, z: 0, x: 0, y: 0, width: 0 };
+    const view = { width: 0, height: 0, compact: false };
+    const moved = { x: 0, y: 0 };
+    /** Indices of the labels drawn last frame, for touch hit-testing. */
+    const hitboxes: number[] = [];
+    const states: LabelState[] = places.map(() => newState());
+    const elementList = places.map((p) => elements.get(p.properties.id)!);
     const layer: CustomLayerInterface = {
       id: 'village-stems',
       type: 'custom',
       renderingMode: '3d',
       onAdd(_map, gl) {
-        renderer = new THREE.WebGLRenderer({
-          canvas: map.getCanvas(),
-          context: gl as WebGL2RenderingContext,
-          antialias: false,
-        });
-        renderer.autoClear = false;
+        field.instance = new StemField(gl as WebGL2RenderingContext, n);
       },
       render(_gl, args: CustomRenderMethodInput) {
-        if (!renderer || destroyed) return;
-        projection.fromArray(args.defaultProjectionData.mainMatrix);
-        camera.projectionMatrix.copy(projection).multiply(offset);
-        const width = viewWidth,
-          height = viewHeight;
+        const stems = field.instance;
+        if (!stems || destroyed) return;
+        const m = args.defaultProjectionData.mainMatrix;
+        translateMatrix(stemMatrix, m, originX, originY);
+        const width = (view.width = viewWidth),
+          height = (view.height = viewHeight);
+        view.compact = compact();
         const now = performance.now(),
           dt = Math.min(64, now - lastFrame);
         lastFrame = now;
@@ -432,59 +411,63 @@ export function createMap(
             elevationRevision++;
           } else revisionPending = true;
         }
-        const current = selected ? placeById.get(selected) : undefined;
-        const includeSelected = !!current && !visibleIds.has(selected!);
-        projected.length = 0;
+        const selectedIndex = selected ? indexById.get(selected) ?? -1 : -1;
+        // Stem height follows the zoom, not the place: compute it once.
+        const stemHeight = Math.max(
+          120,
+          Math.min(1100, 600 * 2 ** (11 - map.getZoom())),
+        );
         candidates.length = 0;
         let animating = false,
-          count = 0;
-        for (const p of places) {
-          const id = p.properties.id;
-          let state = labelStates.get(id);
-          if (!state) {
-            state = newState();
-            labelStates.set(id, state);
-          }
+          pendingCount = 0;
+        for (let i = 0; i < n; i++) {
+          const state = states[i],
+            anchor = anchors[i];
+          const inFilter = visibleIds.has(anchor.id);
           const eligible =
-            (id === selected && (includeSelected || visibleIds.has(id))) ||
-            (labelsVisible && visibleIds.has(id));
+            i === selectedIndex || (labelsVisible && inFilter);
           if (!eligible && state.alpha < 0.002) continue;
-          const ll = p.geometry.coordinates as [number, number];
-          probe.lng = ll[0];
-          probe.lat = ll[1];
+          probe.lng = anchor.lng;
+          probe.lat = anchor.lat;
           const ground = cachedElevation(state, elevationRevision, () =>
             map.terrain?.getElevationForLngLatZoom(probe, 12),
           );
           if (ground === undefined) continue;
-          // Elevations change with DEM arrivals/exaggeration, never with rotation.
-          const stem = Math.max(
-            120,
-            Math.min(1100, 600 * 2 ** (11 - map.getZoom())),
-          );
-          const base = maplibregl.MercatorCoordinate.fromLngLat(ll, ground + 3);
-          const top = maplibregl.MercatorCoordinate.fromLngLat(
-            ll,
-            ground + stem,
-          );
-          clip.set(top.x, top.y, top.z, 1).applyMatrix4(projection);
-          const x = ((clip.x / clip.w + 1) * width) / 2,
-            y = ((1 - clip.y / clip.w) * height) / 2;
-          const bw =
-            labelWidths.get(id) ??
-            Math.min(250, p.properties.name.length * 7.2 + 24);
-          const onscreen = labelOnScreen(
-            { w: clip.w, z: clip.z, x, y, width: bw },
-            { width, height, compact: compact() },
-          );
-          const box = [x - bw / 2, y - 30, x + bw / 2, y + 3];
-          projected.push({ p, base, top, x, y, box, onscreen });
-          if (onscreen && eligible)
-            candidates.push({
-              id,
-              box,
-              priority: p.properties.priority,
-              selected: id === selected,
-            });
+          // Elevations change with DEM arrivals/exaggeration, not with rotation.
+          const ax = anchor.x,
+            ay = anchor.y,
+            topZ = (ground + stemHeight) * anchor.zPerMetre;
+          frameTopX[i] = ax;
+          frameTopY[i] = ay;
+          frameTopZ[i] = topZ;
+          frameFootZ[i] = (ground + 3) * anchor.zPerMetre;
+          const clipX = m[0] * ax + m[4] * ay + m[8] * topZ + m[12],
+            clipY = m[1] * ax + m[5] * ay + m[9] * topZ + m[13],
+            clipZ = m[2] * ax + m[6] * ay + m[10] * topZ + m[14],
+            clipW = m[3] * ax + m[7] * ay + m[11] * topZ + m[15];
+          const sx = ((clipX / clipW + 1) * width) / 2,
+            sy = ((1 - clipY / clipW) * height) / 2;
+          frameScreenX[i] = sx;
+          frameScreenY[i] = sy;
+          const bw = labelWidths[i];
+          frame.w = clipW;
+          frame.z = clipZ;
+          frame.x = sx;
+          frame.y = sy;
+          frame.width = bw;
+          const onscreen = labelOnScreen(frame, view);
+          frameOnscreen[i] = onscreen ? 1 : 0;
+          const box = boxes[i];
+          box[0] = sx - bw / 2;
+          box[1] = sy - 30;
+          box[2] = sx + bw / 2;
+          box[3] = sy + 3;
+          pending[pendingCount++] = i;
+          if (onscreen && eligible) {
+            const candidate = candidatePool[i];
+            candidate.selected = i === selectedIndex;
+            candidates.push(candidate);
+          }
         }
         const chosen = layout.update(
           candidates,
@@ -492,11 +475,16 @@ export function createMap(
           width < 700 ? 16 : 34,
         );
         hitboxes.length = 0;
-        for (const item of projected) {
-          const id = item.p.properties.id,
-            state = labelStates.get(id)!,
-            el = elements.get(id)!;
-          const target = item.onscreen && chosen.has(id) ? 1 : 0;
+        const positions = stems.positions,
+          colors = stems.colors;
+        let count = 0;
+        for (let k = 0; k < pendingCount; k++) {
+          const i = pending[k],
+            state = states[i],
+            anchor = anchors[i],
+            el = elementList[i];
+          const target =
+            frameOnscreen[i] === 1 && chosen.has(anchor.id) ? 1 : 0;
           state.alpha = reduced
             ? target
             : state.alpha + (target - state.alpha) * (1 - Math.exp(-dt / 90));
@@ -505,7 +493,7 @@ export function createMap(
           const rounded = Math.round(state.alpha * 100) / 100;
           if (rounded !== state.shown) {
             state.shown = rounded;
-            el.style.opacity = String(rounded);
+            el.style.opacity = rounded === 1 ? '1' : String(rounded);
             el.style.visibility = rounded > 0 ? 'visible' : 'hidden';
           }
           const interactive = target === 1;
@@ -513,67 +501,83 @@ export function createMap(
             state.interactive = interactive;
             el.style.pointerEvents = interactive ? 'auto' : 'none';
             el.tabIndex = interactive ? 0 : -1;
+            // Promote only the names actually on screen: 160 composited
+            // layers would cost far more GPU memory than they save.
+            el.classList.toggle('is-live', interactive);
           }
           if (state.alpha === 0) continue;
-          if (labelMoved(state, item)) {
-            state.x = item.x;
-            state.y = item.y;
-            el.style.transform = `translate(${item.x.toFixed(1)}px,${item.y.toFixed(1)}px) translate(-50%,-100%)`;
+          moved.x = frameScreenX[i];
+          moved.y = frameScreenY[i];
+          if (labelMoved(state, moved)) {
+            state.x = moved.x;
+            state.y = moved.y;
+            el.style.transform =
+              'translate(' +
+              Math.round(moved.x * 10) / 10 +
+              'px,' +
+              Math.round(moved.y * 10) / 10 +
+              'px) translate(-50%,-100%)';
           }
-          const active = id === selected;
+          const active = i === selectedIndex;
           if (active !== state.active) {
             state.active = active;
             el.classList.toggle('is-selected', active);
           }
-          if (interactive) hitboxes.push({ id, box: item.box });
-          positions.set(
-            [
-              item.base.x - origin.x,
-              item.base.y - origin.y,
-              item.base.z,
-              item.top.x - origin.x,
-              item.top.y - origin.y,
-              item.top.z,
-            ],
-            count * 6,
-          );
-          const c = active ? [1, 0.88, 0.42] : [0.94, 0.97, 0.91];
-          colors.set([...c, state.alpha, ...c, state.alpha], count * 8);
-          dotPositions.set(
-            [item.base.x - origin.x, item.base.y - origin.y, item.base.z],
-            count * 3,
-          );
-          dotColors.set([...c, state.alpha], count * 4);
+          if (interactive) hitboxes.push(i);
+          const v = count * 6,
+            c = count * 8;
+          positions[v] = anchor.x - originX;
+          positions[v + 1] = anchor.y - originY;
+          positions[v + 2] = frameFootZ[i];
+          positions[v + 3] = anchor.x - originX;
+          positions[v + 4] = anchor.y - originY;
+          positions[v + 5] = frameTopZ[i];
+          const r = active ? 255 : 240,
+            g = active ? 224 : 247,
+            b = active ? 107 : 232,
+            a = (state.alpha * 255) | 0;
+          colors[c] = r;
+          colors[c + 1] = g;
+          colors[c + 2] = b;
+          colors[c + 3] = a;
+          colors[c + 4] = r;
+          colors[c + 5] = g;
+          colors[c + 6] = b;
+          colors[c + 7] = a;
           count++;
         }
         if (animating || revisionPending) map.triggerRepaint();
-        geometry.setDrawRange(0, count * 2);
-        geometry.attributes.position.needsUpdate = true;
-        geometry.attributes.color.needsUpdate = true;
-        dotGeometry.setDrawRange(0, count);
-        dotGeometry.attributes.position.needsUpdate = true;
-        dotGeometry.attributes.color.needsUpdate = true;
-        renderer.resetState();
-        renderer.render(scene, camera);
-        renderer.resetState();
+        stems.upload(count);
+        stems.draw(stemMatrix, count, dotSize);
       },
       onRemove() {
-        dispose3D();
+        field.instance?.dispose();
+        field.instance = null;
         overlay.remove();
       },
     };
+    // A tap that only brings a fling to a stop is not a choice of village.
+    let stoppedAnimation = false;
+    map.on('touchstart', () => {
+      stoppedAnimation = map.isEasing() || map.isMoving();
+    });
     // Touch taps land on the map canvas, so resolve them against the same boxes.
     map.on('click', (event) => {
-      if (!coarsePointer || !hitboxes.length) return;
+      if (!coarsePointer) return;
+      if (stoppedAnimation) {
+        stoppedAnimation = false;
+        return;
+      }
       const { x, y } = event.point;
-      let best: string | null = null,
+      let best = -1,
         bestDistance = Infinity;
-      for (const { id, box } of hitboxes) {
+      for (const i of hitboxes) {
+        const box = boxes[i];
         if (
-          x < box[0] - 6 ||
-          x > box[2] + 6 ||
-          y < box[1] - 6 ||
-          y > box[3] + 6
+          x < box[0] - TAP_SLOP ||
+          x > box[2] + TAP_SLOP ||
+          y < box[1] - TAP_SLOP ||
+          y > box[3] + TAP_SLOP
         )
           continue;
         const distance = Math.hypot(
@@ -582,11 +586,12 @@ export function createMap(
         );
         if (distance < bestDistance) {
           bestDistance = distance;
-          best = id;
+          best = i;
         }
       }
-      const place = best ? placeById.get(best) : undefined;
-      if (place) onSelect(place);
+      // Tapping the open map is how a phone closes whatever panel covers it.
+      if (best >= 0) onSelect(places[best]);
+      else if (compact()) onDismiss();
     });
     let hovered = '',
       hoverFrame = 0,
@@ -688,7 +693,7 @@ export function createMap(
         bearing: orbit.bearing + (event.clientX - orbit.x) * 0.3,
         pitch: Math.max(
           0,
-          Math.min(70, orbit.pitch - (event.clientY - orbit.y) * 0.25),
+          Math.min(map.getMaxPitch(), orbit.pitch - (event.clientY - orbit.y) * 0.25),
         ),
         duration: 0,
       });
@@ -731,16 +736,24 @@ export function createMap(
     // A style that never arrives would otherwise leave the UI loading forever.
     // Once the style parses the map is viable, so the watchdog is disarmed then
     // rather than on `load`, which also waits for the first tiles.
-    let watchdog: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
-      watchdog = undefined;
-      if (destroyed || styled) return;
-      console.warn('Cartografia: el mapa no ha arrencat a temps.');
-      destroyed = true;
-      map.remove();
-      overlay.remove();
-      dispose3D();
-      onFatal();
-    }, LOAD_TIMEOUT_MS);
+    const arm = (): ReturnType<typeof setTimeout> =>
+      setTimeout(() => {
+        watchdog = undefined;
+        if (destroyed || styled) return;
+        // A background tab freezes requestAnimationFrame, and that is exactly
+        // what MapLibre defers the style load onto. Waiting is not failing:
+        // give the map the same budget again once the tab is back in front.
+        if (document.visibilityState === 'hidden') {
+          watchdog = arm();
+          return;
+        }
+        console.warn('Cartografia: el mapa no ha arrencat a temps.');
+        destroyed = true;
+        map.remove();
+        overlay.remove();
+        onFatal();
+      }, LOAD_TIMEOUT_MS);
+    let watchdog: ReturnType<typeof setTimeout> | undefined = arm();
     const reveal = () => {
       clearTimeout(revealTimer);
       revealTimer = undefined;
@@ -793,7 +806,6 @@ export function createMap(
         destroyed = true;
         map.remove();
         overlay.remove();
-        dispose3D();
         onFatal();
       }
     });
@@ -939,7 +951,10 @@ export function createMap(
         map.easeTo({ bearing: 0, duration: reduced ? 0 : 600 });
       },
       pitch(n, instant) {
-        const value = Math.max(0, Math.min(70, Number.isFinite(n) ? n : 0));
+        const value = Math.max(
+        0,
+        Math.min(map.getMaxPitch(), Number.isFinite(n) ? n : 0),
+      );
         if (instant || reduced) map.jumpTo({ pitch: value });
         else map.easeTo({ pitch: value, duration: 450 });
       },
@@ -949,7 +964,6 @@ export function createMap(
         clearTimeout(watchdog);
         map.remove();
         overlay.remove();
-        dispose3D();
       },
     };
   } catch (error) {
