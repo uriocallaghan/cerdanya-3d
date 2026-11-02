@@ -237,9 +237,7 @@ export function registerTerritoryTiles(
   const encode = async (canvas: OffscreenCanvas, alpha: boolean) =>
     (
       await canvas.convertToBlob(
-        alpha
-          ? { type: 'image/png' }
-          : { type: 'image/jpeg', quality: 0.86 },
+        alpha ? { type: 'image/png' } : { type: 'image/jpeg', quality: 0.86 },
       )
     ).arrayBuffer();
   maplibregl.addProtocol(protocol, async (params, abort) => {
@@ -289,7 +287,8 @@ export function registerTerritoryTiles(
         try {
           // Deep inside one provider's area nothing has to be masked or
           // recompressed: its bytes are already the finished tile.
-          if (full && urls.length === 1) return await request(urls[0], 1, signal);
+          if (full && urls.length === 1)
+            return await request(urls[0], 1, signal);
           photo = await compose(urls, signal);
         } catch (error) {
           if (lifetime.signal.aborted || signal.aborted) throw error;

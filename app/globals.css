@@ -392,6 +392,11 @@ button {
 .map-labels.is-passive .village-label {
   pointer-events: none !important;
 }
+/* While orbiting, the whole surface is the handle, names included. */
+.map-surface[data-orbiting],
+.map-surface[data-orbiting] .village-label {
+  cursor: grabbing;
+}
 /* Only the names currently on screen become composited layers: promoting all
  * of them would cost more GPU memory than the repaints it saves. */
 .village-label.is-live {

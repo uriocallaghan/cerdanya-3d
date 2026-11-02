@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { classifyTile, NORTH, SOUTH, type Coverage } from '../lib/coverage.ts';
 /** 8x8 cells over the unit square: the south owns a 4x4 block in the middle. */
 const build = (paint: (cx: number, cy: number) => number): Coverage => {
-  const size = 8, bits = new Uint8Array(size * size);
+  const size = 8,
+    bits = new Uint8Array(size * size);
   for (let cy = 0; cy < size; cy++)
     for (let cx = 0; cx < size; cx++) bits[cy * size + cx] = paint(cx, cy);
   return { size, bits, x0: 0, y0: 0, spanX: 1, spanY: 1 };

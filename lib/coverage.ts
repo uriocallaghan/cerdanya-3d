@@ -39,8 +39,7 @@ export function classifyTile(
   for (let cy = cy0; cy <= cy1; cy++) {
     const inside = cy >= 0 && cy < size;
     for (let cx = cx0; cx <= cx1; cx++) {
-      const value =
-        inside && cx >= 0 && cx < size ? bits[cy * size + cx] : 0;
+      const value = inside && cx >= 0 && cx < size ? bits[cy * size + cx] : 0;
       providers |= value;
       if (value === 0) full = false;
     }

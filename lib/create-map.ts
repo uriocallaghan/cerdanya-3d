@@ -411,7 +411,7 @@ export function createMap(
             elevationRevision++;
           } else revisionPending = true;
         }
-        const selectedIndex = selected ? indexById.get(selected) ?? -1 : -1;
+        const selectedIndex = selected ? (indexById.get(selected) ?? -1) : -1;
         // Stem height follows the zoom, not the place: compute it once.
         const stemHeight = Math.max(
           120,
@@ -424,8 +424,7 @@ export function createMap(
           const state = states[i],
             anchor = anchors[i];
           const inFilter = visibleIds.has(anchor.id);
-          const eligible =
-            i === selectedIndex || (labelsVisible && inFilter);
+          const eligible = i === selectedIndex || (labelsVisible && inFilter);
           if (!eligible && state.alpha < 0.002) continue;
           probe.lng = anchor.lng;
           probe.lat = anchor.lat;
@@ -650,6 +649,8 @@ export function createMap(
     });
 
     // Option/Alt + left drag orbits about the terrain point under the cursor.
+    // The listeners sit on the container, not the canvas, because the village
+    // names float above it: starting the gesture on a name must orbit too.
     const canvas = map.getCanvas();
     let orbit: {
       pivot: maplibregl.LngLat;
@@ -681,8 +682,8 @@ export function createMap(
         pointerId: event.pointerId,
         anchor: [event.clientX - rect.left, event.clientY - rect.top],
       };
-      canvas.setPointerCapture(event.pointerId);
-      canvas.style.cursor = 'grabbing';
+      container.setPointerCapture(event.pointerId);
+      container.dataset.orbiting = 'true';
     };
     const move = (event: PointerEvent) => {
       if (!orbit || event.pointerId !== orbit.pointerId) return;
@@ -693,7 +694,10 @@ export function createMap(
         bearing: orbit.bearing + (event.clientX - orbit.x) * 0.3,
         pitch: Math.max(
           0,
-          Math.min(map.getMaxPitch(), orbit.pitch - (event.clientY - orbit.y) * 0.25),
+          Math.min(
+            map.getMaxPitch(),
+            orbit.pitch - (event.clientY - orbit.y) * 0.25,
+          ),
         ),
         duration: 0,
       });
@@ -710,26 +714,26 @@ export function createMap(
     };
     const up = () => {
       if (!orbit) return;
-      if (canvas.hasPointerCapture(orbit.pointerId))
-        canvas.releasePointerCapture(orbit.pointerId);
+      if (container.hasPointerCapture(orbit.pointerId))
+        container.releasePointerCapture(orbit.pointerId);
       orbit = null;
-      canvas.style.cursor = '';
+      delete container.dataset.orbiting;
       map.dragPan.enable();
       map.dragRotate.enable();
     };
-    canvas.addEventListener('pointerdown', down, true);
-    canvas.addEventListener('pointermove', move, true);
-    canvas.addEventListener('pointerup', up, true);
-    canvas.addEventListener('pointercancel', up, true);
-    canvas.addEventListener('lostpointercapture', up, true);
+    container.addEventListener('pointerdown', down, true);
+    container.addEventListener('pointermove', move, true);
+    container.addEventListener('pointerup', up, true);
+    container.addEventListener('pointercancel', up, true);
+    container.addEventListener('lostpointercapture', up, true);
     window.addEventListener('blur', up);
     map.on('remove', () => {
       window.removeEventListener('blur', up);
-      canvas.removeEventListener('pointerdown', down, true);
-      canvas.removeEventListener('pointermove', move, true);
-      canvas.removeEventListener('pointerup', up, true);
-      canvas.removeEventListener('pointercancel', up, true);
-      canvas.removeEventListener('lostpointercapture', up, true);
+      container.removeEventListener('pointerdown', down, true);
+      container.removeEventListener('pointermove', move, true);
+      container.removeEventListener('pointerup', up, true);
+      container.removeEventListener('pointercancel', up, true);
+      container.removeEventListener('lostpointercapture', up, true);
     });
     let styled = false,
       revealTimer: ReturnType<typeof setTimeout> | undefined;
@@ -952,9 +956,9 @@ export function createMap(
       },
       pitch(n, instant) {
         const value = Math.max(
-        0,
-        Math.min(map.getMaxPitch(), Number.isFinite(n) ? n : 0),
-      );
+          0,
+          Math.min(map.getMaxPitch(), Number.isFinite(n) ? n : 0),
+        );
         if (instant || reduced) map.jumpTo({ pitch: value });
         else map.easeTo({ pitch: value, duration: 450 });
       },

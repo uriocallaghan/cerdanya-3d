@@ -113,11 +113,7 @@ export class StemField {
     const gl = this.gl;
     if (!count) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.positionBuffer);
-    gl.bufferSubData(
-      gl.ARRAY_BUFFER,
-      0,
-      this.positions.subarray(0, count * 6),
-    );
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.positions.subarray(0, count * 6));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.colorBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.colors.subarray(0, count * 8));
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
@@ -159,6 +155,5 @@ export function translateMatrix(
   y: number,
 ) {
   for (let i = 0; i < 12; i++) out[i] = a[i];
-  for (let i = 0; i < 4; i++)
-    out[12 + i] = a[i] * x + a[4 + i] * y + a[12 + i];
+  for (let i = 0; i < 4; i++) out[12 + i] = a[i] * x + a[4 + i] * y + a[12 + i];
 }
