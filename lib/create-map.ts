@@ -135,6 +135,7 @@ export function createMap(
   const coarsePointer = !window.matchMedia('(hover: hover) and (pointer: fine)')
     .matches;
   const lightweight = coarsePointer || Math.max(viewWidth, viewHeight) < 900;
+  const terrainMesh = lightweight ? 64 : 128;
   const tiles = registerTerritoryTiles(municipalities, () =>
     onError(
       'Algunes fotografies de detall no estan disponibles. Es mostra la imatge general de la vall.',
@@ -224,6 +225,14 @@ export function createMap(
       // together; parent discovery must never decide the terrain resolution.
       const terrain = map.getSource('terrain');
       if (terrain) terrain.calculateTileZoom = () => 12;
+      // Every frame of a camera move draws the terrain mesh three times: once
+      // for the depth buffer, once for the picking coordinates and once for
+      // the picture. The 128-cell mesh matches the DEM, but a phone cannot
+      // show a quad two pixels wide, so there it is halved and the whole
+      // vertex cost of all three passes drops fourfold. Must be set before
+      // the first frame, because the mesh is built once and cached.
+      if (map.terrain && map.terrain.meshSize !== terrainMesh)
+        map.terrain.meshSize = terrainMesh;
       // Source bounds limit downloads, but MapLibre 5.21's terrain manager still
       // creates and draws a full viewport of blank meshes. Cull those meshes from
       // both the terrain draw passes and the render-to-texture pass. Keep the
