@@ -78,6 +78,8 @@ const makeStyle = (
     'fog-ground-blend': 0,
   },
 });
+/** The private surface of MapLibre's painter that this adapter leans on. */
+type Painter = { maybeDrawDepthAndCoords?: (requireExact: boolean) => void };
 export type CameraState = {
   bearing: number;
   pitch: number;
@@ -219,7 +221,8 @@ export function createMap(
       cancelAnimationFrame(resizeFrame);
       tiles.dispose();
     });
-    const boundedManagers = new WeakSet<object>();
+    const boundedManagers = new WeakSet<object>(),
+      deferredPicking = new WeakSet<object>();
     const configureTerrain = () => {
       // MapLibre uses DEM z = render z - 1. Fix render z12 and source z11
       // together; parent discovery must never decide the terrain resolution.
@@ -237,6 +240,24 @@ export function createMap(
       // creates and draws a full viewport of blank meshes. Cull those meshes from
       // both the terrain draw passes and the render-to-texture pass. Keep the
       // original 128-cell mesh and fixed DEM so surface detail/anchors stay intact.
+      // Each frame of a camera move redraws the terrain mesh into a depth and
+      // a coords buffer as well as onto the screen, tripling the geometry.
+      // Both buffers have exactly one reader: terrain.pointCoordinate, behind
+      // unproject and queryRenderedFeatures, which refreshes them itself
+      // first, and Marker opacity, and this atlas places no Marker. During an
+      // animated move -- a flight, the zoom buttons, the inertia after a
+      // fling -- nothing reads them at all, so the refresh is pure waste.
+      // A drag keeps it: there the pointer events unproject as they arrive,
+      // and they would each pay for a redraw instead.
+      const painter = (map as unknown as { painter?: Painter }).painter;
+      if (painter?.maybeDrawDepthAndCoords && !deferredPicking.has(painter)) {
+        deferredPicking.add(painter);
+        const refresh = painter.maybeDrawDepthAndCoords.bind(painter);
+        painter.maybeDrawDepthAndCoords = (exact: boolean) => {
+          if (!exact && map.isEasing()) return;
+          refresh(exact);
+        };
+      }
       const manager = map.terrain?.tileManager;
       if (manager && terrain?.hasTile && !boundedManagers.has(manager)) {
         boundedManagers.add(manager);
