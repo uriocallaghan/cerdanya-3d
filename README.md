@@ -27,7 +27,7 @@ npm run build
 
 ## Explorar
 
-Arrossega per moure’t, roda o pessiga per al zoom, Option (Alt) i arrossegament per orbitar sobre el punt sota el cursor; clic dret i arrossegament també permet girar o inclinar. En dispositius tàctils també es pot girar amb dos dits. El mapa admet les fletxes i les tecles de zoom; la inclinació també té un control explícit a les opcions.
+Arrossega per moure’t, roda o pessiga per al zoom, Option (Alt) i arrossegament per orbitar sobre el punt sota el cursor; clic dret i arrossegament també permet girar o inclinar. En dispositius tàctils el punt del terreny sota els dits es queda sota els dits: un dit desplaça, dos dits pessiguen, giren i desplacen alhora al voltant del seu punt mig, i dos dits que llisquen junts amunt o avall inclinen la càmera. En aixecar els dits el moviment continua per inèrcia i s’atura amb un toc. El doble toc apropa, el toc amb dos dits allunya i el doble toc mantingut i arrossegat fa zoom amb un sol dit. El mapa admet les fletxes i les tecles de zoom; la inclinació també té un control explícit a les opcions.
 
 Cerca noms de pobles, municipis o variants franceses, amb accents o sense. Les fitxes mostren l’altitud real només quan està documentada a la font, independentment de l’exageració visual (1–4×). «Torna a la vall» restableix la càmera i els filtres; «Restableix la vista» també retorna les capes i l’exageració als valors inicials.
 

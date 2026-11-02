@@ -7,6 +7,7 @@ import {
   type LabelCandidate,
 } from './label-layout';
 import { registerTerritoryTiles } from './territory-tiles';
+import { attachTouchGestures } from './touch-gestures';
 import { TERRITORY_BOUNDS } from './territory';
 import {
   StemField,
@@ -284,6 +285,9 @@ export function createMap(
       cancelAnimationFrame(resizeFrame);
       tiles.dispose();
     });
+    // Touch drags, pinches, twists and tilts hold the ground under the
+    // fingers; MapLibre's own versions lose it once terrain is on.
+    const touch = attachTouchGestures(map, container, reduced);
     const boundedManagers = new WeakSet<object>(),
       deferredPicking = new WeakSet<object>();
     const configureTerrain = () => {
@@ -309,15 +313,16 @@ export function createMap(
       // unproject and queryRenderedFeatures, which refreshes them itself
       // first, and Marker opacity, and this atlas places no Marker. During an
       // animated move -- a flight, the zoom buttons, the inertia after a
-      // fling -- nothing reads them at all, so the refresh is pure waste.
-      // A drag keeps it: there the pointer events unproject as they arrive,
-      // and they would each pay for a redraw instead.
+      // fling, a touch gesture, which pins its ground point once at the
+      // start -- nothing reads them at all, so the refresh is pure waste.
+      // A mouse drag keeps it: there the pointer events unproject as they
+      // arrive, and they would each pay for a redraw instead.
       const painter = (map as unknown as { painter?: Painter }).painter;
       if (painter?.maybeDrawDepthAndCoords && !deferredPicking.has(painter)) {
         deferredPicking.add(painter);
         const refresh = painter.maybeDrawDepthAndCoords.bind(painter);
         painter.maybeDrawDepthAndCoords = (exact: boolean) => {
-          if (!exact && map.isEasing()) return;
+          if (!exact && (map.isEasing() || touch.moving())) return;
           refresh(exact);
         };
       }
@@ -390,8 +395,6 @@ export function createMap(
       new maplibregl.AttributionControl({ compact: true }),
       'bottom-right',
     );
-    map.touchZoomRotate.enableRotation();
-    map.touchPitch.enable();
     map
       .getCanvas()
       .setAttribute(
@@ -617,7 +620,7 @@ export function createMap(
         }
         const chosen = layout.update(
           candidates,
-          map.isMoving() || now < settling.until,
+          map.isMoving() || touch.moving() || now < settling.until,
           labelBudget(width, height),
         );
         hitboxes.length = 0;
@@ -705,7 +708,8 @@ export function createMap(
     // A tap that only brings a fling to a stop is not a choice of village.
     let stoppedAnimation = false;
     map.on('touchstart', () => {
-      stoppedAnimation = map.isEasing() || map.isMoving();
+      stoppedAnimation =
+        map.isEasing() || map.isMoving() || touch.stoppedFling();
     });
     // Touch taps land on the map canvas, so resolve them against the same boxes.
     map.on('click', (event) => {
