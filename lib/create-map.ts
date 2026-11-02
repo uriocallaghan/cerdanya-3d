@@ -107,6 +107,8 @@ export type MapController = {
   zoom: (n: number) => void;
   north: () => void;
   pitch: (n: number, instant?: boolean) => void;
+  /** The steepest tilt this device allows, for the control that sets it. */
+  maxPitch: number;
   destroy: () => void;
 };
 /** Milliseconds without a camera change before the label cast is repacked. */
@@ -167,6 +169,9 @@ export function createMap(
     .matches;
   const lightweight = coarsePointer || Math.max(viewWidth, viewHeight) < 900;
   const terrainMesh = lightweight ? 64 : 128;
+  // A near-horizon view multiplies the terrain tiles in flight, which a phone
+  // pays for twice over; 85 is where MapLibre's projection still behaves.
+  const maxPitch = lightweight ? 80 : 85;
   const fieldOfView = lightweight ? FIELD_OF_VIEW_COMPACT : FIELD_OF_VIEW;
   const fovZoom = fovZoomOffset(fieldOfView);
   const tiles = registerTerritoryTiles(municipalities, () =>
@@ -198,9 +203,7 @@ export function createMap(
       }),
       minZoom: floorZoom(),
       maxZoom: 16.5,
-      // A near-horizon view multiplies the terrain tiles in flight for very
-      // little to look at, which a phone pays for twice over.
-      maxPitch: lightweight ? 62 : 70,
+      maxPitch,
       canvasContextAttributes: {
         antialias: false,
         powerPreference: 'high-performance',
@@ -1070,6 +1073,7 @@ export function createMap(
       north() {
         map.easeTo({ bearing: 0, duration: reduced ? 0 : 600 });
       },
+      maxPitch,
       pitch(n, instant) {
         const value = Math.max(
           0,

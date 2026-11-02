@@ -85,6 +85,7 @@ function PitchSlider({
   const camera = useSyncExternalStore(store.subscribe, store.get, store.get);
   const [draft, setDraft] = useState<number | null>(null);
   const value = draft ?? camera.pitch;
+  const max = controller.current?.maxPitch ?? 70;
   return (
     <label className="pitch-label">
       Inclinació <span>{Math.round(value)}°</span>
@@ -92,7 +93,7 @@ function PitchSlider({
         aria-label="Inclinació del mapa"
         type="range"
         min="0"
-        max="70"
+        max={max}
         step="1"
         value={Math.round(value)}
         onChange={(e) => {
