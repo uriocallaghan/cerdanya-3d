@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { labelMoved, labelOnScreen } from '../lib/label-layout.ts';
+import { labelBudget, labelMoved, labelOnScreen } from '../lib/label-layout.ts';
 const desktop = { width: 1440, height: 900, compact: false };
 const phone = { width: 375, height: 812, compact: true };
 const anchor = (over: Partial<Parameters<typeof labelOnScreen>[0]> = {}) => ({
@@ -39,4 +39,11 @@ test('The first placement always writes, and later sub-pixel drift does not', ()
   assert.ok(!labelMoved({ x: 10, y: 20 }, { x: 10.1, y: 20.1 }));
   assert.ok(labelMoved({ x: 10, y: 20 }, { x: 10.5, y: 20 }));
   assert.ok(labelMoved({ x: 10, y: 20 }, { x: 10, y: 20.5 }));
+});
+
+test('The label budget follows the viewport, and never collapses or runs away', () => {
+  assert.equal(labelBudget(375, 812), 34);
+  assert.equal(labelBudget(1440, 900), 110);
+  assert.equal(labelBudget(320, 240), 18);
+  assert.ok(labelBudget(768, 1024) > labelBudget(375, 812));
 });

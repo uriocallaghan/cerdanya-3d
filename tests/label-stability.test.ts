@@ -36,8 +36,13 @@ test('New labels wait for space; selected localities remain visible', () => {
   const layout = new StableLabelLayout(),
     a = { id: 'a', box: [0, 0, 90, 24], priority: 2, selected: false };
   layout.update([a], false, 20);
-  const b = { id: 'b', box: [95, 0, 185, 24], priority: 1, selected: false };
+  const b = { id: 'b', box: [92, 0, 182, 24], priority: 1, selected: false };
   assert.deepEqual([...layout.update([a, b], false, 20)], ['a']);
+  // Clear of the breathing room a newcomer is asked for, it joins the cast.
+  assert.deepEqual(
+    [...layout.update([a, { ...b, box: [98, 0, 188, 24] }], false, 20)],
+    ['a', 'b'],
+  );
   assert.ok(layout.update([a, { ...b, selected: true }], true, 20).has('b'));
   assert.deepEqual(
     [...layout.update([a, { ...b, selected: true }], false, 1)],

@@ -1,5 +1,6 @@
 import {
   StableLabelLayout,
+  labelBudget,
   cachedElevation,
   labelMoved,
   labelOnScreen,
@@ -108,6 +109,23 @@ const LOAD_TIMEOUT_MS = 20000;
 const REVEAL_TIMEOUT_MS = 6000;
 /** Extra reach around a name's box for a finger tap. */
 const TAP_SLOP = 12;
+/** Vertical field of view in degrees. MapLibre's default 36.87° frames the
+ * valley like a long lens: the ridges crowd the edges and the far end of the
+ * plain falls outside. A wider angle opens the sweep without changing the
+ * scale at the centre, because the camera simply steps back to compensate. */
+const FIELD_OF_VIEW = 58;
+/** A phone pays for the extra distance twice, in tiles and in fill. */
+const FIELD_OF_VIEW_COMPACT = 52;
+/** MapLibre's own default, which every stored zoom was framed against. */
+const FIELD_OF_VIEW_DEFAULT = 36.87;
+/** Zoom keeps the scale at the centre of the view, so a wider angle shows
+ * proportionally more ground around it. Give that back, and the opening view
+ * frames the same valley as before — only with far more depth to it. */
+const fovZoomOffset = (fov: number) =>
+  Math.log2(
+    Math.tan((fov * Math.PI) / 360) /
+      Math.tan((FIELD_OF_VIEW_DEFAULT * Math.PI) / 360),
+  );
 export function createMap(
   container: HTMLElement,
   places: Place[],
@@ -128,6 +146,7 @@ export function createMap(
     ...HOME,
     zoom:
       HOME.zoom +
+      fovZoom +
       Math.min(0, Math.log2(viewWidth / 1440)) +
       (compact() ? 0.7 : 0),
     bearing: compact() ? 55 : HOME.bearing,
@@ -138,6 +157,8 @@ export function createMap(
     .matches;
   const lightweight = coarsePointer || Math.max(viewWidth, viewHeight) < 900;
   const terrainMesh = lightweight ? 64 : 128;
+  const fieldOfView = lightweight ? FIELD_OF_VIEW_COMPACT : FIELD_OF_VIEW;
+  const fovZoom = fovZoomOffset(fieldOfView);
   const tiles = registerTerritoryTiles(municipalities, () =>
     onError(
       'Algunes fotografies de detall no estan disponibles. Es mostra la imatge general de la vall.',
@@ -188,6 +209,7 @@ export function createMap(
     tiles.dispose();
     throw error;
   }
+  map.setVerticalFieldOfView(fieldOfView);
   const overlay = document.createElement('div');
   try {
     // Mobile browsers fire a burst of resizes while the URL bar collapses.
@@ -488,9 +510,9 @@ export function createMap(
           frameOnscreen[i] = onscreen ? 1 : 0;
           const box = boxes[i];
           box[0] = sx - bw / 2;
-          box[1] = sy - 30;
+          box[1] = sy - 27;
           box[2] = sx + bw / 2;
-          box[3] = sy + 3;
+          box[3] = sy + 2;
           pending[pendingCount++] = i;
           if (onscreen && eligible) {
             const candidate = candidatePool[i];
@@ -501,7 +523,7 @@ export function createMap(
         const chosen = layout.update(
           candidates,
           map.isMoving() || now < settling.until,
-          width < 700 ? 16 : 34,
+          labelBudget(width, height),
         );
         hitboxes.length = 0;
         const positions = stems.positions,

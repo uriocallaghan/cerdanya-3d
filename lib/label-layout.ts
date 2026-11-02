@@ -9,6 +9,13 @@ const overlaps = (a: number[], b: number[], gap: number) =>
   a[2] + gap > b[0] &&
   a[1] < b[3] + gap &&
   a[3] + gap > b[1];
+/** How many names may be drawn at once. A name's box is about 33x80 CSS
+ * pixels, so a viewport holds far more than the flat 16/34 this used to allow;
+ * the real limit is the overlap test below, and this only keeps a pathological
+ * close-up from writing a hundred transforms a frame. */
+export function labelBudget(width: number, height: number) {
+  return Math.max(18, Math.min(110, Math.round((width * height) / 9000)));
+}
 /** Keep the current cast while navigating. Repack once settled; incumbents have
  * priority and newcomers need extra space, avoiding threshold oscillations. */
 export class StableLabelLayout {
@@ -33,7 +40,7 @@ export class StableLabelLayout {
         !c.selected &&
         (next.size >= limit ||
           boxes.some((b) =>
-            overlaps(c.box, b, this.visible.has(c.id) ? -3 : 10),
+            overlaps(c.box, b, this.visible.has(c.id) ? -5 : 4),
           ))
       )
         continue;
