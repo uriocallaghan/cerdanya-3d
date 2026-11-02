@@ -81,6 +81,16 @@ const makeStyle = (
 });
 /** The private surface of MapLibre's painter that this adapter leans on. */
 type Painter = { maybeDrawDepthAndCoords?: (requireExact: boolean) => void };
+/** The private surface of MapLibre's terrain tile manager, likewise. */
+type TerrainTiles = {
+  _renderableTilesKeys?: string[];
+  _tiles?: Record<string, { tileID: maplibregl.OverscaledTileID }>;
+  update?: (...args: never[]) => void;
+  getTerrainCoords?: (
+    tileID: { key: string },
+    ranges?: unknown,
+  ) => Record<string, unknown>;
+};
 export type CameraState = {
   bearing: number;
   pitch: number;
@@ -281,11 +291,65 @@ export function createMap(
         };
       }
       const manager = map.terrain?.tileManager;
-      if (manager && terrain?.hasTile && !boundedManagers.has(manager)) {
+      if (manager && !boundedManagers.has(manager)) {
         boundedManagers.add(manager);
-        const renderable = manager.getRenderableTiles.bind(manager);
-        manager.getRenderableTiles = () =>
-          renderable().filter((tile) => terrain.hasTile!(tile.tileID));
+        const inner = manager as unknown as TerrainTiles;
+        if (terrain?.hasTile) {
+          const renderable = manager.getRenderableTiles.bind(manager);
+          manager.getRenderableTiles = () =>
+            renderable().filter((tile) => terrain.hasTile!(tile.tileID));
+          // The list of renderable keys is what the per-frame matrix work
+          // below walks, and it is not the same list as getRenderableTiles.
+          // Drop the tiles outside the territory from it too: at a wide
+          // angle most of the frame is empty sky and blank plateau.
+          const update = inner.update?.bind(inner);
+          if (update)
+            inner.update = (...args) => {
+              update(...args);
+              const keys = inner._renderableTilesKeys,
+                tiles = inner._tiles;
+              if (!keys || !tiles) return;
+              const kept = keys.filter((key) => {
+                const tile = tiles[key];
+                return !tile || terrain.hasTile!(tile.tileID);
+              });
+              if (kept.length !== keys.length)
+                inner._renderableTilesKeys = kept;
+            };
+        }
+        // For every visible source tile, MapLibre walks every renderable
+        // terrain tile and builds a fresh 4x4 matrix for each pair -- two
+        // typed arrays and a tile-id clone per pair, every frame. With some
+        // fifty tiles of each that is thousands of allocations a frame, and
+        // it measures as half of the whole frame. The matrices depend only
+        // on the two tile ids, so they stay valid for as long as the set of
+        // renderable tiles does; a changed set throws the whole cache away.
+        const compute = inner.getTerrainCoords?.bind(inner);
+        if (compute) {
+          let signature = '',
+            list: string[] | undefined,
+            cache = new Map<string, Record<string, unknown>>();
+          inner.getTerrainCoords = (tileID, ranges) => {
+            if (ranges) return compute(tileID, ranges);
+            const keys = inner._renderableTilesKeys ?? [];
+            // The manager builds a new array every frame, so this joins
+            // once a frame rather than once a tile.
+            if (keys !== list) {
+              list = keys;
+              const next = keys.join(' ');
+              if (next !== signature) {
+                signature = next;
+                cache = new Map();
+              }
+            }
+            let coords = cache.get(tileID.key);
+            if (!coords) {
+              coords = compute(tileID);
+              cache.set(tileID.key, coords);
+            }
+            return coords;
+          };
+        }
       }
       map.triggerRepaint();
     };
