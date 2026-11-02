@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { preload } from 'react-dom';
 import './globals.css';
 export const metadata: Metadata = {
   title: 'Cerdanya 3D — Un atles obert del Pirineu',
@@ -22,6 +23,10 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // The map cannot start before the catalogue arrives, and the page only
+  // asks for it once hydrated: start both downloads with the HTML instead.
+  for (const file of ['places', 'municipalities'])
+    preload(`/data/${file}.geojson`, { as: 'fetch', crossOrigin: 'anonymous' });
   return (
     <html lang="ca">
       <body>{children}</body>

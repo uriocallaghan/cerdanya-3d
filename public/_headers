@@ -1,0 +1,12 @@
+# Content-hashed bundles. vinext writes this rule itself, but only when the
+# project has no _headers of its own.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Baked tiles never change under a path: a new bake gets a new /tiles/vN.
+/tiles/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The catalogue may be corrected at any time, but a visitor need not wait for it.
+/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800

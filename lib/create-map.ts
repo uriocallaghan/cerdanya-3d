@@ -6,7 +6,11 @@ import {
   labelOnScreen,
   type LabelCandidate,
 } from './label-layout';
-import { registerTerritoryTiles } from './territory-tiles';
+import {
+  registerTerritoryTiles,
+  bakedURL,
+  BAKED_ZOOM,
+} from './territory-tiles';
 import { attachGestures } from './gestures';
 import { TERRITORY_BOUNDS } from './territory';
 import {
@@ -38,30 +42,31 @@ const makeStyle = (
   sources: {
     terrain: {
       type: 'raster-dem',
-      tiles: [tiles.url('terrain')],
+      tiles: [bakedURL('dem')],
       bounds: TERRITORY_BOUNDS,
       tileSize: 256,
       encoding: 'terrarium',
       maxzoom: 11,
       attribution,
     },
-    // The overview photography ships with the site, so it arrives with the
-    // relief and the map can show the moment both are in. It stays beneath,
-    // enlarged, wherever a close-up has not arrived yet.
+    // The photography down to z14 ships with the site as WebP, so it arrives
+    // with the relief, straight from the CDN and cached for good, and the map
+    // can show the moment both are in. It stays beneath, enlarged, wherever
+    // a close-up has not arrived yet.
     'imagery-base': {
       type: 'raster',
-      tiles: [tiles.url('imagery')],
+      tiles: [bakedURL('imagery')],
       tileSize: 256,
-      maxzoom: 12,
+      maxzoom: BAKED_ZOOM,
       bounds: TERRITORY_BOUNDS,
     },
     // Close-ups come live from ICGC and IGN, seconds away on a slow line;
     // they fade in over the overview instead of holding up the map.
     imagery: {
       type: 'raster',
-      tiles: [tiles.url('imagery')],
+      tiles: [tiles.url],
       tileSize: 256,
-      minzoom: 13,
+      minzoom: BAKED_ZOOM + 1,
       maxzoom: 18,
       bounds: TERRITORY_BOUNDS,
     },
@@ -100,7 +105,21 @@ const makeStyle = (
   },
 });
 /** The private surface of MapLibre's painter that this adapter leans on. */
-type Painter = { maybeDrawDepthAndCoords?: (requireExact: boolean) => void };
+type Painter = {
+  maybeDrawDepthAndCoords?: (requireExact: boolean) => void;
+  context?: unknown;
+  renderToTexture?: { pool?: RenderPool } | null;
+};
+/** MapLibre's pool of render-to-texture targets, likewise private. */
+type RenderPool = { destruct: () => void };
+type RenderPoolClass = new (
+  context: unknown,
+  size: number,
+  tileSize: number,
+) => RenderPool;
+/** Render-to-texture targets kept alive at once. MapLibre keeps 30, and the
+ * opening view alone drapes the photography over 46 terrain tiles. */
+const RTT_POOL = 96;
 /** The private surface of MapLibre's terrain tile manager, likewise. */
 type TerrainTiles = {
   _renderableTilesKeys?: string[];
@@ -229,6 +248,10 @@ export function createMap(
   // Sixteen images in flight is MapLibre's default, and one slow close-up
   // from ICGC or IGN holds a slot the local overview could have used.
   maplibregl.setMaxParallelImageRequests(32);
+  const pixelRatio = Math.min(
+    window.devicePixelRatio || 1,
+    lightweight ? 1.25 : 1.5,
+  );
   let map: maplibregl.Map;
   try {
     map = new maplibregl.Map({
@@ -239,10 +262,7 @@ export function createMap(
       ...homeView(),
       renderWorldCopies: false,
       trackResize: false,
-      pixelRatio: Math.min(
-        window.devicePixelRatio || 1,
-        lightweight ? 1.25 : 1.5,
-      ),
+      pixelRatio,
       maxTileCacheSize: lightweight ? 96 : 256,
       maxTileCacheZoomLevels: lightweight ? 6 : 8,
       transformCameraUpdate: ({ center }) => ({
@@ -314,7 +334,9 @@ export function createMap(
       fieldOfView: fovAt,
     });
     const boundedManagers = new WeakSet<object>(),
-      deferredPicking = new WeakSet<object>();
+      deferredPicking = new WeakSet<object>(),
+      sizedPools = new WeakSet<object>();
+    let previousPool: RenderPool | undefined;
     const configureTerrain = () => {
       // MapLibre uses DEM z = render z - 1. Fix render z12 and source z11
       // together; parent discovery must never decide the terrain resolution.
@@ -350,6 +372,34 @@ export function createMap(
           if (!exact && (map.isEasing() || gestures.moving())) return;
           refresh(exact);
         };
+      }
+      // The photography is painted into one texture per terrain tile and the
+      // mesh is drawn with those. MapLibre keeps 30 such textures, and the
+      // opening view has 46 tiles: the pool overflowed every frame, so every
+      // frame repainted all 46 from scratch -- some fifty million pixels --
+      // instead of reusing them, and a drag on an M3 at 1.5x dropped to 33 ms
+      // frames. A pool the view fits in repaints only the tiles that changed.
+      // Each target was also 1024 px square for a tile that covers about
+      // 512 CSS px at most, four times the pixels the screen can show and
+      // shimmering when shrunk; sized to the canvas density, 96 of them take
+      // less memory than MapLibre's 30. Every setTerrain (the relief control
+      // calls it) builds a new pool and never frees the old one, so the
+      // replaced pool is freed here.
+      const rtt = painter?.renderToTexture;
+      if (painter?.context && rtt?.pool && !sizedPools.has(rtt)) {
+        sizedPools.add(rtt);
+        const stock = rtt.pool,
+          Pool = stock.constructor as RenderPoolClass;
+        rtt.pool = new Pool(
+          painter.context,
+          RTT_POOL,
+          Math.ceil((512 * pixelRatio) / 128) * 128,
+        );
+        stock.destruct();
+        previousPool?.destruct();
+        previousPool = rtt.pool;
+        // Tiles remember their texture by pool slot; none of those survive.
+        map.terrain?.tileManager.freeRtt();
       }
       const manager = map.terrain?.tileManager;
       if (manager && !boundedManagers.has(manager)) {
@@ -809,14 +859,34 @@ export function createMap(
         hoverFrame = requestAnimationFrame(animateHover);
       }
     };
-    map.on('remove', () => cancelAnimationFrame(hoverFrame));
+    let hoverPoint: maplibregl.Point | null = null,
+      hoverQuery = 0;
+    map.on('remove', () => {
+      cancelAnimationFrame(hoverFrame);
+      cancelAnimationFrame(hoverQuery);
+    });
     // Hover highlighting is a pointer affordance; touch devices never need it.
+    // A layer listener would query the features under every mouse event, even
+    // with the boundaries off and in the middle of a drag, and over terrain
+    // each query redraws the picking buffers and reads them back from the
+    // GPU, a stall that costs whole frames. Ask only when the answer can
+    // show, and at most once a frame.
     if (!coarsePointer) {
-      map.on('mousemove', 'municipality-fill', (e) => {
-        if (showBoundaries && !map.isMoving())
-          highlight(e.features?.[0]?.properties.id ?? '');
+      map.on('mousemove', (e) => {
+        if (!showBoundaries || map.isMoving() || gestures.moving()) return;
+        hoverPoint = e.point;
+        hoverQuery ||= requestAnimationFrame(() => {
+          hoverQuery = 0;
+          if (destroyed || !hoverPoint || !map.getLayer('municipality-fill'))
+            return;
+          const [feature] = map.queryRenderedFeatures(hoverPoint, {
+            layers: ['municipality-fill'],
+          });
+          highlight(feature?.properties.id ?? '');
+        });
       });
-      map.on('mouseleave', 'municipality-fill', () => {
+      map.on('mouseout', () => {
+        hoverPoint = null;
         if (ready) highlight('');
       });
     }

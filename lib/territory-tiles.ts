@@ -4,7 +4,9 @@ import { territoryPolygons, mercator, TERRITORY_BOUNDS } from './territory';
 import { TileStore } from './tile-store';
 import { classifyTile, NORTH, SOUTH, type Coverage } from './coverage';
 let sequence = 0;
-const ROOT = '/tiles/v1';
+const ROOT = '/tiles/v2';
+/** The deepest level baked with the site; closer photography streams live. */
+export const BAKED_ZOOM = 14;
 /** Resolution of the territory coverage raster. 512 keeps it at 256 KiB while
  * still resolving a single close-up tile. */
 const COVERAGE_CELLS = 512;
@@ -67,23 +69,13 @@ const BOUNDS_RECT: Municipalities = {
     },
   ],
 };
-function localURL(source: string, z: number, x: number, y: number) {
-  const n = 2 ** z,
-    [west, south, east, north] = TERRITORY_BOUNDS,
-    a = mercator(west, north),
-    b = mercator(east, south);
-  const name = source === 'terrain' ? 'dem' : 'imagery';
-  if (
-    x < Math.floor(a[0] * n) ||
-    x > Math.floor(b[0] * n) ||
-    y < Math.floor(a[1] * n) ||
-    y > Math.floor(b[1] * n)
-  )
-    return `${ROOT}/empty-${name === 'dem' ? 'dem' : 'image'}.png`;
-  return `${ROOT}/${name}/${z}/${x}/${y}.png`;
+/** A baked tile, from the same origin and cached for good by its path. */
+export function bakedURL(source: 'dem' | 'imagery') {
+  return `${location.origin}${ROOT}/${source}/{z}/{x}/{y}.webp`;
 }
-/** Terrain and overview photography are pre-rendered with the site. Only close
- * imagery needs live upstream requests, composited before entering MapLibre. */
+/** Terrain and overview photography are pre-rendered with the site and go
+ * straight to MapLibre. Only close imagery needs live upstream requests,
+ * composited before entering MapLibre. */
 export function registerTerritoryTiles(
   data: Municipalities,
   onDegraded: () => void = () => {},
@@ -92,7 +84,7 @@ export function registerTerritoryTiles(
   // regional rectangle so terrain and photography still render.
   const outline = data.features.length ? data : BOUNDS_RECT;
   const protocol = `cerdanya${++sequence}`,
-    store = new TileStore(),
+    store = new TileStore(32 * 1024 * 1024, 8),
     lifetime = new AbortController();
   let warned = false;
   const withBounds = (rings: [number, number][][]) => ({
@@ -189,21 +181,36 @@ export function registerTerritoryTiles(
   };
   const decode = async (bytes: ArrayBuffer) =>
     createImageBitmap(new Blob([bytes]));
-  /** Upstream photography for the providers that actually own this tile. */
-  const compose = async (urls: string[], signal: AbortSignal) => {
+  /** Upstream photography for the providers that actually own this tile.
+   * ICGC paints France white, so beside the border it is clipped to its own
+   * side; IGN underneath fills the rest. */
+  const compose = async (
+    layers: { url: string; clip?: ReturnType<typeof withBounds>[] }[],
+    window: [number, number, number, number],
+    scale: number,
+    signal: AbortSignal,
+  ) => {
     const buffers = await Promise.all(
-      urls.map((url) => request(url, 1, signal)),
+      layers.map(({ url }) => request(url, 1, signal)),
     );
     const canvas = new OffscreenCanvas(256, 256),
       ctx = canvas.getContext('2d')!;
-    for (const buffer of buffers) {
-      const image = await decode(buffer);
-      ctx.drawImage(image, 0, 0);
+    for (let i = 0; i < buffers.length; i++) {
+      const image = await decode(buffers[i]),
+        clip = layers[i].clip;
+      if (clip) {
+        const own = new OffscreenCanvas(256, 256),
+          oc = own.getContext('2d')!;
+        trace(oc, clip, window, scale, scale);
+        oc.globalCompositeOperation = 'source-in';
+        oc.drawImage(image, 0, 0);
+        ctx.drawImage(own, 0, 0);
+      } else ctx.drawImage(image, 0, 0);
       image.close();
     }
     return canvas;
   };
-  /** The pre-rendered z12 photography, enlarged: real imagery beats a blank
+  /** The deepest baked photography, enlarged: real imagery beats a blank
    * tile when a provider is slow or unavailable. */
   const parentCrop = async (
     z: number,
@@ -211,9 +218,9 @@ export function registerTerritoryTiles(
     y: number,
     signal: AbortSignal,
   ) => {
-    const factor = 2 ** (z - 12);
+    const factor = 2 ** (z - BAKED_ZOOM);
     const bytes = await request(
-      localURL('imagery', 12, Math.floor(x / factor), Math.floor(y / factor)),
+      `${ROOT}/imagery/${BAKED_ZOOM}/${Math.floor(x / factor)}/${Math.floor(y / factor)}.webp`,
       0,
       signal,
     );
@@ -241,17 +248,15 @@ export function registerTerritoryTiles(
       )
     ).arrayBuffer();
   maplibregl.addProtocol(protocol, async (params, abort) => {
-    const [source, zText, xText, yText] = params.url.split('://')[1].split('/');
+    const [, zText, xText, yText] = params.url.split('://')[1].split('/');
     const z = Number(zText),
       x = Number(xText),
       y = Number(yText);
     const bytes = await store.get(
-      `${source}/${z}/${x}/${y}`,
+      `${z}/${x}/${y}`,
       async (signal) => {
         if (lifetime.signal.aborted || signal.aborted)
           throw new DOMException('Disposed', 'AbortError');
-        if (z <= 12 || source === 'terrain')
-          return request(localURL(source, z, x, y), 0, signal);
         const n = 2 ** z;
         const window: [number, number, number, number] = [
           x / n,
@@ -265,31 +270,27 @@ export function registerTerritoryTiles(
         );
         if (!providers)
           return emptyImage(() =>
-            request(`${ROOT}/empty-image.png`, 0, signal),
+            request(`${ROOT}/empty-image.webp`, 0, signal),
           );
-        const E = 20037508.342789244,
-          bbox = [
-            window[0] * 2 * E - E,
-            E - window[3] * 2 * E,
-            window[2] * 2 * E - E,
-            E - window[1] * 2 * E,
-          ].join(',');
-        const urls: string[] = [];
+        const layers: Parameters<typeof compose>[0] = [];
         if (providers & NORTH)
-          urls.push(
-            `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`,
-          );
+          layers.push({
+            url: `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`,
+          });
+        // The cached tile pyramid, not the WMS: the same photograph, already
+        // cut and compressed, a tenth of the bytes and of the wait.
         if (providers & SOUTH)
-          urls.push(
-            `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX=${bbox}`,
-          );
+          layers.push({
+            url: `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/orto/GRID3857/${z}/${x}/${y}.jpeg`,
+            clip: providers & NORTH ? sectorPolygons[SOUTH] : undefined,
+          });
         let photo: OffscreenCanvas;
         try {
           // Deep inside one provider's area nothing has to be masked or
           // recompressed: its bytes are already the finished tile.
-          if (full && urls.length === 1)
-            return await request(urls[0], 1, signal);
-          photo = await compose(urls, signal);
+          if (full && layers.length === 1)
+            return await request(layers[0].url, 1, signal);
+          photo = await compose(layers, window, n * 256, signal);
         } catch (error) {
           if (lifetime.signal.aborted || signal.aborted) throw error;
           photo = await parentCrop(z, x, y, signal);
@@ -315,7 +316,7 @@ export function registerTerritoryTiles(
     return { data: bytes };
   });
   return {
-    url: (source: string) => `${protocol}://${source}/{z}/{x}/{y}`,
+    url: `${protocol}://imagery/{z}/{x}/{y}`,
     dispose: () => {
       lifetime.abort();
       store.clear();
