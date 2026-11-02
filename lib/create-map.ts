@@ -128,6 +128,13 @@ const TAP_SLOP = 12;
 const FIELD_OF_VIEW = 58;
 /** A phone pays for the extra distance twice, in tiles and in fill. */
 const FIELD_OF_VIEW_COMPACT = 52;
+/** Looking straight down, a wide angle is wrong in the other direction: it
+ * shows the flank of every mountain away from the centre, so the valley reads
+ * as a bowl seen from inside instead of a map seen from above. A long lens
+ * flattens that out; by 20 degrees the view is near enough orthographic. */
+const FIELD_OF_VIEW_OVERHEAD = 20;
+/** The tilt at which the lens has opened all the way. */
+const FIELD_OF_VIEW_PITCH = 50;
 /** MapLibre's own default, which every stored zoom was framed against. */
 const FIELD_OF_VIEW_DEFAULT = 36.87;
 /** Zoom keeps the scale at the centre of the view, so a wider angle shows
@@ -164,7 +171,21 @@ export function createMap(
     bearing: compact() ? 55 : HOME.bearing,
     pitch: compact() ? 45 : HOME.pitch,
   });
-  const floorZoom = () => Math.min(9.7, homeView().zoom - 0.35);
+  /** The zoom at which the whole territory fits the viewport, looking straight
+   * down. On a phone the valley is wider than the screen well before the
+   * oblique floor, so without this a flat overhead view cannot frame the atlas
+   * it is an atlas of, and the button to pull back further does nothing. */
+  const fitZoom = () => {
+    const [west, south, east, north] = TERRITORY_BOUNDS;
+    const across = mercatorX(east) - mercatorX(west),
+      down = Math.abs(mercatorY(south) - mercatorY(north));
+    return Math.min(
+      Math.log2(viewWidth / (512 * across)),
+      Math.log2(viewHeight / (512 * down)),
+    );
+  };
+  const floorZoom = () =>
+    Math.min(9.7, homeView().zoom - 0.35, fitZoom() - 0.15);
   const coarsePointer = !window.matchMedia('(hover: hover) and (pointer: fine)')
     .matches;
   const lightweight = coarsePointer || Math.max(viewWidth, viewHeight) < 900;
@@ -173,7 +194,13 @@ export function createMap(
   // pays for twice over; 85 is where MapLibre's projection still behaves.
   const maxPitch = lightweight ? 80 : 85;
   const fieldOfView = lightweight ? FIELD_OF_VIEW_COMPACT : FIELD_OF_VIEW;
-  const fovZoom = fovZoomOffset(fieldOfView);
+  /** The lens opens with the tilt: wide and deep when the camera leans over
+   * the valley, long and flat when it looks down on it. */
+  const fovAt = (pitch: number) =>
+    FIELD_OF_VIEW_OVERHEAD +
+    (fieldOfView - FIELD_OF_VIEW_OVERHEAD) *
+      Math.min(1, Math.max(0, pitch) / FIELD_OF_VIEW_PITCH);
+  const fovZoom = fovZoomOffset(fovAt(compact() ? 45 : HOME.pitch));
   const tiles = registerTerritoryTiles(municipalities, () =>
     onError(
       'Algunes fotografies de detall no estan disponibles. Es mostra la imatge general de la vall.',
@@ -222,7 +249,8 @@ export function createMap(
     tiles.dispose();
     throw error;
   }
-  map.setVerticalFieldOfView(fieldOfView);
+  let appliedFov = fovAt(map.getPitch());
+  map.setVerticalFieldOfView(appliedFov);
   const overlay = document.createElement('div');
   try {
     // Mobile browsers fire a burst of resizes while the URL bar collapses.
@@ -973,6 +1001,17 @@ export function createMap(
       )
         return;
       Object.assign(lastCamera, next);
+      // Riding the coalesced report keeps this to one adjustment per frame,
+      // and the move it fires finds nothing left to change, so it stops here.
+      const fov = fovAt(next.pitch);
+      if (Math.abs(fov - appliedFov) > 0.1) {
+        appliedFov = fov;
+        // A long lens shows proportionally less ground at the same zoom, so
+        // the floor has to drop with it: otherwise flattening the camera
+        // would trap the valley half outside the frame, with the button to
+        // pull back already greyed out.
+        map.setVerticalFieldOfView(fov);
+      }
       onMove(next);
     };
     const scheduleCamera = () => {
