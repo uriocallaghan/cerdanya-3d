@@ -20,6 +20,14 @@
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   margin: 0;
   font-family: var(--body);
@@ -59,12 +67,13 @@ button {
     background 0.18s,
     color 0.18s;
 }
-button:hover {
-  color: var(--accent);
+@media (hover: hover) {
+  button:hover {
+    color: var(--accent);
+  }
 }
 .atlas {
   height: 100dvh;
-  min-height: 480px;
   position: relative;
   overflow: hidden;
 }
@@ -277,7 +286,7 @@ button:hover {
   color: var(--muted);
 }
 .place-list {
-  max-height: clamp(135px, 27vh, 300px);
+  max-height: clamp(135px, 27dvh, 300px);
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #607b8155 transparent;
@@ -293,9 +302,13 @@ button:hover {
   border-radius: 10px;
   min-height: 53px;
 }
-.place-row:hover,
 .place-row.selected {
   background: #eaf1f5;
+}
+@media (hover: hover) {
+  .place-row:hover {
+    background: #eaf1f5;
+  }
 }
 .place-row-copy {
   flex: 1;
@@ -376,6 +389,9 @@ button:hover {
   color: #657985;
   margin: 10px 0 0;
 }
+.map-labels.is-passive .village-label {
+  pointer-events: none !important;
+}
 .map-labels {
   position: absolute;
   inset: 0;
@@ -400,15 +416,20 @@ button:hover {
   border-radius: 0;
   background: transparent;
   line-height: 1.1;
-  will-change: transform;
   border: 0;
   box-shadow: none;
 }
-.village-label:hover,
 .village-label.is-selected {
   background: transparent;
   color: #ffe06b;
   z-index: 1;
+}
+@media (hover: hover) {
+  .village-label:hover {
+    background: transparent;
+    color: #ffe06b;
+    z-index: 1;
+  }
 }
 .map-tools {
   position: absolute;
@@ -893,7 +914,7 @@ input[type='range']::-moz-range-thumb {
 }
 @media (min-height: 850px) {
   .place-list {
-    max-height: 31vh;
+    max-height: 31dvh;
   }
   .map-caption {
     bottom: 127px;
@@ -1075,8 +1096,6 @@ input[type='range']::-moz-range-thumb {
     width: auto;
     bottom: 139px;
     padding: 20px;
-    max-height: 44dvh;
-    overflow: auto;
   }
   .place-detail h1 {
     font-size: 32px;
@@ -1333,7 +1352,7 @@ input[type='range']::-moz-range-thumb {
   overflow: hidden;
 }
 .place-list {
-  max-height: min(38vh, 340px);
+  max-height: min(38dvh, 340px);
 }
 .map-caption,
 .place-detail,
@@ -1424,10 +1443,13 @@ input[type='range']::-moz-range-thumb {
   background: white;
   border-radius: 24px;
   box-shadow: 0 8px 36px #1d3b4910;
+  /* `dock-arrive` leaves a non-`none` translate on the tool rail, which gives
+   * it a stacking context; without this the buttons punch through the panel. */
+  z-index: 2;
 }
 .settings-panel {
   top: 350px;
-  max-height: calc(100dvh - 400px);
+  max-height: max(180px, calc(100dvh - 400px));
 }
 .about-modal p {
   color: var(--muted);
@@ -1505,8 +1527,10 @@ input,
     scale 160ms ease,
     opacity 180ms ease;
 }
-button:hover {
-  background-color: #e6eef2;
+@media (hover: hover) {
+  button:hover {
+    background-color: #e6eef2;
+  }
 }
 button:active,
 .brand:active {
@@ -1612,6 +1636,29 @@ input[type='range']:active::-webkit-slider-thumb {
     height: 40px;
   }
 }
+@media (pointer: coarse) {
+  .sector-tabs button {
+    padding: 11px 7px;
+  }
+  .place-row {
+    min-height: 56px;
+  }
+  input[type='range'] {
+    height: 4px;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+  }
+  .pitch-label input,
+  .terrain-control input {
+    margin-block: 14px;
+  }
+}
 @media (max-width: 760px) {
   .left-rail {
     inset: 16px auto 16px 12px;
@@ -1659,7 +1706,7 @@ input[type='range']:active::-webkit-slider-thumb {
     overflow-y: auto;
   }
   .place-list {
-    max-height: 42vh;
+    max-height: 42dvh;
   }
   .place-detail {
     padding: 18px;
@@ -1680,26 +1727,26 @@ input[type='range']:active::-webkit-slider-thumb {
   }
   .right-rail {
     inset: 16px 10px 28px auto;
-    width: 36px;
+    width: 42px;
   }
   .map-tools {
     gap: 8px;
   }
   .tool-single,
   .tool-group button {
-    width: 36px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
   }
   .compass-button {
     padding: 8px 6px;
   }
   .home-button {
-    width: 36px;
-    height: 38px;
-    padding: 9px;
+    width: 42px;
+    height: 42px;
+    padding: 11px;
   }
   .bottom-bar {
-    width: 36px;
+    width: 42px;
   }
   .settings-panel,
   .about-modal {
@@ -1710,7 +1757,10 @@ input[type='range']:active::-webkit-slider-thumb {
     max-height: calc(100dvh - 56px);
   }
   .atlas:has(.settings-panel, .about-modal) .left-rail {
+    /* `dock-arrive` fills forwards, so an opacity declaration alone loses to
+     * the animation; visibility is not animated and does hide the rail. */
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
   .atlas:has(.settings-panel, .about-modal) .left-rail > * {
@@ -1724,6 +1774,25 @@ input[type='range']:active::-webkit-slider-thumb {
   }
   .maplibregl-ctrl-bottom-right {
     right: 8px !important;
+  }
+}
+@media (max-height: 520px) {
+  .left-rail {
+    inset: 10px auto 10px 10px;
+  }
+  .right-rail {
+    inset: 10px 10px 10px auto;
+  }
+  .place-list {
+    max-height: 34dvh;
+  }
+  .settings-panel,
+  .about-modal {
+    max-height: calc(100dvh - 20px);
+  }
+  .loading-indicator,
+  .error-toast {
+    bottom: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1794,4 +1863,68 @@ input[type='range']:active::-webkit-slider-thumb {
 .loading-indicator,
 .error-toast {
   backdrop-filter: none;
+}
+
+/* `viewport-fit: cover` lets the map reach the edges; the controls must not sit
+ * under a notch, a rounded corner or the home indicator. */
+@supports (padding: env(safe-area-inset-left)) {
+  .left-rail {
+    inset: calc(24px + env(safe-area-inset-top)) auto
+      calc(24px + env(safe-area-inset-bottom))
+      calc(24px + env(safe-area-inset-left));
+  }
+  .right-rail {
+    inset: calc(24px + env(safe-area-inset-top))
+      calc(24px + env(safe-area-inset-right))
+      calc(24px + env(safe-area-inset-bottom)) auto;
+  }
+  .loading-indicator,
+  .error-toast {
+    right: calc(24px + env(safe-area-inset-right));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .maplibregl-ctrl-bottom-right {
+    right: calc(22px + env(safe-area-inset-right)) !important;
+    bottom: calc(4px + env(safe-area-inset-bottom)) !important;
+  }
+  @media (max-width: 760px) {
+    .left-rail {
+      inset: calc(16px + env(safe-area-inset-top)) auto
+        calc(16px + env(safe-area-inset-bottom))
+        calc(12px + env(safe-area-inset-left));
+    }
+    .right-rail {
+      inset: calc(16px + env(safe-area-inset-top))
+        calc(10px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom)) auto;
+    }
+    .loading-indicator,
+    .error-toast {
+      right: calc(10px + env(safe-area-inset-right));
+      bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    .maplibregl-ctrl-bottom-right {
+      right: calc(8px + env(safe-area-inset-right)) !important;
+    }
+  }
+  @media (max-height: 520px) {
+    .left-rail {
+      inset: calc(10px + env(safe-area-inset-top)) auto
+        calc(10px + env(safe-area-inset-bottom))
+        calc(10px + env(safe-area-inset-left));
+    }
+    .right-rail {
+      inset: calc(10px + env(safe-area-inset-top))
+        calc(10px + env(safe-area-inset-right))
+        calc(10px + env(safe-area-inset-bottom)) auto;
+    }
+  }
+}
+
+/* On a phone the cards cover the map itself, and a 95%-opaque panel lets the
+ * village names bleed through the list. Make the floating cards solid there. */
+@media (max-width: 760px) {
+  :root {
+    --panel: #ffffff;
+  }
 }

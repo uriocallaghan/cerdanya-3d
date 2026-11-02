@@ -1,5 +1,12 @@
 'use client';
-import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+  useSyncExternalStore,
+} from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -41,6 +48,66 @@ const reveal = {
   transition: { duration: 0.24 },
 };
 import type { MapController } from '../lib/create-map';
+import { createCameraStore, type CameraStore } from '../lib/camera';
+/** Subscribes on its own so panning never re-renders the atlas. */
+function CompassButton({
+  store,
+  onClick,
+}: {
+  store: CameraStore;
+  onClick: () => void;
+}) {
+  const camera = useSyncExternalStore(store.subscribe, store.get, store.get);
+  return (
+    <button
+      className="compass-button"
+      onClick={onClick}
+      aria-label="Orienta el mapa al nord"
+    >
+      <span>N</span>
+      <Compass
+        size={29}
+        strokeWidth={1.1}
+        style={{ transform: `rotate(${-camera.bearing}deg)` }}
+      />
+    </button>
+  );
+}
+/** Keeps its own value while dragging: a map-driven value would fight the
+ * thumb, and easing every input event makes the gesture feel sticky. */
+function PitchSlider({
+  store,
+  controller,
+}: {
+  store: CameraStore;
+  controller: React.RefObject<MapController | null>;
+}) {
+  const camera = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const [draft, setDraft] = useState<number | null>(null);
+  const value = draft ?? camera.pitch;
+  return (
+    <label className="pitch-label">
+      Inclinació <span>{Math.round(value)}°</span>
+      <input
+        aria-label="Inclinació del mapa"
+        type="range"
+        min="0"
+        max="70"
+        step="1"
+        value={Math.round(value)}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setDraft(next);
+          controller.current?.pitch(next, true);
+        }}
+        onPointerUp={() => setDraft(null)}
+        onPointerCancel={() => setDraft(null)}
+        onBlur={() => setDraft(null)}
+        onKeyUp={() => setDraft(null)}
+      />
+    </label>
+  );
+}
 
 export default function Home() {
   const container = useRef<HTMLElement>(null),
@@ -57,16 +124,15 @@ export default function Home() {
   const [ready, setReady] = useState(false),
     [fallback, setFallback] = useState(false),
     [error, setError] = useState(''),
-    [attempt, setAttempt] = useState(0);
+    [attempt, setAttempt] = useState(0),
+    [mapAttempt, setMapAttempt] = useState(0);
   const [explorer, setExplorer] = useState(false),
     [settings, setSettings] = useState(false),
     [info, setInfo] = useState(false);
-  const [position, setPosition] = useState({
-    bearing: -22,
-    pitch: 55,
-    lat: 42.423,
-    lng: 1.872,
-  });
+  const [cameraStore] = useState<CameraStore>(createCameraStore);
+  const infoButton = useRef<HTMLButtonElement>(null),
+    settingsButton = useRef<HTMLButtonElement>(null),
+    explorerButton = useRef<HTMLButtonElement>(null);
   const filtered = useMemo(
     () => filterPlaces(places, query, sector),
     [places, query, sector],
@@ -93,9 +159,16 @@ export default function Home() {
         ),
       ]);
       if (abort.signal.aborted) return;
-      if (results[0].status === 'fulfilled')
-        setPlaces(results[0].value.features);
-      else {
+      if (results[0].status === 'fulfilled') {
+        const features = results[0].value.features ?? [];
+        setPlaces(features);
+        if (!features.length) {
+          // A reachable but empty catalogue would otherwise load forever.
+          setError('El catàleg de pobles ha arribat buit. Torna-ho a provar.');
+          setReady(true);
+          setFallback(true);
+        }
+      } else {
         setError(
           'No s’ha pogut carregar el catàleg de pobles. Torna-ho a provar.',
         );
@@ -123,21 +196,27 @@ export default function Home() {
         setReady(false);
         setFallback(false);
         try {
-          controller.current = createMap(
+          // Every callback is guarded: in development the effect runs twice,
+          // and a late event from the discarded map must never null out the
+          // live controller or flip the UI into its fallback.
+          const live = () => !cancelled && controller.current === instance;
+          const instance: MapController = createMap(
             container.current,
             places,
             municipalities,
-            choose,
-            () => setReady(true),
-            setError,
-            setPosition,
+            (p) => live() && choose(p),
+            () => live() && setReady(true),
+            (message) => live() && setError(message),
+            (state) => live() && cameraStore.set(state),
             () => {
+              if (!live()) return;
               controller.current = null;
               setFallback(true);
               setReady(true);
               setExplorer(true);
             },
           );
+          controller.current = instance;
         } catch (e) {
           console.warn(e);
           setFallback(true);
@@ -155,7 +234,7 @@ export default function Home() {
       controller.current?.destroy();
       controller.current = null;
     };
-  }, [places, municipalities, attempt, choose]);
+  }, [places, municipalities, mapAttempt, choose, cameraStore]);
   useEffect(() => {
     controller.current?.filter(filtered);
   }, [filtered, ready]);
@@ -186,26 +265,36 @@ export default function Home() {
   }, [labels, ready]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setExplorer(false);
+      if (e.key !== 'Escape') return;
+      // Close one layer at a time, outermost last, and hand focus back.
+      if (info) {
         setInfo(false);
+        infoButton.current?.focus();
+      } else if (settings) {
         setSettings(false);
-        setSelected(null);
-      }
+        settingsButton.current?.focus();
+      } else if (explorer) {
+        setExplorer(false);
+        explorerButton.current?.focus();
+      } else if (selected) setSelected(null);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, []);
-  const reset = () => {
+  }, [info, settings, explorer, selected]);
+  const reset = useCallback(() => {
     setSelected(null);
     setQuery('');
     setSector('all');
     controller.current?.home();
-  };
-  const retry = () => {
+  }, []);
+  const retry = useCallback(() => {
     setError('');
-    setAttempt((a) => a + 1);
-  };
+    // Only refetch when the data itself is missing; otherwise just rebuild the
+    // map, so a retry never initialises WebGL twice for one click.
+    if (!places.length || !municipalities?.features.length)
+      setAttempt((a) => a + 1);
+    else setMapAttempt((a) => a + 1);
+  }, [places.length, municipalities]);
   const displayed = useMemo(
     () =>
       [...filtered].sort((a, b) =>
@@ -240,6 +329,7 @@ export default function Home() {
           </header>
           <div className="explorer-anchor">
             <button
+              ref={explorerButton}
               className={`explorer-toggle ${explorer ? 'open' : ''}`}
               onClick={() => setExplorer(!explorer)}
               aria-expanded={explorer}
@@ -396,16 +486,18 @@ export default function Home() {
                   Terme municipal: {selected.properties.municipality}
                 </p>
                 <p className="place-category">
-                  {selected.properties.statisticalKind ? (
+                  {!selected.properties.statisticalKind ? (
+                    'Localitat · OpenStreetMap'
+                  ) : selected.properties.classificationSource ? (
                     <a
-                      href={selected.properties.classificationSource!}
+                      href={selected.properties.classificationSource}
                       target="_blank"
                       rel="noreferrer"
                     >
                       {selected.properties.statisticalKind} · Idescat ↗
                     </a>
                   ) : (
-                    'Localitat · OpenStreetMap'
+                    `${selected.properties.statisticalKind} · Idescat`
                   )}
                 </p>
                 {getPlaceDescription(selected) && (
@@ -437,14 +529,16 @@ export default function Home() {
                     </strong>
                   </div>
                 </div>
-                <a
-                  href={selected.properties.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="source-link"
-                >
-                  Consulta la font cartogràfica <ArrowUpRight size={14} />
-                </a>
+                {selected.properties.sourceUrl && (
+                  <a
+                    href={selected.properties.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="source-link"
+                  >
+                    Consulta la font cartogràfica <ArrowUpRight size={14} />
+                  </a>
+                )}
               </motion.section>
             )}
           </AnimatePresence>
@@ -463,8 +557,10 @@ export default function Home() {
         <aside className="right-rail" aria-label="Eines del visor">
           <aside className="map-tools" aria-label="Controls del mapa">
             <button
-              className="tool-single"
+              ref={infoButton}
+              className={`tool-single ${info ? 'active' : ''}`}
               aria-label="Sobre aquest atles"
+              aria-expanded={info}
               onClick={() => {
                 setInfo(!info);
                 setSettings(false);
@@ -472,18 +568,10 @@ export default function Home() {
             >
               <Info size={19} />
             </button>
-            <button
-              className="compass-button"
+            <CompassButton
+              store={cameraStore}
               onClick={() => controller.current?.north()}
-              aria-label="Orienta el mapa al nord"
-            >
-              <span>N</span>
-              <Compass
-                size={29}
-                strokeWidth={1.1}
-                style={{ transform: `rotate(${-position.bearing}deg)` }}
-              />
-            </button>
+            />
             <div className="tool-group">
               <button
                 aria-label="Apropa el mapa"
@@ -507,6 +595,7 @@ export default function Home() {
               <LocateFixed size={21} />
             </button>
             <button
+              ref={settingsButton}
               className={`tool-single ${settings ? 'active' : ''}`}
               aria-label="Opcions del mapa"
               aria-expanded={settings}
@@ -530,7 +619,10 @@ export default function Home() {
                   <h2>La teva mirada</h2>
                   <button
                     aria-label="Tanca les opcions"
-                    onClick={() => setSettings(false)}
+                    onClick={() => {
+                      setSettings(false);
+                      settingsButton.current?.focus();
+                    }}
                   >
                     <X size={16} />
                   </button>
@@ -551,19 +643,7 @@ export default function Home() {
                     onChange={(e) => setLabels(e.target.checked)}
                   />
                 </label>
-                <label className="pitch-label">
-                  Inclinació <span>{Math.round(position.pitch)}°</span>
-                  <input
-                    aria-label="Inclinació del mapa"
-                    type="range"
-                    min="0"
-                    max="70"
-                    value={position.pitch}
-                    onChange={(e) =>
-                      controller.current?.pitch(Number(e.target.value))
-                    }
-                  />
-                </label>
+                <PitchSlider store={cameraStore} controller={controller} />
                 <div className="terrain-control">
                   <Mountain size={19} />
                   <label htmlFor="exaggeration">
@@ -647,7 +727,10 @@ export default function Home() {
                 <button
                   className="detail-close icon-button"
                   aria-label="Tanca"
-                  onClick={() => setInfo(false)}
+                  onClick={() => {
+                    setInfo(false);
+                    infoButton.current?.focus();
+                  }}
                 >
                   <X size={19} />
                 </button>
@@ -664,8 +747,8 @@ export default function Home() {
                     <strong>{places.length}</strong> localitats
                   </span>
                   <span>
-                    <strong>{municipalities?.features.length}</strong> termes
-                    municipals
+                    <strong>{municipalities?.features.length ?? '—'}</strong>{' '}
+                    termes municipals
                   </span>
                 </div>
                 <h3>Localitats i termes municipals</h3>

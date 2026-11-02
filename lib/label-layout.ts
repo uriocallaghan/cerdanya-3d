@@ -70,3 +70,40 @@ export function cachedElevation(
   }
   return state.ground;
 }
+
+export type LabelFrame = {
+  /** Clip-space w and z of the anchor, straight from the projection matrix. */
+  w: number;
+  z: number;
+  x: number;
+  y: number;
+  /** Measured label width in CSS pixels. */
+  width: number;
+};
+export type Viewport = { width: number; height: number; compact: boolean };
+/** A label is drawn only where the whole name fits: behind the camera, past the
+ * far plane, half off the edge, under the tool rail or under the phone's brand
+ * and search cards all disqualify it. */
+export function labelOnScreen(frame: LabelFrame, view: Viewport) {
+  if (!(frame.w > 0) || frame.z / frame.w > 1) return false;
+  const half = frame.width / 2;
+  const rail = view.compact ? 46 : 0;
+  if (frame.x - half <= 6 || frame.x + half >= view.width - 6 - rail)
+    return false;
+  if (frame.y <= 25 || frame.y >= view.height - 25) return false;
+  return !(view.compact && frame.x - half < 200 && frame.y < 190);
+}
+/** Writing `transform` on every label on every frame is the single biggest
+ * source of layout work, so skip sub-pixel moves — but never the first write,
+ * whose previous position is not a number. */
+export function labelMoved(
+  previous: { x: number; y: number },
+  next: { x: number; y: number },
+) {
+  return (
+    !Number.isFinite(previous.x) ||
+    !Number.isFinite(previous.y) ||
+    Math.abs(next.x - previous.x) > 0.2 ||
+    Math.abs(next.y - previous.y) > 0.2
+  );
+}
