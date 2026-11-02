@@ -144,6 +144,11 @@ export default function Home() {
     setSettings(false);
     setInfo(false);
   }, []);
+  // The map code is the largest download; fetch it alongside the catalogue
+  // rather than after it.
+  useEffect(() => {
+    import('../lib/create-map').catch(() => {});
+  }, []);
   useEffect(() => {
     const abort = new AbortController();
     const load = async () => {
@@ -719,7 +724,7 @@ export default function Home() {
             )}
           </AnimatePresence>
           <div className="gesture-hint">
-            Arrossega per explorar <span>·</span> ⌥ Option + arrossega per
+            Arrossega per explorar <span>·</span> Clic dret o ⌥ + arrossega per
             orbitar <span>·</span> Roda per apropar
           </div>
           <AnimatePresence>

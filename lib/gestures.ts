@@ -1,21 +1,28 @@
 import maplibregl from 'maplibre-gl';
 
 /**
- * Direct-manipulation touch gestures for the terrain map.
+ * Direct-manipulation camera controls for the terrain map: touch, mouse,
+ * wheel and trackpad.
  *
- * MapLibre 5.21 handles touch well on a flat map, but with terrain it pans in
- * the sea-level plane and, once a gesture is under way, rotates and zooms
- * about the middle of the screen instead of the fingers. On a valley whose
- * floor sits a kilometre up that makes the ground slide away from the finger
- * and a twist swing the map around a point nobody touched.
+ * MapLibre 5.21 handles input well on a flat map, but with terrain it pans in
+ * the plane through the middle of the view and, once a gesture is under way,
+ * zooms and rotates about the middle of the screen instead of the pointer.
+ * The ground under the cursor slides away from it -- barely moving near the
+ * camera, racing near the horizon -- and a wheel notch zooms towards a point
+ * nobody pointed at.
  *
  * The model here is the one Google and Apple Maps use: the ground point under
- * the finger, or under the midpoint of two fingers, is pinned at the start of
- * the gesture and every frame the camera is solved so it stays there. Pinch,
- * twist and drag all happen at once around that point. Two fingers sliding
- * up or down together tilt instead. Lifting the fingers lets the motion coast
- * to a stop. Taps, double taps, two-finger taps and double-tap-and-drag zoom
- * stay with MapLibre.
+ * the pointer, or under the midpoint of two fingers, is pinned at the start of
+ * the gesture and every frame the camera is solved so it stays there.
+ *
+ * - Drag (one finger or the mouse) pans; a fling coasts to a stop.
+ * - Two fingers pinch, twist and pan at once; sliding up or down together
+ *   tilts.
+ * - The wheel, a trackpad pinch or a double click zooms about the pointer.
+ * - Right drag, Ctrl drag or Option/Alt drag orbits about the point under
+ *   the pointer: sideways turns, up and down tilts.
+ * - Taps, double taps, two-finger taps and double-tap-and-drag zoom, the
+ *   keyboard and Shift-drag box zoom stay with MapLibre.
  */
 
 /** Pixels a finger may wander before a touch counts as a drag. */
@@ -42,6 +49,20 @@ const SPIN_DECAY = 260;
 const MAX_PAN_SPEED = 1.8; // px per ms
 const MAX_ZOOM_SPEED = 0.003; // zoom levels per ms
 const MAX_SPIN_SPEED = 0.35; // degrees per ms
+/** Pixels the mouse may wander before a press counts as a drag. */
+const CLICK_SLOP = 3;
+/** Orbit speed: degrees per pixel of mouse travel. */
+const ORBIT_TURN = 0.35;
+const ORBIT_TILT = 0.3;
+/** Zoom levels per pixel of wheel travel: a notch of a mouse wheel reports
+ * 100, a trackpad a stream of small steps, a trackpad pinch smaller ones. */
+const WHEEL_RATE = 1 / 200;
+const TRACKPAD_RATE = 1 / 300;
+const PINCH_RATE = 1 / 80;
+/** Time constant, in milliseconds, of the glide towards a wheel's target. */
+const WHEEL_EASE = 90;
+/** A wheel event this long after the last one starts a fresh zoom. */
+const WHEEL_IDLE = 250;
 /** The anchor may sit at most this many times farther from the camera than
  * the centre of the view; beyond it, near the horizon, a finger's pixel is
  * kilometres of ground and dragging it would hurl the camera away. */
@@ -54,10 +75,12 @@ type Transform = {
   center: maplibregl.LngLat;
   centerPoint: Point;
   elevation: number;
+  pitch: number;
   setCenter: (center: maplibregl.LngLat) => void;
   setZoom: (zoom: number) => void;
   setBearing: (bearing: number) => void;
   setPitch: (pitch: number) => void;
+  setFov: (degrees: number) => void;
   isPointOnMapSurface: (point: Point) => boolean;
   /** Despite the name, `z` is a height in metres above the centre of the
    * view: the pixel matrix scales its vertical axis by pixels per metre and
@@ -66,6 +89,7 @@ type Transform = {
   getCameraLngLat: () => maplibregl.LngLat;
   getCameraAltitude: () => number;
   recalculateZoomAndCenter: (terrain: unknown) => void;
+  clone: () => Transform;
 };
 type Toggle = { disable: () => void; enable: () => void };
 type Internals = {
@@ -74,8 +98,9 @@ type Internals = {
   _elevationFreeze: boolean;
   _requestedCameraState?: Transform;
   _update: () => void;
-  dragPan: { _touchPan: Toggle };
+  dragPan: { _touchPan: Toggle; _mousePan: Toggle };
   touchZoomRotate: { _touchZoom: Toggle; _touchRotate: Toggle };
+  doubleClickZoom: { _clickZoom: Toggle };
 };
 type Terrain = {
   pointCoordinate: (point: Point) => maplibregl.MercatorCoordinate | null;
@@ -93,8 +118,8 @@ type Sample = {
 };
 type Fling = { vx: number; vy: number; vz: number; vb: number };
 
-export type TouchGestures = {
-  /** True while a finger is moving the camera or a fling is coasting. */
+export type Gestures = {
+  /** True while a gesture is moving the camera or its motion is coasting. */
   moving: () => boolean;
   /** True when the latest touch landed on a coasting map and stopped it, so
    * that touch should not also count as a tap on a village. */
@@ -116,18 +141,27 @@ const wrap = (degrees: number) => {
 const clampMagnitude = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
-export function attachTouchGestures(
+export function attachGestures(
   map: maplibregl.Map,
   container: HTMLElement,
-  reduced: boolean,
-): TouchGestures {
+  options: {
+    reduced: boolean;
+    /** The lens for a tilt, so a gesture that tilts sets both together. */
+    fieldOfView: (pitch: number) => number;
+  },
+): Gestures {
+  const { reduced, fieldOfView } = options;
   const internals = map as unknown as Internals;
-  // Keep MapLibre's tap gestures and its touch-action CSS; turn off only the
-  // drag, pinch, twist and tilt that this module replaces.
+  // Keep MapLibre's taps, keyboard, box zoom and touch-action CSS; turn off
+  // only the drags, pinches, twists, tilts and zooms this module replaces.
   internals.dragPan._touchPan.disable();
+  internals.dragPan._mousePan.disable();
   internals.touchZoomRotate._touchZoom.disable();
   internals.touchZoomRotate._touchRotate.disable();
+  internals.doubleClickZoom._clickZoom.disable();
   map.touchPitch.disable();
+  map.dragRotate.disable();
+  map.scrollZoom.disable();
   const canvas = map.getCanvas();
 
   type Gesture = {
@@ -147,6 +181,16 @@ export function attachTouchGestures(
     samples: Sample[];
   };
   let gesture: Gesture | null = null,
+    wheel: {
+      pin: Pin;
+      at: Point;
+      zoom: number;
+      target: number;
+      bearing: number;
+      pitch: number;
+      ease: number;
+      last: number;
+    } | null = null,
     moving = false,
     coastFrame = 0,
     stopped = false,
@@ -155,9 +199,9 @@ export function attachTouchGestures(
     pinchRelease: { t: number; fling: Fling; pin: Pin; at: Point } | null =
       null;
 
-  const local = (touch: Touch): Point => {
+  const local = (event: { clientX: number; clientY: number }): Point => {
     const rect = canvas.getBoundingClientRect();
-    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
   const ours = (event: TouchEvent) =>
     Array.from(event.touches).filter((t) =>
@@ -224,11 +268,39 @@ export function attachTouchGestures(
     if (!moving) return;
     moving = false;
     // Hand the camera back to the ground under the centre, as MapLibre does
-    // after its own gestures, without moving the picture.
-    internals._elevationFreeze = false;
+    // after its own gestures, so later moves see the right height. It must
+    // leave the camera where it is, and it does not when the relief under
+    // the new centre has not loaded (it reads as sea level) or that centre
+    // lies outside the bounds it is clamped to. Then keep the height frozen,
+    // as it was during the gesture, rather than let the picture jump.
     const tr = internals._getTransformForUpdate();
-    if (map.terrain && map.getCenterClampedToGround())
-      tr.recalculateZoomAndCenter(map.terrain);
+    if (map.terrain && map.getCenterClampedToGround()) {
+      const grounded = tr.clone();
+      grounded.recalculateZoomAndCenter(map.terrain);
+      const camera = mercatorOf(tr.getCameraLngLat(), tr.getCameraAltitude()),
+        moved = mercatorOf(
+          grounded.getCameraLngLat(),
+          grounded.getCameraAltitude(),
+        );
+      const metres =
+        Math.hypot(camera.x - moved.x, camera.y - moved.y, camera.z - moved.z) /
+        maplibregl.MercatorCoordinate.fromLngLat(
+          tr.center,
+        ).meterInMercatorCoordinateUnits();
+      const bound = map.transformCameraUpdate?.(
+        grounded as unknown as Parameters<
+          NonNullable<maplibregl.Map['transformCameraUpdate']>
+        >[0],
+      )?.center;
+      if (
+        grounded.elevation > 1 &&
+        metres < 1 &&
+        (!bound || bound.distanceTo(grounded.center) < 1)
+      ) {
+        tr.recalculateZoomAndCenter(map.terrain);
+        internals._elevationFreeze = false;
+      }
+    } else internals._elevationFreeze = false;
     internals._applyUpdatedTransform(tr);
     map.fire('dragend');
     map.fire('moveend');
@@ -249,6 +321,9 @@ export function attachTouchGestures(
     tr.setZoom(zoom);
     tr.setBearing(bearing);
     tr.setPitch(pitch);
+    // The lens follows the tilt; set it before solving, or the ground would
+    // be pinned through last frame's lens and slip for a frame.
+    tr.setFov(fieldOfView(tr.pitch));
     const target = { x: at.x + pin.offset.x, y: at.y + pin.offset.y };
     // Above the horizon there is no ground to hold; keep the turn and zoom.
     if (tr.isPointOnMapSurface(target)) {
@@ -275,11 +350,25 @@ export function attachTouchGestures(
     map.fire('move');
   };
 
+  /** Stops a coast or a wheel glide; true if one was running. */
   const stopCoast = () => {
+    wheel = null;
     if (!coastFrame) return false;
     cancelAnimationFrame(coastFrame);
     coastFrame = 0;
     return true;
+  };
+  /** Starts a gesture from wherever the camera is now. */
+  const takeOver = () => {
+    const interrupted = stopCoast() || map.isEasing();
+    if (map.isEasing()) map.stop();
+    // MapLibre keeps the camera it last asked for until a `moveend`, and
+    // the renderer has since moved the real one to the ground under the
+    // centre. Starting from that stale copy would pin the pointer to a
+    // plane at the wrong height, off by more the farther from the centre.
+    if (moving) finish();
+    delete internals._requestedCameraState;
+    return interrupted;
   };
 
   const flingFrom = (samples: Sample[], now: number): Fling | null => {
@@ -332,11 +421,6 @@ export function attachTouchGestures(
 
   /** Starts tracking the given fingers from where they are now. */
   const track = (touches: Touch[], mode: Gesture['mode']) => {
-    // MapLibre keeps the camera it last asked for until a `moveend`, and
-    // the renderer has since moved the real one to the ground under the
-    // centre. Starting from that stale copy would pin the fingers to a
-    // plane at the wrong height, off by more the farther from the centre.
-    if (!moving) delete internals._requestedCameraState;
     const fingers = touches.slice(0, 2);
     const points = fingers.map(local);
     gesture = {
@@ -366,19 +450,14 @@ export function attachTouchGestures(
   const onStart = (event: TouchEvent) => {
     const touches = ours(event);
     if (!touches.length) return;
-    stopped = stopCoast();
-    if (map.isEasing()) {
-      stopped = true;
-      map.stop();
-    }
     pinchRelease = null;
     if (touches.length === 1) {
+      stopped = takeOver();
       const point = local(touches[0]);
       const now = performance.now();
       const doubleTap =
         now - lastTap.t < DOUBLE_TAP_MS &&
         Math.hypot(point.x - lastTap.x, point.y - lastTap.y) < DOUBLE_TAP_SLOP;
-      if (stopped) finish();
       track(touches, doubleTap ? 'ignored' : 'pending');
       return;
     }
@@ -386,6 +465,7 @@ export function attachTouchGestures(
     // gesture pinned at their midpoint, with no jump.
     if (gesture?.mode === 'ignored') return;
     const wasMoving = moving;
+    stopCoast();
     track(touches, 'pending');
     if (wasMoving && gesture) gesture.mode = 'pinch';
   };
@@ -542,24 +622,232 @@ export function attachTouchGestures(
     else finish();
   };
 
+  type Drag = {
+    pointerId: number;
+    orbit: boolean;
+    active: boolean;
+    start: Point;
+    zoom: number;
+    bearing: number;
+    pitch: number;
+    /** Pinned only once the press turns into a drag: a click needs none. */
+    pin: Pin | null;
+    samples: Sample[];
+  };
+  let drag: Drag | null = null,
+    /** A drag that began on a village name must not also open it. */
+    swallowClick = false;
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType === 'touch' || drag) return;
+    const orbit =
+      event.button === 2 ||
+      (event.button === 0 && (event.altKey || event.ctrlKey));
+    // Shift-drag is MapLibre's box zoom; the middle button does nothing.
+    if (!orbit && (event.button !== 0 || event.shiftKey)) return;
+    swallowClick = false;
+    if (orbit) {
+      // Nothing else may act on an orbit, not even a name under the cursor.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    takeOver();
+    const start = local(event);
+    drag = {
+      pointerId: event.pointerId,
+      orbit,
+      active: false,
+      start,
+      zoom: map.getZoom(),
+      bearing: map.getBearing(),
+      pitch: map.getPitch(),
+      pin: null,
+      samples: [],
+    };
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    const d = drag;
+    if (!d || event.pointerId !== d.pointerId) return;
+    const at = local(event);
+    const dx = at.x - d.start.x,
+      dy = at.y - d.start.y;
+    if (!d.active) {
+      if (Math.hypot(dx, dy) < CLICK_SLOP) return;
+      d.active = true;
+      swallowClick = true;
+      // Keep the drag when the pointer leaves the map or crosses a panel.
+      container.setPointerCapture(event.pointerId);
+      container.dataset.dragging = 'true';
+      d.pin = pinAt(d.start);
+      begin();
+    }
+    const pin = d.pin!;
+    event.preventDefault();
+    if (d.orbit) {
+      const pitch = Math.max(
+        0,
+        Math.min(map.getMaxPitch(), d.pitch - dy * ORBIT_TILT),
+      );
+      place(d.zoom, d.bearing + dx * ORBIT_TURN, pitch, pin, d.start);
+      return;
+    }
+    place(d.zoom, d.bearing, d.pitch, pin, at);
+    const t = performance.now();
+    d.samples.push({ t, x: at.x, y: at.y, zoom: d.zoom, bearing: d.bearing });
+    while (d.samples.length > 2 && t - d.samples[0].t > SAMPLE_MS * 2)
+      d.samples.shift();
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    const d = drag;
+    if (!d || event.pointerId !== d.pointerId) return;
+    drag = null;
+    if (!d.active) return;
+    delete container.dataset.dragging;
+    if (container.hasPointerCapture(d.pointerId))
+      container.releasePointerCapture(d.pointerId);
+    const fling =
+      d.orbit || event.type === 'pointercancel'
+        ? null
+        : flingFrom(d.samples, performance.now());
+    const last = d.samples[d.samples.length - 1];
+    if (fling && last && d.pin) coast(fling, d.pin, { x: last.x, y: last.y });
+    else finish();
+  };
+
+  const onClick = (event: MouseEvent) => {
+    if (!swallowClick) return;
+    swallowClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  /** Glides the zoom towards the wheel's target, holding its ground point. */
+  const glide = () => {
+    let before = performance.now();
+    const step = () => {
+      coastFrame = 0;
+      const w = wheel;
+      if (!w) return;
+      const now = performance.now(),
+        dt = Math.max(0, Math.min(48, now - before));
+      before = now;
+      w.zoom =
+        w.ease > 0
+          ? w.zoom + (w.target - w.zoom) * (1 - Math.exp(-dt / w.ease))
+          : w.target;
+      if (Math.abs(w.target - w.zoom) < 0.001) w.zoom = w.target;
+      place(w.zoom, w.bearing, w.pitch, w.pin, w.at);
+      if (w.zoom === w.target && now - w.last > 120) {
+        wheel = null;
+        finish();
+      } else coastFrame = requestAnimationFrame(step);
+    };
+    if (!coastFrame) coastFrame = requestAnimationFrame(step);
+  };
+
+  /** Zooms by `delta` levels about `at`, gliding when `ease` is above 0. */
+  const zoomAbout = (at: Point, delta: number, ease: number) => {
+    const now = performance.now();
+    const w = wheel;
+    if (
+      !w ||
+      now - w.last > WHEEL_IDLE ||
+      Math.hypot(at.x - w.at.x, at.y - w.at.y) > CLICK_SLOP
+    ) {
+      // A new zoom, or the pointer moved: pin the ground under it afresh.
+      const zoom = w ? w.zoom : map.getZoom();
+      if (w) {
+        wheel = null;
+        if (coastFrame) cancelAnimationFrame(coastFrame);
+        coastFrame = 0;
+      } else takeOver();
+      wheel = {
+        pin: pinAt(at),
+        at,
+        zoom,
+        target: zoom,
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+        ease,
+        last: now,
+      };
+      begin();
+    }
+    const current = wheel!;
+    current.ease = reduced ? 0 : ease;
+    current.last = now;
+    current.target = Math.max(
+      map.getMinZoom(),
+      Math.min(map.getMaxZoom(), current.target + delta),
+    );
+    glide();
+  };
+
+  const onWheel = (event: WheelEvent) => {
+    if (!container.contains(event.target as Node)) return;
+    event.preventDefault();
+    if (drag?.active || gesture) return;
+    const pixels =
+      event.deltaY *
+      (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 800 : 1);
+    if (!pixels) return;
+    // A pinch on a trackpad arrives as a wheel with Ctrl held. A mouse
+    // wheel moves in whole notches; a trackpad streams small fractions.
+    const pinch = event.ctrlKey;
+    const notch =
+      !pinch &&
+      (event.deltaMode !== 0 ||
+        (Math.abs(pixels) >= 50 && Number.isInteger(pixels)) ||
+        pixels % 4.000244140625 === 0);
+    const rate = pinch ? PINCH_RATE : notch ? WHEEL_RATE : TRACKPAD_RATE;
+    const delta = Math.max(-1, Math.min(1, -pixels * rate));
+    zoomAbout(local(event), delta, notch ? WHEEL_EASE : 0);
+  };
+
+  const onDoubleClick = (event: MouseEvent) => {
+    if (!container.contains(event.target as Node)) return;
+    event.preventDefault();
+    zoomAbout(local(event), event.shiftKey ? -1 : 1, WHEEL_EASE * 1.5);
+  };
+
+  // The right button belongs to the orbit, never to a context menu.
+  const onContextMenu = (event: MouseEvent) => event.preventDefault();
+
   const blur = () => {
     gesture = null;
+    if (drag?.active) delete container.dataset.dragging;
+    drag = null;
     stopCoast();
     finish();
   };
 
-  const options = { capture: true, passive: false } as const;
-  container.addEventListener('touchstart', onStart, options);
-  container.addEventListener('touchmove', onMove, options);
-  container.addEventListener('touchend', onEnd, options);
-  container.addEventListener('touchcancel', onEnd, options);
+  // Capturing on the container sees a gesture before MapLibre or a village
+  // name does, so starting a drag on a name moves the map like anywhere else.
+  const listeners: [string, (event: never) => void][] = [
+    ['touchstart', onStart],
+    ['touchmove', onMove],
+    ['touchend', onEnd],
+    ['touchcancel', onEnd],
+    ['pointerdown', onPointerDown],
+    ['pointermove', onPointerMove],
+    ['pointerup', onPointerUp],
+    ['pointercancel', onPointerUp],
+    ['lostpointercapture', onPointerUp],
+    ['click', onClick],
+    ['wheel', onWheel],
+    ['dblclick', onDoubleClick],
+    ['contextmenu', onContextMenu],
+  ];
+  const capture = { capture: true, passive: false } as const;
+  for (const [type, listener] of listeners)
+    container.addEventListener(type, listener as EventListener, capture);
   window.addEventListener('blur', blur);
   map.on('remove', () => {
     stopCoast();
-    container.removeEventListener('touchstart', onStart, options);
-    container.removeEventListener('touchmove', onMove, options);
-    container.removeEventListener('touchend', onEnd, options);
-    container.removeEventListener('touchcancel', onEnd, options);
+    for (const [type, listener] of listeners)
+      container.removeEventListener(type, listener as EventListener, capture);
     window.removeEventListener('blur', blur);
   });
 

@@ -7,7 +7,7 @@ import {
   type LabelCandidate,
 } from './label-layout';
 import { registerTerritoryTiles } from './territory-tiles';
-import { attachTouchGestures } from './touch-gestures';
+import { attachGestures } from './gestures';
 import { TERRITORY_BOUNDS } from './territory';
 import {
   StemField,
@@ -45,10 +45,23 @@ const makeStyle = (
       maxzoom: 11,
       attribution,
     },
+    // The overview photography ships with the site, so it arrives with the
+    // relief and the map can show the moment both are in. It stays beneath,
+    // enlarged, wherever a close-up has not arrived yet.
+    'imagery-base': {
+      type: 'raster',
+      tiles: [tiles.url('imagery')],
+      tileSize: 256,
+      maxzoom: 12,
+      bounds: TERRITORY_BOUNDS,
+    },
+    // Close-ups come live from ICGC and IGN, seconds away on a slow line;
+    // they fade in over the overview instead of holding up the map.
     imagery: {
       type: 'raster',
       tiles: [tiles.url('imagery')],
       tileSize: 256,
+      minzoom: 13,
       maxzoom: 18,
       bounds: TERRITORY_BOUNDS,
     },
@@ -59,16 +72,22 @@ const makeStyle = (
       type: 'background',
       paint: { 'background-color': '#eef2f3' },
     },
-    {
-      id: 'imagery',
-      type: 'raster',
-      source: 'imagery',
+    ...(['imagery-base', 'imagery'] as const).map((id) => ({
+      id,
+      type: 'raster' as const,
+      source: id,
+      // A hidden layer requests nothing. MapLibre fetches sixteen images at
+      // a time, and a slow close-up would hold up the overview behind it, so
+      // the close-ups only start once the map is on screen.
+      layout: {
+        visibility: id === 'imagery' ? ('none' as const) : ('visible' as const),
+      },
       paint: {
         'raster-saturation': -0.1,
         'raster-contrast': 0.04,
         'raster-fade-duration': fade,
       },
-    },
+    })),
   ],
   terrain: { source: 'terrain', exaggeration: 2 },
   sky: {
@@ -207,6 +226,9 @@ export function createMap(
       'Algunes fotografies de detall no estan disponibles. Es mostra la imatge general de la vall.',
     ),
   );
+  // Sixteen images in flight is MapLibre's default, and one slow close-up
+  // from ICGC or IGN holds a slot the local overview could have used.
+  maplibregl.setMaxParallelImageRequests(32);
   let map: maplibregl.Map;
   try {
     map = new maplibregl.Map({
@@ -285,9 +307,12 @@ export function createMap(
       cancelAnimationFrame(resizeFrame);
       tiles.dispose();
     });
-    // Touch drags, pinches, twists and tilts hold the ground under the
-    // fingers; MapLibre's own versions lose it once terrain is on.
-    const touch = attachTouchGestures(map, container, reduced);
+    // Drags, pinches, twists, tilts, orbits and zooms hold the ground under
+    // the pointer; MapLibre's own versions lose it once terrain is on.
+    const gestures = attachGestures(map, container, {
+      reduced,
+      fieldOfView: fovAt,
+    });
     const boundedManagers = new WeakSet<object>(),
       deferredPicking = new WeakSet<object>();
     const configureTerrain = () => {
@@ -313,7 +338,7 @@ export function createMap(
       // unproject and queryRenderedFeatures, which refreshes them itself
       // first, and Marker opacity, and this atlas places no Marker. During an
       // animated move -- a flight, the zoom buttons, the inertia after a
-      // fling, a touch gesture, which pins its ground point once at the
+      // fling, a gesture of our own, which pins its ground point once at the
       // start -- nothing reads them at all, so the refresh is pure waste.
       // A mouse drag keeps it: there the pointer events unproject as they
       // arrive, and they would each pay for a redraw instead.
@@ -322,7 +347,7 @@ export function createMap(
         deferredPicking.add(painter);
         const refresh = painter.maybeDrawDepthAndCoords.bind(painter);
         painter.maybeDrawDepthAndCoords = (exact: boolean) => {
-          if (!exact && (map.isEasing() || touch.moving())) return;
+          if (!exact && (map.isEasing() || gestures.moving())) return;
           refresh(exact);
         };
       }
@@ -620,7 +645,7 @@ export function createMap(
         }
         const chosen = layout.update(
           candidates,
-          map.isMoving() || touch.moving() || now < settling.until,
+          map.isMoving() || gestures.moving() || now < settling.until,
           labelBudget(width, height),
         );
         hitboxes.length = 0;
@@ -709,7 +734,7 @@ export function createMap(
     let stoppedAnimation = false;
     map.on('touchstart', () => {
       stoppedAnimation =
-        map.isEasing() || map.isMoving() || touch.stoppedFling();
+        map.isEasing() || map.isMoving() || gestures.stoppedFling();
     });
     // Touch taps land on the map canvas, so resolve them against the same boxes.
     map.on('click', (event) => {
@@ -799,93 +824,6 @@ export function createMap(
       if (ready) highlight('');
     });
 
-    // Option/Alt + left drag orbits about the terrain point under the cursor.
-    // The listeners sit on the container, not the canvas, because the village
-    // names float above it: starting the gesture on a name must orbit too.
-    const canvas = map.getCanvas();
-    let orbit: {
-      pivot: maplibregl.LngLat;
-      x: number;
-      y: number;
-      bearing: number;
-      pitch: number;
-      pointerId: number;
-      anchor: [number, number];
-    } | null = null;
-    const down = (event: PointerEvent) => {
-      if (!event.altKey || event.button !== 0 || event.pointerType === 'touch')
-        return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      map.stop();
-      map.dragPan.disable();
-      map.dragRotate.disable();
-      const rect = canvas.getBoundingClientRect();
-      orbit = {
-        pivot: map.unproject([
-          event.clientX - rect.left,
-          event.clientY - rect.top,
-        ]),
-        x: event.clientX,
-        y: event.clientY,
-        bearing: map.getBearing(),
-        pitch: map.getPitch(),
-        pointerId: event.pointerId,
-        anchor: [event.clientX - rect.left, event.clientY - rect.top],
-      };
-      container.setPointerCapture(event.pointerId);
-      container.dataset.orbiting = 'true';
-    };
-    const move = (event: PointerEvent) => {
-      if (!orbit || event.pointerId !== orbit.pointerId) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      map.easeTo({
-        around: orbit.pivot,
-        bearing: orbit.bearing + (event.clientX - orbit.x) * 0.3,
-        pitch: Math.max(
-          0,
-          Math.min(
-            map.getMaxPitch(),
-            orbit.pitch - (event.clientY - orbit.y) * 0.25,
-          ),
-        ),
-        duration: 0,
-      });
-      // MapLibre's `around` works in the flat plane. Correct with terrain-aware
-      // project() so the elevated point remains at the original cursor position.
-      for (let i = 0; i < 4; i++) {
-        const point = map.project(orbit.pivot);
-        const dx = point.x - orbit.anchor[0],
-          dy = point.y - orbit.anchor[1];
-        if (!Number.isFinite(dx) || !Number.isFinite(dy)) break;
-        if (Math.hypot(dx, dy) < 0.5) break;
-        map.panBy([dx, dy], { duration: 0 });
-      }
-    };
-    const up = () => {
-      if (!orbit) return;
-      if (container.hasPointerCapture(orbit.pointerId))
-        container.releasePointerCapture(orbit.pointerId);
-      orbit = null;
-      delete container.dataset.orbiting;
-      map.dragPan.enable();
-      map.dragRotate.enable();
-    };
-    container.addEventListener('pointerdown', down, true);
-    container.addEventListener('pointermove', move, true);
-    container.addEventListener('pointerup', up, true);
-    container.addEventListener('pointercancel', up, true);
-    container.addEventListener('lostpointercapture', up, true);
-    window.addEventListener('blur', up);
-    map.on('remove', () => {
-      window.removeEventListener('blur', up);
-      container.removeEventListener('pointerdown', down, true);
-      container.removeEventListener('pointermove', move, true);
-      container.removeEventListener('pointerup', up, true);
-      container.removeEventListener('pointercancel', up, true);
-      container.removeEventListener('lostpointercapture', up, true);
-    });
     let styled = false,
       revealTimer: ReturnType<typeof setTimeout> | undefined;
     // A style that never arrives would otherwise leave the UI loading forever.
@@ -914,10 +852,19 @@ export function createMap(
       revealTimer = undefined;
       if (destroyed || ready) return;
       ready = true;
+      map.setLayoutProperty('imagery', 'visibility', 'visible');
       onReady();
       map.fire('move');
     };
     map.on('load', reveal);
+    // `load` also waits for every live close-up. Show the map as soon as the
+    // relief and the overview beneath it are in; the rest fades in on top.
+    map.on('sourcedata', () => {
+      if (ready || !styled) return;
+      const loaded = (id: string) =>
+        !!map.getSource(id) && map.isSourceLoaded(id);
+      if (loaded('terrain') && loaded('imagery-base')) reveal();
+    });
     map.on('remove', () => clearTimeout(revealTimer));
     map.on('style.load', () => {
       if (styled) return;

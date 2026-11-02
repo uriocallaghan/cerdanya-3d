@@ -392,9 +392,9 @@ button {
 .map-labels.is-passive .village-label {
   pointer-events: none !important;
 }
-/* While orbiting, the whole surface is the handle, names included. */
-.map-surface[data-orbiting],
-.map-surface[data-orbiting] .village-label {
+/* While dragging, the whole surface is the handle, names included. */
+.map-surface[data-dragging],
+.map-surface[data-dragging] .village-label {
   cursor: grabbing;
 }
 /* Only the names currently on screen become composited layers: promoting all
