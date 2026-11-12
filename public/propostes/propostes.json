@@ -150,6 +150,12 @@
     "note": "El mapa d’un joc de rol pintat a mà, amb un caminant que portes de poble en poble."
   },
   {
+    "slug": "vitrall",
+    "name": "Vitrall",
+    "engine": "Vidre i plom",
+    "note": "La vall com un vitrall, amb la llum del sol travessant el vidre de colors."
+  },
+  {
     "slug": "trencadis",
     "name": "Trencadís",
     "engine": "Mosaic",
