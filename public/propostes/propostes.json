@@ -36,6 +36,12 @@
     "note": "Un mapa pictòric dibuixat, com el que obre un llibre: cada muntanya, bosc i poble és un dibuix."
   },
   {
+    "slug": "vol",
+    "name": "Vol",
+    "engine": "Raigs en un shader",
+    "note": "Tot el paisatge calculat per raigs en un sol shader, amb un mar de núvols a sota."
+  },
+  {
     "slug": "pixel",
     "name": "Píxel",
     "engine": "Pixel art",
