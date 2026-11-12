@@ -66,6 +66,12 @@
     "note": "Un paisatge fet només de desenes de milers de pinzellades soltes sobre el relleu."
   },
   {
+    "slug": "panorama",
+    "name": "Panorama",
+    "engine": "Capes amb paral·laxi",
+    "note": "No es mira des de dalt: gires 360° dret en un prat, amb les carenes reals al davant."
+  },
+  {
     "slug": "esbos",
     "name": "Esbós",
     "engine": "Llapis i aiguada",
