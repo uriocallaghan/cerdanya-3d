@@ -40,5 +40,11 @@
     "name": "Tauler",
     "engine": "SVG",
     "note": "Un joc de taula de peces hexagonals il·lustrades, una per cada quilòmetre de vall."
+  },
+  {
+    "slug": "tracos",
+    "name": "Pinzellades",
+    "engine": "Traços 3D",
+    "note": "Un paisatge fet només de desenes de milers de pinzellades soltes sobre el relleu."
   }
 ]
