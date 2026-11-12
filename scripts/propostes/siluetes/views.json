@@ -1,0 +1,32 @@
+[
+ {
+  "id": "bellver",
+  "name": "Bellver",
+  "title": "Des dels prats de Bellver, cap a ponent",
+  "lng": 1.805,
+  "lat": 42.367,
+  "eye": 6,
+  "sunAz": 262,
+  "mode": "vespre"
+ },
+ {
+  "id": "llivia",
+  "name": "Llívia",
+  "title": "Des dels prats de Llívia, cap a llevant",
+  "lng": 1.955,
+  "lat": 42.4605,
+  "eye": 6,
+  "sunAz": 95,
+  "mode": "alba"
+ },
+ {
+  "id": "fontromeu",
+  "name": "Font-romeu",
+  "title": "Des de Font-romeu, cap al sud-oest",
+  "lng": 2.045,
+  "lat": 42.505,
+  "eye": 6,
+  "sunAz": 232,
+  "mode": "vespre"
+ }
+]

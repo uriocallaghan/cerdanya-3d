@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Siluetes · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#2a1d30">
+<style>
+  :root { --warm: #fff1cf; --ink: rgba(30, 18, 34, .55); --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1d30; color: var(--warm); font-family: var(--serif); -webkit-text-size-adjust: 100%; }
+  canvas { position: fixed; inset: 0; display: block; }
+  #fg { touch-action: none; cursor: grab; }
+  #fg:active { cursor: grabbing; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .lab { position: absolute; left: 0; top: 0; display: none; pointer-events: auto; background: none; border: 0; padding: 0 3px; margin: 0;
+    font: 600 12px/17px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .09em; color: var(--warm); white-space: nowrap; cursor: pointer;
+    text-shadow: 0 0 6px rgba(255, 190, 110, .55), 0 1px 2px rgba(40, 20, 40, .55); }
+  .lab.big { font-size: 14px; letter-spacing: .11em; }
+  .lab i { position: absolute; left: var(--lx, 50%); top: 17px; width: 1px; height: calc(var(--lead, 16px) - 2px); background: linear-gradient(rgba(255, 236, 200, .85), rgba(255, 236, 200, .15)); }
+  .lab i::after { content: ""; position: absolute; left: -1.5px; bottom: -2px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 240, 210, .9); box-shadow: 0 0 5px rgba(255, 200, 120, .9); }
+  .lab.hid { opacity: .62; }
+  .lab.hid i { background: repeating-linear-gradient(rgba(255, 236, 200, .7) 0 3px, transparent 3px 6px); }
+  .lab.hid i::after { display: none; }
+  header { position: fixed; left: 0; top: 0; right: 0; padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) 0 calc(env(safe-area-inset-left) + 14px);
+    display: flex; align-items: baseline; gap: 14px; pointer-events: none; }
+  header a { pointer-events: auto; color: var(--warm); text-decoration: none; font-size: 13px; letter-spacing: .04em; opacity: .85; text-shadow: 0 1px 6px var(--ink); }
+  header h1 { margin: 0; font-weight: 500; font-size: 21px; letter-spacing: .14em; font-variant-caps: all-small-caps; text-shadow: 0 0 14px rgba(255, 200, 120, .5), 0 1px 3px var(--ink); }
+  #vtitle { position: fixed; left: calc(env(safe-area-inset-left) + 15px); top: calc(env(safe-area-inset-top) + 42px); font-size: 12.5px; font-style: italic; opacity: .82; pointer-events: none; text-shadow: 0 1px 6px var(--ink); }
+  #views { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; gap: 2px; padding: 3px;
+    border-radius: 999px; background: rgba(24, 14, 30, .38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 230, 190, .16); }
+  #views button { white-space: nowrap; font: 500 13px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--warm); background: none; border: 0; padding: 7px 11px; border-radius: 999px; cursor: pointer; opacity: .7; }
+  #views button[aria-pressed="true"] { background: rgba(255, 226, 170, .18); opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 226, 170, .28); }
+  #meta { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 62px); font-size: 11.5px; letter-spacing: .12em; font-variant-caps: all-small-caps; opacity: .8; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 5px var(--ink); }
+  #tod { position: fixed; right: calc(env(safe-area-inset-right) + 10px); top: 22%; width: 20px; height: min(30vh, 240px); border-radius: 10px; cursor: ns-resize; touch-action: none;
+    background: linear-gradient(#ffd48a, #f29a7a 38%, #a879a8 64%, #2c3f80); box-shadow: inset 0 0 0 1px rgba(255, 240, 210, .35), 0 2px 12px rgba(20, 10, 30, .3); opacity: .8; }
+  #tod::before { content: ""; position: absolute; inset: 2px; border-radius: 8px; background: linear-gradient(rgba(255,255,255,.18), transparent 30%); pointer-events: none; }
+  #tod .knob { position: absolute; left: 2px; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #fffbe9, #ffd77e 60%, #f6a85a);
+    box-shadow: 0 0 10px 3px rgba(255, 210, 120, .75); pointer-events: none; transition: background .3s; }
+  #tod .knob.moon { background: radial-gradient(circle at 62% 40%, transparent 46%, #fff6dc 48%); box-shadow: 0 0 10px 2px rgba(220, 220, 255, .45); }
+  #card { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translate(-50%, 10px); width: min(340px, calc(100vw - 32px)); padding: 12px 16px 13px;
+    border-radius: 14px; background: rgba(30, 18, 36, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 220, 170, .22);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card .cn { font-size: 19px; letter-spacing: .12em; font-variant-caps: all-small-caps; color: #ffe2a8; }
+  #card .ca { font-size: 12px; opacity: .8; margin: 2px 0 6px; letter-spacing: .02em; }
+  #card .cd { font-size: 13.5px; line-height: 1.42; opacity: .94; }
+  .hint { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); font-size: 12px; font-style: italic; opacity: 0; pointer-events: none; transition: opacity 1s; text-shadow: 0 1px 6px var(--ink); white-space: nowrap; }
+  .hint.on { opacity: .8; }
+  @media (min-width: 900px) { header h1 { font-size: 25px; } #vtitle { font-size: 14px; top: calc(env(safe-area-inset-top) + 46px); } #views button { font-size: 15px; padding: 8px 16px; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="layers"></canvas>
+<canvas id="fg" aria-label="Panorama de siluetes de la Cerdanya: arrossega per girar, amunt i avall per canviar l'hora"></canvas>
+<div id="labels"></div>
+<header><a href="/propostes/">← Propostes</a><h1>Siluetes</h1></header>
+<div id="vtitle"></div>
+<div id="tod" role="slider" tabindex="0" aria-label="Hora del dia" aria-valuemin="0" aria-valuemax="100"><div class="knob"></div></div>
+<div id="meta"><span id="hour"></span> · <span id="heading"></span></div>
+<nav id="views">
+  <button type="button" data-id="bellver">Bellver</button>
+  <button type="button" data-id="llivia">Llívia</button>
+  <button type="button" data-id="fontromeu">Font-romeu</button>
+</nav>
+<div class="hint" id="hint">arrossega per mirar al voltant · amunt i avall per passar les hores</div>
+<div id="card" role="dialog" aria-live="polite"><div class="cn"></div><div class="ca"></div><div class="cd"></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

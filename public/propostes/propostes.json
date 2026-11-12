@@ -168,6 +168,12 @@
     "note": "Impresa amb tres tintes de risografia, amb tramats i desajustos de registre."
   },
   {
+    "slug": "siluetes",
+    "name": "Siluetes",
+    "engine": "Contrallum",
+    "note": "Retallables a contrallum d’una posta de sol daurada."
+  },
+  {
     "slug": "nit",
     "name": "Nit d’estiu",
     "engine": "Llum i resplendor",
