@@ -196,5 +196,11 @@
     "name": "Plastilina",
     "engine": "Fang modelat",
     "note": "Modelada amb plastilina, amb les empremtes dels dits."
+  },
+  {
+    "slug": "fusta",
+    "name": "Joguines de fusta",
+    "engine": "Fusta pintada",
+    "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
   }
 ]

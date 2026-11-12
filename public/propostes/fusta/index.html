@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joguines de fusta · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="La Cerdanya feta amb joguines de fusta: un trencaclosques de capes, arbres, casetes, ovelles, vaques i un tren.">
+<style>
+  :root { --ink: #4a2e1c; --wood: #e9cf9f; --wood2: #d9b57f; }
+  html, body { margin: 0; height: 100%; background: #e9e2d2; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: "Iowan Old Style", "Palatino", "Georgia", serif; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .plaque {
+    position: fixed; z-index: 5; display: inline-flex; align-items: center; gap: .4em;
+    padding: .38em .8em .4em; border-radius: 9px; text-decoration: none; color: var(--ink);
+    font-weight: 700; letter-spacing: .01em; font-size: 14px; line-height: 1;
+    background:
+      repeating-linear-gradient(176deg, rgba(120,72,30,.0) 0 5px, rgba(120,72,30,.09) 5px 6px, rgba(120,72,30,0) 6px 11px, rgba(120,72,30,.06) 11px 12px),
+      radial-gradient(120% 140% at 30% 0%, #f3dcae, #e2bf86 70%, #d6ac70);
+    box-shadow: 0 1px 0 rgba(255,255,255,.55) inset, 0 -2px 0 rgba(120,70,30,.25) inset, 0 3px 8px rgba(80,50,20,.28), 0 1px 1px rgba(80,50,20,.3);
+    text-shadow: 0 1px 0 rgba(255,236,200,.6);
+  }
+  #back { top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 12px); }
+  #title { top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px); font-style: italic; font-weight: 600; }
+  #hint { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px);
+    font-size: 12.5px; color: #6b4a32; background: rgba(250,240,220,.78); padding: .45em .9em; border-radius: 99px; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(80,50,20,.15); transition: opacity .8s; font-style: italic; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .sign { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: auto; cursor: pointer; }
+  .sign b {
+    display: block; transform: translate(-50%, calc(-100% - 15px)); white-space: nowrap;
+    font-size: 10px; font-weight: 700; letter-spacing: .02em; padding: .24em .5em .26em; border-radius: 4px 5px 4px 6px;
+    color: #4b2a16; text-shadow: 0 0 1px rgba(90,40,10,.35);
+    background:
+      repeating-linear-gradient(178deg, rgba(110,62,24,0) 0 3px, rgba(110,62,24,.10) 3px 4px, rgba(110,62,24,0) 4px 7px),
+      linear-gradient(180deg, #f1d9a8, #ddb97f);
+    box-shadow: 0 1px 0 rgba(255,250,230,.6) inset, 0 -1px 0 rgba(120,70,30,.25) inset, 0 2px 4px rgba(70,40,15,.35);
+  }
+  .sign.p3 b, .sign.p4 b { font-size: 12px; padding: .28em .6em .3em; }
+  .sign.p4 b { font-size: 13.5px; }
+  .sign i { position: absolute; left: -1.5px; top: -16px; width: 3px; height: 16px; border-radius: 2px;
+    background: linear-gradient(90deg, #b88a55, #e1c08b, #a87a45); box-shadow: 0 1px 2px rgba(60,30,10,.3); }
+  .sign.low b { transform: translate(-50%, 9px); }
+  .sign.low i { top: 0; height: 10px; }
+  .sign.right b { transform: translate(13px, calc(-100% + 3px)); }
+  .sign.right i { top: -14px; left: -1.5px; width: 3px; height: 14px; transform: rotate(-42deg); transform-origin: 50% 100%; }
+  .sign.left b { transform: translate(calc(-100% - 13px), calc(-100% + 3px)); }
+  .sign.left i { top: -14px; left: -1.5px; width: 3px; height: 14px; transform: rotate(42deg); transform-origin: 50% 100%; }
+  .sign.hide { display: none; }
+  #tag { position: fixed; z-index: 6; left: 0; top: 0; width: min(270px, 78vw); padding: 14px 16px 13px 22px; border-radius: 10px 14px 12px 10px;
+    color: #44271a; pointer-events: auto; opacity: 0; transform: translate(-9999px, 0); transition: opacity .25s;
+    background:
+      radial-gradient(circle at 11px 50%, #6b4a32 0 3px, rgba(0,0,0,0) 3.5px),
+      repeating-linear-gradient(177deg, rgba(110,62,24,0) 0 6px, rgba(110,62,24,.08) 6px 7px, rgba(110,62,24,0) 7px 13px, rgba(110,62,24,.05) 13px 14px),
+      radial-gradient(130% 120% at 20% 0%, #f5e2bb, #e5c58f 70%, #d8b075);
+    box-shadow: 0 1px 0 rgba(255,250,230,.7) inset, 0 -2px 0 rgba(120,70,30,.25) inset, 0 8px 20px rgba(60,35,15,.35); }
+  #tag.on { opacity: 1; }
+  #tag h2 { margin: 0 0 2px; font-size: 18px; line-height: 1.1; }
+  #tag .alt { font-size: 12px; font-style: italic; color: #7a5034; margin-bottom: 6px; }
+  #tag p { margin: 0; font-size: 13px; line-height: 1.32; }
+  #tag button { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; color: #7a5034; padding: 4px; cursor: pointer; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 4; font-style: italic; color: #7a5a3e; font-size: 15px; transition: opacity .6s; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<a id="back" class="plaque" href="/propostes/">← Propostes</a>
+<div id="title" class="plaque">Joguines de fusta</div>
+<div id="tag" role="dialog" aria-live="polite"><button aria-label="Tanca">×</button><h2></h2><div class="alt"></div><p></p></div>
+<div id="hint">toca les joguines · arrossega per girar · pessiga per apropar-t'hi</div>
+<div id="loading">serrant les peces…</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
