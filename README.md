@@ -52,6 +52,12 @@ El color i l’ombra no llegeixen les tessel·les del terreny sinó `public/tile
 
 Les miniatures del selector (`public/looks/*.webp`) són captures reals de cada estil i només es descarreguen en obrir-lo. `?debug` a l’adreça exposa el mapa a la consola com a `map`, per provar capes i colors.
 
+## Vint-i-cinc propostes il·lustrades
+
+`public/propostes/` és una galeria de vint-i-cinc pàgines independents, cadascuna la mateixa vall dibuixada amb un motor diferent: maqueta en three.js, motor de cel·luloide en WebGL2, pintura precuinada, vòxels, pixel art, tauler hexagonal en SVG, simulació d’aquarel·la, pinzellades com a geometria, panorama de 360°, llibre desplegable, herba instanciada, feltre, còmic vectorial, puntillisme, viatge amb scroll, brodat, planeta, ceres, origami, mapa de joc de rol i d’altres. Són fitxers estàtics, sense compilació ni dependències compartides; només llegeixen `/tiles/v2` i `/data`. Les que couen dades fora de línia tenen el seu script a `scripts/propostes/<nom>/`.
+
+`scripts/propostes/master.json` és la llista completa (nom, tècnica, una línia) i `scripts/propostes/publish.mjs` afegeix una proposta a la galeria amb la seva captura: `node scripts/propostes/publish.mjs nom=/camí/a/la/captura.png`. Es van construir en paral·lel i s’han comprovat només amb Chrome sense pantalla, no en telèfons reals. La galeria és per triar-ne una direcció; la triada s’ha d’integrar després a l’atles.
+
 Les línies de les tiges i les etiquetes comparteixen coordenades Mercator i elevació consultada al mateix model de terreny. Aquesta consulta ja inclou l’exageració. Les etiquetes es projecten a pantalla amb la matriu del mapa i es descarten si col·lideixen; la seleccionada té prioritat fins i tot quan es canvia el filtre. El control de relleu atura primer qualsevol vol per no mantenir una interpolació d’elevació obsoleta.
 
 ## Dades i actualització
