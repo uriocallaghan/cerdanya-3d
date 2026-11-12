@@ -36,6 +36,12 @@
     "note": "Un mapa pictòric dibuixat, com el que obre un llibre: cada muntanya, bosc i poble és un dibuix."
   },
   {
+    "slug": "pixel",
+    "name": "Píxel",
+    "engine": "Pixel art",
+    "note": "El mapa del món d’una aventura de 16 bits: paleta tancada, sprites i núvols que passen."
+  },
+  {
     "slug": "tauler",
     "name": "Tauler",
     "engine": "SVG",

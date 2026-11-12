@@ -1,0 +1,55 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #3f8fe0;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+#map {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  cursor: grab;
+}
+#map.dragging {
+  cursor: grabbing;
+}
+.chrome {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: calc(env(safe-area-inset-left, 0px) + 10px);
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  font: 700 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+.chrome a,
+.chrome span {
+  display: block;
+  padding: 7px 9px 6px;
+  color: #5c3e36;
+  background: #fff3c4;
+  border: 2px solid #5c3e36;
+  box-shadow: 2px 2px 0 #5c3e36;
+  text-decoration: none;
+}
+.chrome span {
+  color: #fff3c4;
+  background: #dc5a3c;
+}
+.chrome a:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
