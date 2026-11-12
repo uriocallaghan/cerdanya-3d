@@ -42,6 +42,12 @@
     "note": "Tot el paisatge calculat per raigs en un sol shader, amb un mar de núvols a sota."
   },
   {
+    "slug": "capes",
+    "name": "Paper retallat",
+    "engine": "CSS 3D",
+    "note": "Capes de paper retallat i apilat, amb profunditat real quan es mou. Sense canvas."
+  },
+  {
     "slug": "pixel",
     "name": "Píxel",
     "engine": "Pixel art",
