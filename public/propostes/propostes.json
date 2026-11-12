@@ -172,5 +172,11 @@
     "name": "Nit d’estiu",
     "engine": "Llum i resplendor",
     "note": "La vall de nit: finestres enceses, cuques de llum i la lluna sobre els prats."
+  },
+  {
+    "slug": "estacions",
+    "name": "Estacions",
+    "engine": "Quatre temps",
+    "note": "La mateixa vall de la primavera a l’hivern, lliscant el dit."
   }
 ]
