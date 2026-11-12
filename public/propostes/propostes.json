@@ -216,6 +216,12 @@
     "note": "Una vall feta de paraules: camps de «blat», boscos d’«avet», muntanyes amb el seu nom."
   },
   {
+    "slug": "llac",
+    "name": "Reflex",
+    "engine": "Simulació d’aigua",
+    "note": "La vall reflectida a l’estany: toca l’aigua i fes-hi ones."
+  },
+  {
     "slug": "plastilina",
     "name": "Plastilina",
     "engine": "Fang modelat",

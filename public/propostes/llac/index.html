@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reflex — Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#3f8fe0">
+<style>
+  :root { --ink: #2c2a4a; --paper: #fbf5e4; --wood: #a8744a; --wood-d: #6f4a2e; --wood-l: #d3a675; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fb8e6; overscroll-behavior: none; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #gl.water { cursor: crosshair; }
+  .chrome { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 12px); display: flex; align-items: baseline; gap: 12px; pointer-events: none; z-index: 3; }
+  .chrome a { pointer-events: auto; color: #fffdf4; text-decoration: none; font-size: 14px; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(40,50,110,.45); padding: 4px 2px; }
+  .chrome h1 { margin: 0; font-weight: normal; font-style: italic; font-size: 22px; color: #fffdf4; letter-spacing: .03em; text-shadow: 0 1px 3px rgba(40,50,110,.5); }
+  /* signpost */
+  #sign { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 10px); width: 168px; display: flex; flex-direction: column; align-items: flex-end; }
+  #sign .post { position: absolute; right: 22px; top: 6px; width: 7px; height: 100%; min-height: 40px; background: linear-gradient(90deg, var(--wood-d), var(--wood) 45%, var(--wood-d)); border-radius: 2px; box-shadow: 1px 2px 3px rgba(40,40,90,.25); }
+  #sign button { position: relative; font: inherit; font-size: 13px; color: #fff7e6; border: 0; cursor: pointer; margin: 3px 0; padding: 6px 16px 6px 12px; background: var(--wood);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); text-shadow: 0 1px 0 rgba(60,30,10,.5); white-space: nowrap;
+    background-image: repeating-linear-gradient(176deg, rgba(255,230,190,.16) 0 2px, rgba(0,0,0,0) 2px 7px), linear-gradient(var(--wood-l), var(--wood) 40%, var(--wood-d)); transition: transform .3s ease, opacity .3s ease; }
+  #sign button.left { clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); padding: 6px 12px 6px 16px; margin-right: 8px; }
+  #sign button.cur { font-style: italic; }
+  #sign button.cur::after { content: ' ▾'; font-size: 10px; opacity: .8; }
+  #sign:not(.open) button:not(.cur) { opacity: 0; transform: translateY(-14px) scale(.9); pointer-events: none; position: absolute; }
+  #sign.open .post { min-height: 112px; }
+  /* tooltip card */
+  #card { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translate(-50%, 16px); max-width: min(340px, calc(100vw - 40px)); background: var(--paper); border-radius: 3px; padding: 11px 15px 12px; box-shadow: 0 6px 22px rgba(30,50,100,.28); opacity: 0; transition: opacity .35s ease, transform .35s ease; pointer-events: none;
+    background-image: radial-gradient(rgba(140,110,60,.06) 1px, transparent 1px); background-size: 4px 4px; }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card b { font-size: 18px; font-weight: normal; font-style: italic; }
+  #card .m { font-size: 12px; letter-spacing: .05em; color: #6b6488; margin: 2px 0 5px; }
+  #card p { margin: 0; font-size: 14px; line-height: 1.38; }
+  #hint { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18%); text-align: center; color: rgba(255,253,240,.92); font-style: italic; font-size: 17px; letter-spacing: .04em; text-shadow: 0 1px 4px rgba(20,40,80,.5); pointer-events: none; transition: opacity 1.4s ease; }
+  #hint.off { opacity: 0; }
+  #fade { position: fixed; inset: 0; z-index: 2; background: #dfe9f3; pointer-events: none; opacity: 1; transition: opacity .9s ease; }
+  #fade.off { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #card, #fade, #hint, #sign button { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="fade"></div>
+<div class="chrome"><a href="/propostes/">← Propostes</a><h1>Reflex</h1></div>
+<nav id="sign" aria-label="Estanys"><div class="post"></div></nav>
+<div id="hint">toca l’aigua</div>
+<div id="card" role="status"><b></b><div class="m"></div><p></p></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
