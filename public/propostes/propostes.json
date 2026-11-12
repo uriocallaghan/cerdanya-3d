@@ -96,6 +96,12 @@
     "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
   },
   {
+    "slug": "cami",
+    "name": "Camí",
+    "engine": "Scroll",
+    "note": "Un viatge vall amunt fent scroll, de Martinet als estanys, poble a poble."
+  },
+  {
     "slug": "brodat",
     "name": "Brodat",
     "engine": "Punts de fil",
