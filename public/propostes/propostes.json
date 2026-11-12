@@ -168,6 +168,12 @@
     "note": "Impresa amb tres tintes de risografia, amb tramats i desajustos de registre."
   },
   {
+    "slug": "musica",
+    "name": "Caixa de música",
+    "engine": "So generat",
+    "note": "Una capsa de música que gira i toca la melodia que dibuixen les carenes."
+  },
+  {
     "slug": "siluetes",
     "name": "Siluetes",
     "engine": "Contrallum",

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caixa de música · Cerdanya</title>
+<meta name="description" content="La Cerdanya pintada dalt d'una caixa de música que gira i toca la melodia de les seves muntanyes.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c" aria-label="Caixa de música amb la Cerdanya"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div id="labels" aria-label="Pobles"></div>
+<header>
+  <a class="back" href="/propostes/">← Propostes</a>
+  <h1>Caixa de música</h1>
+</header>
+<button id="sound" type="button" aria-label="So" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="w1" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5"/></svg>
+</button>
+<div class="dock">
+  <button id="wind" type="button" aria-label="Dona-li corda">
+    <svg class="gauge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="100" class="track"/><circle id="spring" cx="32" cy="32" r="29" pathLength="100" class="fill"/></svg>
+    <svg class="keyicon" viewBox="0 0 40 40" aria-hidden="true"><path class="wing" d="M20 15.5C16 4 3 4.5 3.5 12.5S16 21 20 15.5zM20 15.5C24 4 37 4.5 36.5 12.5S24 21 20 15.5z"/><circle class="hole" cx="10.5" cy="12" r="2.2"/><circle class="hole" cx="29.5" cy="12" r="2.2"/><path d="M20 16v18"/><rect class="sock" x="16.8" y="30" width="6.4" height="6" rx="1"/><path d="M17 21.5h6"/></svg>
+  </button>
+  <span class="wind-label">Dona-li corda</span>
+</div>
+<p class="hint">La melodia és la silueta de les muntanyes · gira la vall amb el dit</p>
+<div id="card" hidden>
+  <button class="close" type="button" aria-label="Tanca">×</button>
+  <h2></h2>
+  <p class="alt"></p>
+  <p class="desc"></p>
+  <p class="note"></p>
+</div>
+<p id="status">Afinant la pinta…</p>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
