@@ -108,6 +108,12 @@
     "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
   },
   {
+    "slug": "puntets",
+    "name": "Puntillisme",
+    "engine": "Partícules",
+    "note": "Centenars de milers de punts de color pur que es barregen a l’ull."
+  },
+  {
     "slug": "cami",
     "name": "Camí",
     "engine": "Scroll",
