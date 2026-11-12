@@ -118,9 +118,9 @@
   <body>
     <main>
       <a class="back" href="/">← Torna a l’atles</a>
-      <h1>Vint-i-cinc maneres de dibuixar la vall</h1>
+      <h1>Seixanta-cinc maneres de dibuixar la vall</h1>
       <p class="lede">
-        La mateixa Cerdanya, dibuixada amb vint-i-cinc tècniques diferents. Cada proposta
+        La mateixa Cerdanya, dibuixada amb seixanta-cinc tècniques diferents. Cada proposta
         està construïda d’una manera pròpia; obre-les al mòbil i tria.
       </p>
       <p class="lede" id="count" hidden></p>
@@ -130,9 +130,9 @@
       // One entry per proposal; the list is filled in as they are finished.
       const PROPOSALS = await fetch('./propostes.json').then((r) => r.json());
       const grid = document.getElementById('grid');
-      if (PROPOSALS.length < 25) {
+      if (PROPOSALS.length < 65) {
         const count = document.getElementById('count');
-        count.textContent = `De moment n’hi ha ${PROPOSALS.length} de 25; la resta arriben a mesura que s’acaben.`;
+        count.textContent = `De moment n’hi ha ${PROPOSALS.length} de 65; la resta arriben a mesura que s’acaben.`;
         count.hidden = false;
       }
       for (const p of PROPOSALS) {
