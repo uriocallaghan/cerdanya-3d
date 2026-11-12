@@ -96,6 +96,12 @@
     "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
   },
   {
+    "slug": "brodat",
+    "name": "Brodat",
+    "engine": "Punts de fil",
+    "note": "La vall brodada a punt de creu sobre lli, com un mostrari de masia."
+  },
+  {
     "slug": "planeta",
     "name": "Planeta",
     "engine": "Esfera",
