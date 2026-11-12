@@ -1,7 +1,7 @@
 import maplibregl from 'maplibre-gl';
 import type { Municipalities } from './catalogue';
 import { territoryPolygons, mercator, TERRITORY_BOUNDS } from './territory';
-import { TileStore } from './tile-store';
+import { TileStore, type TileData } from './tile-store';
 import { classifyTile, NORTH, SOUTH, type Coverage } from './coverage';
 let sequence = 0;
 const ROOT = '/tiles/v2';
@@ -70,7 +70,7 @@ const BOUNDS_RECT: Municipalities = {
   ],
 };
 /** A baked tile, from the same origin and cached for good by its path. */
-export function bakedURL(source: 'dem' | 'imagery') {
+export function bakedURL(source: 'dem' | 'relief' | 'imagery') {
   return `${location.origin}${ROOT}/${source}/{z}/{x}/{y}.webp`;
 }
 /** Terrain and overview photography are pre-rendered with the site and go
@@ -84,7 +84,7 @@ export function registerTerritoryTiles(
   // regional rectangle so terrain and photography still render.
   const outline = data.features.length ? data : BOUNDS_RECT;
   const protocol = `cerdanya${++sequence}`,
-    store = new TileStore(32 * 1024 * 1024, 8),
+    store = new TileStore<TileData>(32 * 1024 * 1024, 8),
     lifetime = new AbortController();
   let warned = false;
   const withBounds = (rings: [number, number][][]) => ({
@@ -241,12 +241,13 @@ export function registerTerritoryTiles(
     image.close();
     return canvas;
   };
-  const encode = async (canvas: OffscreenCanvas, alpha: boolean) =>
-    (
-      await canvas.convertToBlob(
-        alpha ? { type: 'image/png' } : { type: 'image/jpeg', quality: 0.86 },
-      )
-    ).arrayBuffer();
+  /** A composited tile goes to MapLibre as the picture it already is.
+   * Encoding it (a PNG along the border, to keep the mask) only for MapLibre
+   * to decode it again cost a phone 10–20 ms of main thread per close-up. */
+  const finish = (canvas: OffscreenCanvas) =>
+    typeof canvas.transferToImageBitmap === 'function'
+      ? canvas.transferToImageBitmap()
+      : createImageBitmap(canvas);
   maplibregl.addProtocol(protocol, async (params, abort) => {
     const [, zText, xText, yText] = params.url.split('://')[1].split('/');
     const z = Number(zText),
@@ -299,7 +300,7 @@ export function registerTerritoryTiles(
             onDegraded();
           }
         }
-        if (full) return encode(photo, false);
+        if (full) return finish(photo);
         // Along the border the photography is clipped to the municipal
         // outline, which is the only case that needs a mask and an alpha
         // channel to carry it.
@@ -308,7 +309,7 @@ export function registerTerritoryTiles(
         trace(ctx, polygons, window, n * 256, n * 256);
         ctx.globalCompositeOperation = 'source-in';
         ctx.drawImage(photo, 0, 0);
-        return encode(canvas, true);
+        return finish(canvas);
       },
       abort.signal,
     );

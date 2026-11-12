@@ -118,7 +118,12 @@ export class StemField {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.colors.subarray(0, count * 8));
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
   }
-  draw(matrix: Float32Array, count: number, pointSize: number) {
+  draw(
+    matrix: Float32Array,
+    count: number,
+    pointSize: number,
+    dot: readonly number[],
+  ) {
     if (!count) return;
     const gl = this.gl;
     gl.useProgram(this.program);
@@ -132,7 +137,7 @@ export class StemField {
     gl.uniform1f(this.opacityLocation, 0.85);
     gl.drawArrays(gl.LINES, 0, count * 2);
     gl.uniform1f(this.sizeLocation, pointSize);
-    gl.uniform3f(this.tintLocation, 242 / 255, 237 / 255, 194 / 255);
+    gl.uniform3f(this.tintLocation, dot[0], dot[1], dot[2]);
     gl.uniform1f(this.opacityLocation, 0.95);
     gl.drawElements(gl.POINTS, count, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(null);

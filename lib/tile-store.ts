@@ -1,21 +1,30 @@
-type Job = {
+/** Encoded bytes, or a finished picture: a tile composited on a canvas is
+ * handed to MapLibre as a bitmap rather than encoded only to be decoded. */
+export type TileData = ArrayBuffer | ImageBitmap;
+const sizeOf = (data: TileData) =>
+  data instanceof ArrayBuffer ? data.byteLength : data.width * data.height * 4;
+/** Bytes are copied for every consumer; a bitmap is only ever read (uploaded
+ * to a texture), never transferred or closed, so it is shared as it is. */
+const copyOf = <T extends TileData>(data: T): T =>
+  (data instanceof ArrayBuffer ? data.slice(0) : data) as T;
+type Job<TileData> = {
   key: string;
   controller: AbortController;
   consumers: number;
   started: boolean;
-  promise: Promise<ArrayBuffer>;
-  resolve: (data: ArrayBuffer) => void;
+  promise: Promise<TileData>;
+  resolve: (data: TileData) => void;
   reject: (error: unknown) => void;
-  produce: (signal: AbortSignal) => Promise<ArrayBuffer>;
+  produce: (signal: AbortSignal) => Promise<TileData>;
 };
 const aborted = () =>
   new DOMException('Tile no longer requested', 'AbortError');
 /** A bounded, shared job queue. Cancellation releases a subscriber; the last
  * subscriber cancels the actual job. Buffers are copied before transfer. */
-export class TileStore {
-  private cache = new Map<string, ArrayBuffer>();
-  private pending = new Map<string, Job>();
-  private queue: Job[] = [];
+export class TileStore<T extends TileData = ArrayBuffer> {
+  private cache = new Map<string, T>();
+  private pending = new Map<string, Job<T>>();
+  private queue: Job<T>[] = [];
   private active = 0;
   private bytes = 0;
   private budget: number;
@@ -26,20 +35,20 @@ export class TileStore {
   }
   get(
     key: string,
-    produce: (signal: AbortSignal) => Promise<ArrayBuffer>,
+    produce: (signal: AbortSignal) => Promise<T>,
     signal?: AbortSignal,
-  ): Promise<ArrayBuffer> {
+  ): Promise<T> {
     if (signal?.aborted) return Promise.reject(aborted());
     const cached = this.cache.get(key);
     if (cached) {
       this.cache.delete(key);
       this.cache.set(key, cached);
-      return Promise.resolve(cached.slice(0));
+      return Promise.resolve(copyOf(cached));
     }
     let job = this.pending.get(key);
     if (!job) {
-      let resolve!: Job['resolve'], reject!: Job['reject'];
-      const promise = new Promise<ArrayBuffer>((yes, no) => {
+      let resolve!: Job<T>['resolve'], reject!: Job<T>['reject'];
+      const promise = new Promise<T>((yes, no) => {
         resolve = yes;
         reject = no;
       });
@@ -58,7 +67,7 @@ export class TileStore {
     }
     const current = job;
     current.consumers++;
-    const result = new Promise<ArrayBuffer>((resolve, reject) => {
+    const result = new Promise<T>((resolve, reject) => {
       let done = false;
       const release = () => {
         signal?.removeEventListener('abort', cancel);
@@ -84,7 +93,7 @@ export class TileStore {
           if (done) return;
           done = true;
           release();
-          resolve(data.slice(0));
+          resolve(copyOf(data));
         },
         (error) => {
           if (done) return;
@@ -113,10 +122,10 @@ export class TileStore {
             return;
           }
           this.cache.set(job.key, data);
-          this.bytes += data.byteLength;
+          this.bytes += sizeOf(data);
           while (this.bytes > this.budget && this.cache.size) {
             const key = this.cache.keys().next().value!;
-            this.bytes -= this.cache.get(key)!.byteLength;
+            this.bytes -= sizeOf(this.cache.get(key)!);
             this.cache.delete(key);
           }
           job.resolve(data);

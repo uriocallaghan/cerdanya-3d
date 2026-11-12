@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { mercator, TERRITORY_BOUNDS } from '../lib/territory.ts';
-const levels = { dem: 11, imagery: 14 };
+const levels = { dem: 11, relief: 11, imagery: 14 };
 test('Every regional DEM and imagery parent exists locally, so zoom never requires an absent base tile', () => {
   const [w, s, e, n] = TERRITORY_BOUNDS;
   for (const [source, deepest] of Object.entries(levels))

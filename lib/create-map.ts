@@ -5,6 +5,7 @@ import {
   labelMoved,
   labelOnScreen,
   type LabelCandidate,
+  type Viewport,
 } from './label-layout';
 import {
   registerTerritoryTiles,
@@ -26,6 +27,7 @@ import maplibregl, {
   type StyleSpecification,
 } from 'maplibre-gl';
 import { type Place, type Municipalities } from './catalogue';
+import { lookPaint, type Look } from './looks';
 export const HOME = {
   center: [1.872, 42.423] as [number, number],
   zoom: 10.35,
@@ -34,11 +36,22 @@ export const HOME = {
 };
 const attribution =
   '<a href="https://www.icgc.cat" target="_blank">ICGC</a> · <a href="https://geoservices.ign.fr" target="_blank">IGN</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank">Mapzen / SRTM</a>';
+const PHOTO_LAYERS = ['imagery-base', 'imagery'] as const;
 const makeStyle = (
   tiles: ReturnType<typeof registerTerritoryTiles>,
   fade: number,
-): StyleSpecification => ({
+  look: Look,
+): StyleSpecification => {
+  const paint = lookPaint(look);
+  const shown = (on: boolean) =>
+    on ? ('visible' as const) : ('none' as const);
+  return {
   version: 8,
+  // Everything under the terrain is painted once into a texture per tile,
+  // and MapLibre repaints those textures when the style changes, not on
+  // every frame of a paint transition: a fading colour would stay frozen at
+  // its first frame. Looks switch instantly instead.
+  transition: { duration: 0, delay: 0 },
   sources: {
     terrain: {
       type: 'raster-dem',
@@ -48,6 +61,17 @@ const makeStyle = (
       encoding: 'terrarium',
       maxzoom: 11,
       attribution,
+    },
+    // The same relief for colouring and shading by height, but cut at the
+    // outline instead of six pixels beyond it (see scripts/bake-relief.mjs),
+    // so the wall around the territory takes neither colour nor shade.
+    relief: {
+      type: 'raster-dem',
+      tiles: [bakedURL('relief')],
+      bounds: TERRITORY_BOUNDS,
+      tileSize: 256,
+      encoding: 'terrarium',
+      maxzoom: 11,
     },
     // The photography down to z14 ships with the site as WebP, so it arrives
     // with the relief, straight from the CDN and cached for good, and the map
@@ -75,34 +99,47 @@ const makeStyle = (
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': '#eef2f3' },
+      paint: { 'background-color': look.ground },
     },
-    ...(['imagery-base', 'imagery'] as const).map((id) => ({
+    ...PHOTO_LAYERS.map((id) => ({
       id,
       type: 'raster' as const,
       source: id,
       // A hidden layer requests nothing. MapLibre fetches sixteen images at
       // a time, and a slow close-up would hold up the overview behind it, so
-      // the close-ups only start once the map is on screen.
+      // the close-ups only start once the map is on screen. A look without
+      // photography hides both, and the map then downloads no photo at all.
       layout: {
-        visibility: id === 'imagery' ? ('none' as const) : ('visible' as const),
+        visibility: shown(id === 'imagery-base' && paint.visible.photo),
       },
-      paint: {
-        'raster-saturation': -0.1,
-        'raster-contrast': 0.04,
-        'raster-fade-duration': fade,
-      },
+      paint: { ...paint.photo, 'raster-fade-duration': fade },
     })),
+    {
+      id: 'relief-color',
+      type: 'color-relief',
+      source: 'relief',
+      layout: { visibility: shown(paint.visible.relief) },
+      paint: paint.relief as never,
+    },
+    {
+      id: 'relief-shade',
+      type: 'hillshade',
+      source: 'relief',
+      layout: { visibility: shown(paint.visible.shade) },
+      paint: paint.shade as never,
+    },
   ],
   terrain: { source: 'terrain', exaggeration: 2 },
-  sky: {
-    'sky-color': '#eef2f3',
-    'horizon-color': '#eef2f3',
-    'fog-color': '#eef2f3',
-    'sky-horizon-blend': 0,
-    'horizon-fog-blend': 0,
-    'fog-ground-blend': 0,
-  },
+  sky: skyFor(look),
+  };
+};
+const skyFor = (look: Look) => ({
+  'sky-color': look.ground,
+  'horizon-color': look.ground,
+  'fog-color': look.ground,
+  'sky-horizon-blend': 0,
+  'horizon-fog-blend': 0,
+  'fog-ground-blend': 0,
 });
 /** The private surface of MapLibre's painter that this adapter leans on. */
 type Painter = {
@@ -130,6 +167,18 @@ type TerrainTiles = {
     ranges?: unknown,
   ) => Record<string, unknown>;
 };
+/** What the terrain hands each draw call for one mesh tile, likewise private. */
+type TerrainTileData = {
+  texture: unknown;
+  tile?: {
+    needsTerrainPrepare?: boolean;
+    demTexture?: { texture: unknown } | null;
+  } | null;
+};
+type TerrainData = {
+  getTerrainData?: (tileID: { key: string }) => TerrainTileData;
+  _fboDepthTexture?: unknown;
+};
 export type CameraState = {
   bearing: number;
   pitch: number;
@@ -146,9 +195,29 @@ export type MapController = {
   zoom: (n: number) => void;
   north: () => void;
   pitch: (n: number, instant?: boolean) => void;
+  /** Flat map looking straight down, or back to the oblique view. */
+  dimension: (threeD: boolean) => void;
+  look: (look: Look) => void;
+  /** Screen space covered by the interface, in CSS pixels: names stay out
+   * of it and a flight to a village centres it in what is left. */
+  insets: (insets: Insets, blocked?: number[][]) => void;
   /** The steepest tilt this device allows, for the control that sets it. */
   maxPitch: number;
   destroy: () => void;
+};
+export type Insets = { top: number; right: number; bottom: number; left: number };
+export type MapOptions = {
+  container: HTMLElement;
+  places: Place[];
+  municipalities: Municipalities;
+  look: Look;
+  insets: Insets;
+  onSelect: (p: Place) => void;
+  onDismiss: () => void;
+  onReady: () => void;
+  onError: (message: string) => void;
+  onMove: (state: CameraState) => void;
+  onFatal: () => void;
 };
 /** Milliseconds without a camera change before the label cast is repacked. */
 const SETTLE_MS = 180;
@@ -184,17 +253,21 @@ const fovZoomOffset = (fov: number) =>
     Math.tan((fov * Math.PI) / 360) /
       Math.tan((FIELD_OF_VIEW_DEFAULT * Math.PI) / 360),
   );
-export function createMap(
-  container: HTMLElement,
-  places: Place[],
-  municipalities: Municipalities,
-  onSelect: (p: Place) => void,
-  onDismiss: () => void,
-  onReady: () => void,
-  onError: (message: string) => void,
-  onMove: (state: CameraState) => void,
-  onFatal: () => void,
-): MapController {
+export function createMap({
+  container,
+  places,
+  municipalities,
+  look: initialLook,
+  insets: initialInsets,
+  onSelect,
+  onDismiss,
+  onReady,
+  onError,
+  onMove,
+  onFatal,
+}: MapOptions): MapController {
+  let currentLook = initialLook;
+  const insets = { ...initialInsets };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A detached or zero-sized container would otherwise produce a NaN zoom.
   let viewWidth = Math.max(320, container.clientWidth || 320),
@@ -240,10 +313,10 @@ export function createMap(
     (fieldOfView - FIELD_OF_VIEW_OVERHEAD) *
       Math.min(1, Math.max(0, pitch) / FIELD_OF_VIEW_PITCH);
   const fovZoom = fovZoomOffset(fovAt(compact() ? 45 : HOME.pitch));
+  // A close-up that fails falls back to the overview photograph, enlarged:
+  // the map stays whole, so there is nothing to interrupt the visitor with.
   const tiles = registerTerritoryTiles(municipalities, () =>
-    onError(
-      'Algunes fotografies de detall no estan disponibles. Es mostra la imatge general de la vall.',
-    ),
+    console.warn('Cartografia: fotografies de detall no disponibles.'),
   );
   // Sixteen images in flight is MapLibre's default, and one slow close-up
   // from ICGC or IGN holds a slot the local overview could have used.
@@ -258,7 +331,7 @@ export function createMap(
       container,
       // A long cross-fade keeps the whole raster layer repainting after the
       // camera has already stopped; a phone feels that on every pan.
-      style: makeStyle(tiles, reduced ? 0 : lightweight ? 180 : 500),
+      style: makeStyle(tiles, reduced ? 0 : lightweight ? 180 : 500, currentLook),
       ...homeView(),
       renderWorldCopies: false,
       trackResize: false,
@@ -294,6 +367,28 @@ export function createMap(
   }
   let appliedFov = fovAt(map.getPitch());
   map.setVerticalFieldOfView(appliedFov);
+  // MapLibre wraps every touch and mouse event it sees in an event object
+  // that carries the place under each finger. With terrain on, finding that
+  // place means redrawing the whole terrain mesh twice more (into a depth
+  // and a picking buffer) whenever the camera has moved, and then stalling
+  // the pipeline on a GPU readback. The gestures move the camera on every
+  // touchmove, so each event of a pinch paid for three such readbacks and
+  // their redraws: on a phone's tiled GPU, a flushed frame each. Nothing in
+  // this atlas reads those coordinates -- the gestures pin their ground
+  // through the terrain themselves, once per gesture, and the tap zoom asks
+  // the transform directly -- so events get the cheap answer: the plane
+  // through the middle of the view.
+  {
+    const flat = map as unknown as {
+      transform: {
+        screenPointToLocation: (p: { x: number; y: number }) => maplibregl.LngLat;
+      };
+    };
+    map.unproject = (point) =>
+      flat.transform.screenPointToLocation(
+        Array.isArray(point) ? { x: point[0], y: point[1] } : point,
+      );
+  }
   const overlay = document.createElement('div');
   try {
     // Mobile browsers fire a burst of resizes while the URL bar collapses.
@@ -435,23 +530,34 @@ export function createMap(
         // it measures as half of the whole frame. The matrices depend only
         // on the two tile ids, so they stay valid for as long as the set of
         // renderable tiles does; a changed set throws the whole cache away.
+        let signature = '',
+          list: string[] | undefined,
+          generation = 0;
+        /** Bumps whenever the set of renderable terrain tiles changes. The
+         * manager builds a new array every frame, so this joins once a
+         * frame rather than once a tile. */
+        const renderableGeneration = () => {
+          const keys = inner._renderableTilesKeys ?? [];
+          if (keys !== list) {
+            list = keys;
+            const next = keys.join(' ');
+            if (next !== signature) {
+              signature = next;
+              generation++;
+            }
+          }
+          return generation;
+        };
         const compute = inner.getTerrainCoords?.bind(inner);
         if (compute) {
-          let signature = '',
-            list: string[] | undefined,
+          let built = -1,
             cache = new Map<string, Record<string, unknown>>();
           inner.getTerrainCoords = (tileID, ranges) => {
             if (ranges) return compute(tileID, ranges);
-            const keys = inner._renderableTilesKeys ?? [];
-            // The manager builds a new array every frame, so this joins
-            // once a frame rather than once a tile.
-            if (keys !== list) {
-              list = keys;
-              const next = keys.join(' ');
-              if (next !== signature) {
-                signature = next;
-                cache = new Map();
-              }
+            const current = renderableGeneration();
+            if (current !== built) {
+              built = current;
+              cache = new Map();
             }
             let coords = cache.get(tileID.key);
             if (!coords) {
@@ -461,9 +567,53 @@ export function createMap(
             return coords;
           };
         }
+        // Every pass that draws a terrain tile -- the picture, and the
+        // depth and picking buffers when they refresh -- asks the terrain
+        // for that tile's elevation data: a search for the covering DEM
+        // tile and a fresh 4x4 matrix in a Float64Array. MapLibre means to
+        // keep the matrices, but its cache is written under one key and
+        // read under another, so it never hits. The answer depends only on
+        // which DEM tile covers the mesh tile, which changes only when tiles
+        // arrive or leave, so keep it until then.
+        const terrainObject = map.terrain as unknown as TerrainData | null;
+        const read = terrainObject?.getTerrainData?.bind(terrainObject);
+        if (terrainObject && read) {
+          let built = -1,
+            dem = -1,
+            depth: unknown = null,
+            memo = new Map<string, TerrainTileData>();
+          terrainObject.getTerrainData = (tileID) => {
+            const current = renderableGeneration();
+            if (
+              current !== built ||
+              dem !== demGeneration ||
+              depth !== terrainObject._fboDepthTexture
+            ) {
+              built = current;
+              dem = demGeneration;
+              depth = terrainObject._fboDepthTexture;
+              memo = new Map();
+            }
+            const hit = memo.get(tileID.key);
+            if (
+              hit &&
+              (!hit.tile ||
+                (!hit.tile.needsTerrainPrepare &&
+                  hit.tile.demTexture?.texture === hit.texture))
+            )
+              return hit;
+            const data = read(tileID);
+            memo.set(tileID.key, data);
+            return data;
+          };
+        }
       }
       map.triggerRepaint();
     };
+    let demGeneration = 0;
+    map.on('sourcedata', (event) => {
+      if (event.sourceId === 'terrain') demGeneration++;
+    });
     map.on('style.load', configureTerrain);
     map.on('terrain', configureTerrain);
     map.addControl(
@@ -542,6 +692,13 @@ export function createMap(
     const dotSize =
       4 * Math.min(window.devicePixelRatio || 1, lightweight ? 1.25 : 1.5);
     const layout = new StableLabelLayout();
+    /** Stems and dots in the colours of the names they carry. */
+    const INKS = {
+      light: { stem: [244, 244, 238], active: [255, 255, 255], dot: [1, 1, 1] },
+      dark: { stem: [32, 32, 34], active: [0, 0, 0], dot: [0.1, 0.1, 0.11] },
+    } as const;
+    let ink: (typeof INKS)[keyof typeof INKS] = INKS[currentLook.ink];
+    overlay.dataset.ink = currentLook.ink;
     let elevationRevision = 0,
       elevationStale = false,
       elevationStamp = 0;
@@ -602,7 +759,7 @@ export function createMap(
     const candidates: LabelCandidate[] = [];
     const probe = new maplibregl.LngLat(0, 0);
     const frame = { w: 0, z: 0, x: 0, y: 0, width: 0 };
-    const view = { width: 0, height: 0, compact: false };
+    const view: Viewport = { width: 0, height: 0, insets, blocked: [] };
     const moved = { x: 0, y: 0 };
     /** Indices of the labels drawn last frame, for touch hit-testing. */
     const hitboxes: number[] = [];
@@ -622,7 +779,6 @@ export function createMap(
         translateMatrix(stemMatrix, m, originX, originY);
         const width = (view.width = viewWidth),
           height = (view.height = viewHeight);
-        view.compact = compact();
         const now = performance.now(),
           dt = Math.min(64, now - lastFrame);
         lastFrame = now;
@@ -756,9 +912,10 @@ export function createMap(
           positions[v + 3] = anchor.x - originX;
           positions[v + 4] = anchor.y - originY;
           positions[v + 5] = frameTopZ[i];
-          const r = active ? 255 : 240,
-            g = active ? 224 : 247,
-            b = active ? 107 : 232,
+          const tone = active ? ink.active : ink.stem,
+            r = tone[0],
+            g = tone[1],
+            b = tone[2],
             a = (state.alpha * 255) | 0;
           colors[c] = r;
           colors[c + 1] = g;
@@ -772,7 +929,7 @@ export function createMap(
         }
         if (animating || revisionPending) map.triggerRepaint();
         stems.upload(count);
-        stems.draw(stemMatrix, count, dotSize);
+        stems.draw(stemMatrix, count, dotSize, ink.dot);
       },
       onRemove() {
         field.instance?.dispose();
@@ -922,7 +1079,13 @@ export function createMap(
       revealTimer = undefined;
       if (destroyed || ready) return;
       ready = true;
-      map.setLayoutProperty('imagery', 'visibility', 'visible');
+      if (currentLook.photo)
+        map.setLayoutProperty('imagery', 'visibility', 'visible');
+      // The credits open by themselves until the first drag; on a phone
+      // that is a bar across the map. Start them folded into their button.
+      container
+        .querySelector('.maplibregl-compact-show')
+        ?.classList.remove('maplibregl-compact-show');
       onReady();
       map.fire('move');
     };
@@ -962,7 +1125,7 @@ export function createMap(
           type: 'line',
           source: 'municipalities',
           paint: {
-            'line-color': '#efedc9',
+            'line-color': currentLook.ink === 'light' ? '#f4f2e4' : '#2a2a2c',
             'line-width': 1.2,
             'line-opacity': showBoundaries ? 0.65 : 0,
             'line-opacity-transition': { duration: reduced ? 0 : 220 },
@@ -1041,7 +1204,9 @@ export function createMap(
     map.on('move', scheduleCamera);
     map.on('moveend', scheduleCamera);
     map.on('remove', () => cancelAnimationFrame(cameraFrame));
-    let selectionFlight: ReturnType<typeof setTimeout> | undefined;
+    let selectionFlight: ReturnType<typeof setTimeout> | undefined,
+      boundaryFade: ReturnType<typeof setTimeout> | undefined;
+    map.on('remove', () => clearTimeout(boundaryFade));
     map.on('dragstart', () => clearTimeout(selectionFlight));
     map.on('remove', () => clearTimeout(selectionFlight));
     const fly = (opts: maplibregl.FlyToOptions) =>
@@ -1068,13 +1233,8 @@ export function createMap(
             fly({
               center: p.geometry.coordinates as [number, number],
               zoom: 13.25,
-              pitch: 62,
-              padding: {
-                left: Math.min(viewWidth * 0.65, viewWidth <= 760 ? 246 : 320),
-                right: viewWidth <= 760 ? 12 : 88,
-                top: 0,
-                bottom: 0,
-              },
+              pitch: map.getPitch() < 5 ? 0 : 62,
+              padding: { ...insets },
             });
           }, 0);
         map.triggerRepaint();
@@ -1105,6 +1265,15 @@ export function createMap(
           'line-opacity',
           v ? 0.65 : 0,
         );
+        // The lines fade over 220 ms, but the terrain textures they are
+        // painted into only refresh on style changes: refresh them once the
+        // fade is over, or the lines stay as they were on its first frame.
+        clearTimeout(boundaryFade);
+        boundaryFade = setTimeout(() => {
+          if (destroyed) return;
+          map.terrain?.tileManager.freeRtt();
+          map.triggerRepaint();
+        }, reduced ? 0 : 260);
       },
       labels(v) {
         labelsVisible = v;
@@ -1117,6 +1286,50 @@ export function createMap(
           ...homeView(),
           padding: { top: 0, bottom: 0, left: 0, right: 0 },
         });
+      },
+      dimension(threeD) {
+        clearTimeout(selectionFlight);
+        releaseZoom();
+        // Looking straight down shows a little more ground at the same zoom
+        // through the long lens, so the flat view needs no zoom change.
+        map.easeTo({
+          pitch: threeD ? (compact() ? 50 : HOME.pitch) : 0,
+          duration: reduced ? 0 : 650,
+        });
+      },
+      look(next) {
+        if (next.id === currentLook.id) return;
+        currentLook = next;
+        ink = INKS[next.ink];
+        overlay.dataset.ink = next.ink;
+        if (!styled) return;
+        const paint = lookPaint(next);
+        const visible = (id: string, on: boolean) =>
+          map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+        for (const id of PHOTO_LAYERS) {
+          for (const [key, value] of Object.entries(paint.photo))
+            map.setPaintProperty(id, key, value);
+          visible(id, paint.visible.photo && (id === 'imagery-base' || ready));
+        }
+        for (const [key, value] of Object.entries(paint.relief))
+          map.setPaintProperty('relief-color', key, value);
+        for (const [key, value] of Object.entries(paint.shade))
+          map.setPaintProperty('relief-shade', key, value);
+        visible('relief-color', paint.visible.relief);
+        visible('relief-shade', paint.visible.shade);
+        map.setPaintProperty('background', 'background-color', next.ground);
+        map.setSky(skyFor(next));
+        map.setPaintProperty(
+          'municipality-lines',
+          'line-color',
+          next.ink === 'light' ? '#f4f2e4' : '#2a2a2c',
+        );
+        map.triggerRepaint();
+      },
+      insets(next, blocked = []) {
+        Object.assign(insets, next);
+        view.blocked = blocked;
+        map.triggerRepaint();
       },
       zoom(n) {
         const base = zoomTarget ?? map.getZoom();

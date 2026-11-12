@@ -87,18 +87,32 @@ export type LabelFrame = {
   /** Measured label width in CSS pixels. */
   width: number;
 };
-export type Viewport = { width: number; height: number; compact: boolean };
+export type Viewport = {
+  width: number;
+  height: number;
+  /** Bands along each edge that the interface covers, in CSS pixels. */
+  insets: { top: number; right: number; bottom: number; left: number };
+  /** Floating controls over the map, as [x0, y0, x1, y1] boxes. */
+  blocked: number[][];
+};
 /** A label is drawn only where the whole name fits: behind the camera, past the
- * far plane, half off the edge, under the tool rail or under the phone's brand
- * and search cards all disqualify it. */
+ * far plane, half off the edge, under the bottom sheet or under a floating
+ * control all disqualify it. The name sits above its anchor, centred on it. */
 export function labelOnScreen(frame: LabelFrame, view: Viewport) {
   if (!(frame.w > 0) || frame.z / frame.w > 1) return false;
-  const half = frame.width / 2;
-  const rail = view.compact ? 46 : 0;
-  if (frame.x - half <= 6 || frame.x + half >= view.width - 6 - rail)
+  const half = frame.width / 2,
+    { insets } = view;
+  const x0 = frame.x - half,
+    x1 = frame.x + half,
+    y0 = frame.y - 27,
+    y1 = frame.y;
+  if (x0 <= insets.left + 6 || x1 >= view.width - insets.right - 6)
     return false;
-  if (frame.y <= 25 || frame.y >= view.height - 25) return false;
-  return !(view.compact && frame.x - half < 200 && frame.y < 190);
+  if (y0 <= insets.top + 2 || y1 >= view.height - insets.bottom - 4)
+    return false;
+  for (const b of view.blocked)
+    if (x0 < b[2] && x1 > b[0] && y0 < b[3] && y1 > b[1]) return false;
+  return true;
 }
 /** Writing `transform` on every label on every frame is the single biggest
  * source of layout work, so skip sub-pixel moves — but never the first write,

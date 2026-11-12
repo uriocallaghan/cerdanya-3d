@@ -1,8 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { labelBudget, labelMoved, labelOnScreen } from '../lib/label-layout.ts';
-const desktop = { width: 1440, height: 900, compact: false };
-const phone = { width: 375, height: 812, compact: true };
+const none = { top: 0, right: 0, bottom: 0, left: 0 };
+const desktop = { width: 1440, height: 900, insets: none, blocked: [] };
+/** A phone with the search sheet along the bottom and the control column
+ * floating at the top right. */
+const phone = {
+  width: 375,
+  height: 812,
+  insets: { ...none, bottom: 96 },
+  blocked: [[315, 0, 375, 220]],
+};
 const anchor = (over: Partial<Parameters<typeof labelOnScreen>[0]> = {}) => ({
   w: 1,
   z: 0.5,
@@ -24,13 +32,14 @@ test('Anchors behind the camera or past the far plane never draw a name', () => 
   assert.ok(!labelOnScreen(anchor({ z: 1.2 }), desktop));
   assert.ok(labelOnScreen(anchor({ z: 1, w: 1 }), desktop));
 });
-test('On a phone, names keep clear of the tool rail and of the header cards', () => {
-  const underRail = anchor({ x: 375 - 6 - 46 - 50, width: 120 });
-  assert.ok(!labelOnScreen(underRail, phone));
-  assert.ok(labelOnScreen({ ...underRail, x: 200, y: 500 }, phone));
-  // Top-left corner is covered by the brand and the search card.
-  assert.ok(!labelOnScreen(anchor({ x: 120, y: 120, width: 60 }), phone));
-  assert.ok(labelOnScreen(anchor({ x: 120, y: 300, width: 60 }), phone));
+test('On a phone, names keep clear of the floating controls and of the sheet', () => {
+  // Under the control column at the top right.
+  assert.ok(!labelOnScreen(anchor({ x: 320, y: 120, width: 60 }), phone));
+  assert.ok(labelOnScreen(anchor({ x: 320, y: 300, width: 60 }), phone));
+  // Behind the bottom sheet, or with its foot tucked under the sheet's edge.
+  assert.ok(!labelOnScreen(anchor({ x: 180, y: 760 }), phone));
+  assert.ok(!labelOnScreen(anchor({ x: 180, y: 714 }), phone));
+  assert.ok(labelOnScreen(anchor({ x: 180, y: 700 }), phone));
 });
 test('The first placement always writes, and later sub-pixel drift does not', () => {
   // A never-placed label starts with no numeric position: it must still write,
