@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f8fe0" />
+    <title>Tauler — la Cerdanya, peça a peça</title>
+    <link rel="stylesheet" href="./tauler.css" />
+  </head>
+  <body>
+    <div id="stage" aria-label="Tauler il·lustrat de la Cerdanya">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <header class="chrome">
+      <a class="back" href="/propostes/">← Propostes</a>
+      <span class="title">Tauler</span>
+    </header>
+    <aside id="card" aria-live="polite">
+      <h2></h2>
+      <p class="meta"></p>
+      <p class="desc"></p>
+    </aside>
+    <script type="module" src="./tauler.js"></script>
+  </body>
+</html>

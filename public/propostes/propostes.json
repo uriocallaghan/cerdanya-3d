@@ -34,5 +34,11 @@
     "name": "Mapa de conte",
     "engine": "Canvas 2D",
     "note": "Un mapa pictòric dibuixat, com el que obre un llibre: cada muntanya, bosc i poble és un dibuix."
+  },
+  {
+    "slug": "tauler",
+    "name": "Tauler",
+    "engine": "SVG",
+    "note": "Un joc de taula de peces hexagonals il·lustrades, una per cada quilòmetre de vall."
   }
 ]

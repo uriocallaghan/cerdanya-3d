@@ -1,0 +1,42 @@
+:root { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #55a2ea; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--serif); color: #4a2a1a; position: fixed; inset: 0; }
+
+#stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+#board { position: absolute; display: block; transform-origin: 0 0; will-change: transform; font-family: var(--serif); }
+
+/* while a piece is only a few pixels wide its fine detail (tufts, flowers, windows…) is not drawn */
+#board.far .d { display: none; }
+
+/* village banners */
+.lb { cursor: pointer; }
+.lb .bn { fill: #fff3c4; stroke: #6b3a26; stroke-width: 1; stroke-linejoin: round; }
+.lb text { fill: #4a2a1a; font-weight: 600; font-style: italic; }
+.lb.p1 .bn { fill: #fff8dc; stroke-width: .8; }
+.lb.p3 text, .lb.p4 text { font-weight: 700; font-style: normal; }
+.lb.p4 .bn { fill: #b84c33; stroke: #6b2a1c; stroke-width: 1.2; }
+.lb.p4 text { fill: #fff3c4; letter-spacing: .3px; }
+
+/* a tapped piece is lifted off the board */
+.pc { transition: transform .26s cubic-bezier(.2, 1.6, .4, 1); }
+.pc.up { transform: translateY(-3.2px); }
+.pc .xw, .pc .ring { opacity: 0; transition: opacity .16s; }
+.pc.up .xw, .pc.up .ring { opacity: 1; }
+
+/* page chrome */
+.chrome { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); display: flex; align-items: center; gap: 8px; z-index: 5; font-size: 14px; }
+.chrome .back, .chrome .title { padding: 6px 11px; border-radius: 999px; background: #fff3c4; border: 1.5px solid #6b3a26; box-shadow: 2px 3px 0 rgba(39, 64, 143, .28); color: #5a2f1c; text-decoration: none; line-height: 1.1; }
+.chrome .title { font-weight: 700; font-style: italic; background: #b84c33; border-color: #6b2a1c; color: #fff3c4; }
+
+/* the card of a piece */
+#card { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(360px, calc(100vw - 28px)); transform: translate(-50%, calc(100% + 40px)) rotate(-1.2deg); transition: transform .3s cubic-bezier(.2, 1.2, .4, 1); background: #fff3c4; border: 2px solid #6b3a26; border-radius: 12px; box-shadow: 4px 6px 0 rgba(39, 64, 143, .3); padding: 0 0 10px; overflow: hidden; pointer-events: none; }
+#card.on { transform: translate(-50%, 0) rotate(-1.2deg); pointer-events: auto; }
+#card h2 { margin: 0; padding: 8px 14px 7px; font-size: 20px; font-style: italic; font-weight: 700; background: #7fae4a; color: #fffbe6; border-bottom: 2px solid #6b3a26; letter-spacing: .2px; }
+#card.place h2 { background: #b84c33; }
+#card .meta { margin: 8px 14px 0; font-size: 13.5px; font-weight: 700; color: #7a4a2a; font-variant-numeric: lining-nums; }
+#card .desc { margin: 5px 14px 0; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+#card .desc:empty { display: none; }
+@media (min-width: 800px) { #card { left: auto; right: calc(env(safe-area-inset-right, 0px) + 20px); bottom: 20px; transform: translate(0, calc(100% + 40px)) rotate(1deg); } #card.on { transform: translate(0, 0) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .pc, #card { transition: none; } }
