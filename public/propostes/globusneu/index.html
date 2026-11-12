@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Globus de neu · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="La Cerdanya en miniatura dins d’un globus de vidre ple d’aigua: sacseja’l i mira com hi neva, hi cauen pètals o fulles daurades.">
+<style>
+  :root { --ink: #4a3424; --cream: #fbf3df; --brass: #b98a35; --fs: 11px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e8dcc6; color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; -webkit-tap-highlight-color: transparent; }
+  body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #c:active { cursor: grabbing; }
+  header { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 14px); right: 14px; display: flex; align-items: baseline; gap: 14px; pointer-events: none; z-index: 5; }
+  header a { pointer-events: auto; color: var(--ink); text-decoration: none; font-size: 13px; padding: 6px 11px 6px 9px; border-radius: 999px; background: rgba(251, 243, 223, 0.78); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 2px 8px rgba(90, 60, 30, .14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  header h1 { margin: 0; font-size: 19px; font-weight: 500; font-style: italic; letter-spacing: .01em; color: #3d2a1c; text-shadow: 0 1px 0 rgba(255, 250, 235, .9), 0 0 14px rgba(255, 246, 220, .9); }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .lbl { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s; will-change: transform; }
+  .lbl.on { opacity: 1; }
+  .lbl span { position: absolute; bottom: 7px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: var(--fs); line-height: 1; letter-spacing: .03em;
+    padding: 3px 6px 3px; border-radius: 3px; color: #3d2a1c; background: rgba(252, 246, 230, .9); border: 1px solid rgba(150, 110, 60, .45);
+    box-shadow: 0 1px 3px rgba(80, 50, 20, .18); font-variant: small-caps; }
+  .lbl::after { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #fbf3df; box-shadow: 0 0 0 1px rgba(90, 55, 25, .7); }
+  .lbl span::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 1px; height: 5px; background: rgba(110, 75, 40, .55); }
+  .lbl.p4 span { font-size: calc(var(--fs) * 1.22); font-weight: 600; }
+  .lbl.p3 span { font-size: calc(var(--fs) * 1.08); font-weight: 600; }
+  .lbl.sel span { background: #fff8e6; border-color: var(--brass); box-shadow: 0 0 0 2px rgba(214, 170, 80, .45), 0 2px 6px rgba(80, 50, 20, .25); }
+  footer { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 5; pointer-events: none; padding: 0 12px; }
+  #seasons { pointer-events: auto; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(251, 243, 223, .82); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 3px 12px rgba(90, 60, 30, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #seasons button { font: inherit; font-size: 13.5px; color: var(--ink); background: transparent; border: 0; border-radius: 999px; padding: 7px 12px 7px 9px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  #seasons button[aria-pressed="true"] { background: #fffaf0; box-shadow: 0 1px 4px rgba(90, 60, 30, .22), 0 0 0 1px rgba(185, 138, 53, .35); }
+  #seasons svg { width: 16px; height: 16px; flex: none; }
+  #hint { font-size: 12.5px; font-style: italic; color: #4a3424; text-align: center; max-width: 360px; line-height: 1.35; text-shadow: 0 1px 0 rgba(255, 250, 235, .9), 0 0 10px rgba(255, 246, 220, 1); transition: opacity .8s; }
+  #hint.gone { opacity: 0; }
+  #motion { pointer-events: auto; font: inherit; font-size: 13px; color: #3d2a1c; border: 1px solid rgba(185, 138, 53, .55); background: linear-gradient(#fff6dc, #f1dca6); border-radius: 999px; padding: 7px 14px; box-shadow: 0 2px 8px rgba(90, 60, 30, .2); transition: opacity .6s; }
+  #motion.gone { opacity: 0; pointer-events: none; }
+  #card { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 118px); transform: translate(-50%, 12px); width: min(340px, calc(100% - 28px)); z-index: 6;
+    background: #fdf7e8; border-radius: 6px; padding: 12px 16px 13px; box-shadow: 0 0 0 1px rgba(150, 110, 60, .35), 0 8px 26px rgba(70, 45, 20, .28);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card h2 { margin: 0; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  #card .alt { font-size: 13px; font-weight: 500; color: #8a5f22; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #card p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #5a4332; }
+  @media (min-width: 900px) { header h1 { font-size: 22px; } #card { bottom: auto; top: 50%; left: auto; right: 40px; transform: translate(0, -50%); } #card.on { transform: translate(0, -50%); } }
+  @media (prefers-reduced-motion: reduce) { .lbl, #card, #hint { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Globus de vidre amb la Cerdanya en miniatura"></canvas>
+<div id="labels"></div>
+<header><a href="/propostes/">← Propostes</a><h1>Globus de neu</h1></header>
+<div id="card" role="dialog" aria-live="polite"><h2><span class="nm"></span><span class="alt"></span></h2><p></p></div>
+<footer>
+  <div id="hint"></div>
+  <button id="motion" hidden>Toca per sacsejar amb el mòbil</button>
+  <div id="seasons" role="group" aria-label="Estació dins del globus">
+    <button aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="#5b7fb8" stroke-width="1.3" stroke-linecap="round"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.3 2.6 8 4l1.7-1.4M6.3 13.4 8 12l1.7 1.4"/></svg>Hivern</button>
+    <button aria-pressed="false"><svg viewBox="0 0 16 16"><g fill="#f3a9bd" stroke="#d9748f" stroke-width=".6"><ellipse cx="8" cy="4.2" rx="2.3" ry="3"/><ellipse cx="8" cy="4.2" rx="2.3" ry="3" transform="rotate(72 8 8)"/><ellipse cx="8" cy="4.2" rx="2.3" ry="3" transform="rotate(144 8 8)"/><ellipse cx="8" cy="4.2" rx="2.3" ry="3" transform="rotate(216 8 8)"/><ellipse cx="8" cy="4.2" rx="2.3" ry="3" transform="rotate(288 8 8)"/></g><circle cx="8" cy="8" r="1.6" fill="#f2c94c"/></svg>Primavera</button>
+    <button aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 1.2c3.4 2 4.6 5.6 2.8 9.2-.8 1.6-2 2.4-2.8 2.9-.8-.5-2-1.3-2.8-2.9C3.4 6.8 4.6 3.2 8 1.2Z" fill="#e9a23b" stroke="#b9661f" stroke-width=".6"/><path d="M8 3v12" stroke="#a5561a" stroke-width=".8"/></svg>Tardor</button>
+  </div>
+</footer>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
