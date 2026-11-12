@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Herba al vent — la Cerdanya des del prat</title>
+<meta name="theme-color" content="#3f8fe0">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./herba.css">
+</head>
+<body>
+<canvas id="c" aria-label="Un prat de la Cerdanya, amb l'herba que es mou amb el vent, els pobles i les muntanyes al fons"></canvas>
+<div id="labels"></div>
+
+<header class="chrome">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <span class="name">Herba al vent</span>
+</header>
+
+<div id="map" role="button" tabindex="0" aria-label="Mapa de la vall: toca per triar un poble">
+  <div id="mapin"><div id="me"></div></div>
+  <button id="mapclose" type="button" aria-label="Tanca el mapa">×</button>
+</div>
+
+<div class="pad">
+  <button id="up" type="button" aria-label="Puja">▲</button>
+  <button id="down" type="button" aria-label="Baixa">▼</button>
+  <button id="pause" type="button" aria-label="Atura o reprèn el vol" aria-pressed="false"><span class="ii"></span></button>
+</div>
+
+<p id="say" role="status" aria-live="polite"></p>
+<p id="veil">Pentinant l’herba…</p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

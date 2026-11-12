@@ -90,6 +90,12 @@
     "note": "Un llibre pop-up que s’obre i la vall s’aixeca en paper plegat."
   },
   {
+    "slug": "herba",
+    "name": "Herba al vent",
+    "engine": "Herba instanciada",
+    "note": "Un vol baix sobre els prats, amb l’herba i les flors movent-se amb el vent."
+  },
+  {
     "slug": "linia",
     "name": "Línia clara",
     "engine": "Vectors",
