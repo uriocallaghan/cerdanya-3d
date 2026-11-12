@@ -222,6 +222,12 @@
     "note": "Modelada amb plastilina, amb les empremtes dels dits."
   },
   {
+    "slug": "pastis",
+    "name": "Pastís",
+    "engine": "Rebosteria",
+    "note": "La vall feta de massapà, sucre glacé i galeta."
+  },
+  {
     "slug": "fusta",
     "name": "Joguines de fusta",
     "engine": "Fusta pintada",
