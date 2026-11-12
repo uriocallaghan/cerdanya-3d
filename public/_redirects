@@ -1,0 +1,2 @@
+# Pages without their own icon link ask for this by default.
+/favicon.ico  /favicon.svg  200
