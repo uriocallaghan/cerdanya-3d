@@ -208,5 +208,11 @@
     "name": "Joguines de fusta",
     "engine": "Fusta pintada",
     "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
+  },
+  {
+    "slug": "manuscrit",
+    "name": "Manuscrit",
+    "engine": "Pa d’or",
+    "note": "Un full il·luminat amb pa d’or que brilla quan inclines el mòbil."
   }
 ]
