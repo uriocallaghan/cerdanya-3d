@@ -118,5 +118,11 @@
     "name": "Planeta",
     "engine": "Esfera",
     "note": "La Cerdanya en un planeta petit que fas girar amb el dit, amb núvols en òrbita."
+  },
+  {
+    "slug": "ceres",
+    "name": "Ceres",
+    "engine": "Gargots vius",
+    "note": "Un dibuix infantil amb ceres que tremola una mica, ple de sol i de vaques."
   }
 ]
