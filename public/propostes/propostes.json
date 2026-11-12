@@ -28,5 +28,11 @@
     "name": "Pinzell",
     "engine": "MapLibre + filtre",
     "note": "El mapa 3D repintat a cada fotograma per un pintor digital: taques, tinta i paper."
+  },
+  {
+    "slug": "conte",
+    "name": "Mapa de conte",
+    "engine": "Canvas 2D",
+    "note": "Un mapa pictòric dibuixat, com el que obre un llibre: cada muntanya, bosc i poble és un dibuix."
   }
 ]

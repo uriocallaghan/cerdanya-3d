@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f8fe0" />
+    <title>Mapa de conte — la Cerdanya</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" as="image" href="art/overview.webp" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #f8eed6;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+      #map {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: grab;
+        outline: none;
+      }
+      #map.dragging {
+        cursor: grabbing;
+      }
+      /* the tooth of the paper, laid over the whole picture */
+      #grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+        opacity: 0.6;
+      }
+      .chrome {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 10px);
+        left: calc(env(safe-area-inset-left, 0px) + 10px);
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 6px 12px 7px;
+        border-radius: 3px 9px 4px 8px;
+        background: rgba(255, 246, 220, 0.9);
+        box-shadow: 0 1px 0 rgba(67, 54, 74, 0.35), 2px 3px 0 rgba(90, 95, 160, 0.18);
+        border: 1.2px solid #43364a;
+        font: 14px/1.2 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+        color: #43364a;
+      }
+      .chrome a {
+        color: #8a2f26;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .chrome span {
+        font-style: italic;
+      }
+      noscript {
+        position: fixed;
+        inset: auto 0 20px;
+        text-align: center;
+        font: 16px Georgia, serif;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="map" tabindex="0" aria-label="Mapa il·lustrat de la Cerdanya. Arrossega per moure’t i pessiga per acostar-te."></canvas>
+    <div id="grain" aria-hidden="true"></div>
+    <nav class="chrome"><a href="/propostes/">← Propostes</a><span>Mapa de conte</span></nav>
+    <noscript>Aquest mapa necessita JavaScript.</noscript>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
