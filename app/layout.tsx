@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { preload } from 'react-dom';
 import { mercator, TERRITORY_BOUNDS } from '../lib/territory';
-import { LOOKS } from '../lib/looks';
+import { DEFAULT_LOOK, LOOKS } from '../lib/looks';
 import './globals.css';
 export const metadata: Metadata = {
   title: 'Cerdanya — atles en relleu',
@@ -56,17 +56,18 @@ const PHONE_PHOTOS = [
  * scripts at low priority and the map finds them in the HTTP cache. On a
  * phone the opening view also needs the zoom-11 photography, unless the
  * visitor's last look shows none, and a look drawn from the relief needs
- * the relief cut at the outline. */
+ * the relief cut just inside the outline. */
 const PREFETCH = `(()=>{try{
 var d=${JSON.stringify(['5/16/11', ...tilesAt(10), ...tilesAt(11)])},
 p=${JSON.stringify(PHONE_PHOTOS)},
 nophoto=${JSON.stringify(LOOKS.filter((l) => !l.photo).map((l) => l.id))},
-drawn=${JSON.stringify(LOOKS.filter((l) => l.relief || l.shade).map((l) => l.id))},
+drawn=${JSON.stringify(LOOKS.filter((l) => l.under || l.relief || l.shade).map((l) => l.id))},
 h=new URLSearchParams(location.hash.slice(1)).get('mapa'),l=h;
 try{l=l||localStorage.getItem('cerdanya:look')}catch(e){}
+if(${JSON.stringify(LOOKS.map((l) => l.id))}.indexOf(l)<0)l=${JSON.stringify(DEFAULT_LOOK.id)};
 var go=function(s,t){for(var i=0;i<t.length;i++)fetch('/tiles/v2/'+s+'/'+t[i]+'.webp',{priority:'low'}).catch(function(){})};
 go('dem',d);
-if(drawn.indexOf(l)>=0)go('relief',d);
+if(drawn.indexOf(l)>=0)go('inset',d);
 if(innerWidth<900&&nophoto.indexOf(l)<0)go('imagery',p);
 }catch(e){}})()`;
 

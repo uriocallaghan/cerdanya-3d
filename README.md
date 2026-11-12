@@ -37,11 +37,20 @@ Pensada primer per al telèfon. El mapa ocupa tota la pantalla; a sobre només h
 
 Un sol tipus de lletra, un sol color de tinta i superfícies blanques opaques: cap `backdrop-filter`, perquè un desenfocament damunt d’un canvas WebGL s’ha de recalcular a cada fotograma. L’estat del mapa (estil i poble seleccionat) viu a l’URL (`#mapa=nevada&lloc=node/…`), així que qualsevol vista es pot compartir. Els noms i les tiges eviten les zones que tapa la interfície: la pàgina informa el mapa de l’alçada del full i dels rectangles dels controls, i un vol cap a un poble el centra en l’espai que queda lliure.
 
-## Vint maneres de mirar la vall
+## Quaranta maneres de somiar la vall
 
-`lib/looks.ts` defineix vint estils —Natural, Estiu, Posta, Hora blava, Nit, Nevada, Mar de núvols, Tardor, Grisos, Sèpia, Negatiu, Relleu, Gravat, Atles, Suís, Corbes, Risograf, Plànol, Alba i Terra—. Tots surten dels mateixos tres ingredients: l’ortofoto (saturació, contrast, brillantor i to), el relleu acolorit per altitud (`color-relief`) i el relleu ombrejat per pendent (`hillshade`). Canviar d’estil només canvia propietats de pintura i visibilitat, sense reconstruir l’estil; un estil sense fotografia deixa de demanar-ne cap tessel·la. «Nevada» pinta la neu per sobre dels 1.900 m; «Mar de núvols» omple de boira la plana per sota dels 1.300 m.
+`lib/looks.ts` defineix quaranta estils il·lustrats —la Cerdanya com un llibre de contes, verda, pastoral i una mica irreal— i un de fotogràfic, Nevada. Tots es barregen amb els mateixos ingredients, de manera que canviar d’estil només canvia propietats de pintura i visibilitat, sense reconstruir l’estil:
 
-El relleu acolorit i ombrejat no llegeix les tessel·les del terreny sinó `public/tiles/v2/relief`, el mateix DEM tallat exactament al contorn (`node scripts/bake-relief.mjs`, després de `bake-map.mjs`). El del terreny conserva sis píxels de marge fora del contorn perquè la paret que cau fins a 0 m quedi fora de la fotografia; si aquests sis píxels s’acoloreixen o s’ombregen, la paret queda plena d’estries. Les miniatures del selector (`public/looks/*.webp`, 9 KB cadascuna) són captures reals de cada estil i només es descarreguen en obrir-lo.
+- **Cel**: un degradat del zenit a l’horitzó, amb núvols suaus o estrelles, pintat per la pàgina darrere del mapa. El canvas és transparent on no hi ha terreny, així que la vall sura en el cel com una illa. La boira atmosfèrica de MapLibre esvaeix la banda llunyana com ho faria la distància en un quadre.
+- **Rentats de color** per altitud (`color-relief`), per sota i per sobre de la fotografia, suaus (`wash`) o en tintes planes (`cel`, `bands`).
+- **Fotografia**: la mateixa ortofoto, però en els estils pintats només fa de textura: dessaturada, translúcida damunt d’un rentat i, amb `soft`, aturada a z12 i ampliada, de manera que es llegeix com una pinzellada i no com un detall.
+- **Ombrejat** (`hillshade`) amb llum càlida i ombra freda, cadascuna del seu color.
+- **Paper i sol**: una textura de gra (`public/paper.webp`, de `scripts/make-paper.mjs`) i una resplendor de llum, en capes CSS damunt del canvas i per sota dels noms. Un estil que no les fa servir no les renderitza.
+- **Terra**: els costats de l’illa (la paret on el relleu cau fins a 0 m) prenen un sol color terrós barrejat amb la boira de cada estil, i fan de traç de contorn vist des de dalt.
+
+El color i l’ombra no llegeixen les tessel·les del terreny sinó `public/tiles/v2/inset`, el mateix DEM tallat tres píxels dins del contorn (`node scripts/bake-relief.mjs`, després de `bake-map.mjs`). L’ombrejat calcula cada pendent amb els píxels veïns: si el relleu caigués just al contorn, o sis píxels enfora com el del terreny, ombrejaria la paret i la deixaria plena d’estries. Un estil que deixa veure la fotografia translúcida necessita sempre un rentat opac a sota, o es veurien les vores internes de les tessel·les del terreny.
+
+Les miniatures del selector (`public/looks/*.webp`) són captures reals de cada estil i només es descarreguen en obrir-lo. `?debug` a l’adreça exposa el mapa a la consola com a `map`, per provar capes i colors.
 
 Les línies de les tiges i les etiquetes comparteixen coordenades Mercator i elevació consultada al mateix model de terreny. Aquesta consulta ja inclou l’exageració. Les etiquetes es projecten a pantalla amb la matriu del mapa i es descarten si col·lideixen; la seleccionada té prioritat fins i tot quan es canvia el filtre. El control de relleu atura primer qualsevol vol per no mantenir una interpolació d’elevació obsoleta.
 

@@ -27,7 +27,7 @@ import maplibregl, {
   type StyleSpecification,
 } from 'maplibre-gl';
 import { type Place, type Municipalities } from './catalogue';
-import { lookPaint, type Look } from './looks';
+import { lookPaint, skyFor, type Look } from './looks';
 export const HOME = {
   center: [1.872, 42.423] as [number, number],
   zoom: 10.35,
@@ -36,7 +36,16 @@ export const HOME = {
 };
 const attribution =
   '<a href="https://www.icgc.cat" target="_blank">ICGC</a> · <a href="https://geoservices.ign.fr" target="_blank">IGN</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank">Mapzen / SRTM</a>';
-const PHOTO_LAYERS = ['imagery-base', 'imagery'] as const;
+const PHOTO_LAYERS = ['imagery-soft', 'imagery-base', 'imagery'] as const;
+/** Which look ingredient each photo layer belongs to. */
+const photoShown = (
+  id: (typeof PHOTO_LAYERS)[number],
+  visible: ReturnType<typeof lookPaint>['visible'],
+  revealed: boolean,
+) =>
+  id === 'imagery-soft'
+    ? visible.soft
+    : visible.photo && (id === 'imagery-base' || revealed);
 const makeStyle = (
   tiles: ReturnType<typeof registerTerritoryTiles>,
   fade: number,
@@ -62,12 +71,23 @@ const makeStyle = (
       maxzoom: 11,
       attribution,
     },
-    // The same relief for colouring and shading by height, but cut at the
-    // outline instead of six pixels beyond it (see scripts/bake-relief.mjs),
-    // so the wall around the territory takes neither colour nor shade.
+    // The same relief for colouring and shading by height, but cut just
+    // inside the outline instead of six pixels beyond it (see
+    // scripts/bake-relief.mjs), so the wall takes neither colour nor shade.
     relief: {
       type: 'raster-dem',
-      tiles: [bakedURL('relief')],
+      tiles: [bakedURL('inset')],
+      bounds: TERRITORY_BOUNDS,
+      tileSize: 256,
+      encoding: 'terrarium',
+      maxzoom: 11,
+    },
+    // The terrain's own relief, six pixels wider than the outline: painted
+    // in one colour, it gives the floating territory sides of earth and a
+    // fine rim, like a drawn outline.
+    edge: {
+      type: 'raster-dem',
+      tiles: [bakedURL('dem')],
       bounds: TERRITORY_BOUNDS,
       tileSize: 256,
       encoding: 'terrarium',
@@ -82,6 +102,16 @@ const makeStyle = (
       tiles: [bakedURL('imagery')],
       tileSize: 256,
       maxzoom: BAKED_ZOOM,
+      bounds: TERRITORY_BOUNDS,
+    },
+    // The same photographs stopped at zoom 12 and enlarged beyond it: soft
+    // as a brush, for the painted looks. Its tiles are the overview's own,
+    // already in the HTTP cache.
+    'imagery-soft': {
+      type: 'raster',
+      tiles: [bakedURL('imagery')],
+      tileSize: 256,
+      maxzoom: 12,
       bounds: TERRITORY_BOUNDS,
     },
     // Close-ups come live from ICGC and IGN, seconds away on a slow line;
@@ -99,7 +129,23 @@ const makeStyle = (
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': look.ground },
+      // The haze of the sky the page paints behind the canvas: the wall
+      // around the territory and the ground below it melt into the mist.
+      paint: { 'background-color': 'rgba(0,0,0,0)' },
+    },
+    {
+      id: 'relief-edge',
+      type: 'color-relief',
+      source: 'edge',
+      paint: paint.cliff as never,
+    },
+    // A wash of colour by height beneath the photograph.
+    {
+      id: 'relief-under',
+      type: 'color-relief',
+      source: 'relief',
+      layout: { visibility: shown(paint.visible.under) },
+      paint: paint.under as never,
     },
     ...PHOTO_LAYERS.map((id) => ({
       id,
@@ -109,9 +155,7 @@ const makeStyle = (
       // a time, and a slow close-up would hold up the overview behind it, so
       // the close-ups only start once the map is on screen. A look without
       // photography hides both, and the map then downloads no photo at all.
-      layout: {
-        visibility: shown(id === 'imagery-base' && paint.visible.photo),
-      },
+      layout: { visibility: shown(photoShown(id, paint.visible, false)) },
       paint: { ...paint.photo, 'raster-fade-duration': fade },
     })),
     {
@@ -133,14 +177,6 @@ const makeStyle = (
   sky: skyFor(look),
   };
 };
-const skyFor = (look: Look) => ({
-  'sky-color': look.ground,
-  'horizon-color': look.ground,
-  'fog-color': look.ground,
-  'sky-horizon-blend': 0,
-  'horizon-fog-blend': 0,
-  'fog-ground-blend': 0,
-});
 /** The private surface of MapLibre's painter that this adapter leans on. */
 type Painter = {
   maybeDrawDepthAndCoords?: (requireExact: boolean) => void;
@@ -365,6 +401,9 @@ export function createMap({
     tiles.dispose();
     throw error;
   }
+  // `?debug` exposes the map in the console, for inspecting the style.
+  if (/[?&]debug\b/.test(location.search))
+    (window as unknown as { map?: maplibregl.Map }).map = map;
   let appliedFov = fovAt(map.getPitch());
   map.setVerticalFieldOfView(appliedFov);
   // MapLibre wraps every touch and mouse event it sees in an event object
@@ -1079,7 +1118,7 @@ export function createMap({
       revealTimer = undefined;
       if (destroyed || ready) return;
       ready = true;
-      if (currentLook.photo)
+      if (currentLook.photo && !currentLook.photo.soft)
         map.setLayoutProperty('imagery', 'visibility', 'visible');
       // The credits open by themselves until the first drag; on a phone
       // that is a bar across the map. Start them folded into their button.
@@ -1309,15 +1348,19 @@ export function createMap({
         for (const id of PHOTO_LAYERS) {
           for (const [key, value] of Object.entries(paint.photo))
             map.setPaintProperty(id, key, value);
-          visible(id, paint.visible.photo && (id === 'imagery-base' || ready));
+          visible(id, photoShown(id, paint.visible, ready));
         }
         for (const [key, value] of Object.entries(paint.relief))
           map.setPaintProperty('relief-color', key, value);
+        for (const [key, value] of Object.entries(paint.cliff))
+          map.setPaintProperty('relief-edge', key, value);
+        for (const [key, value] of Object.entries(paint.under))
+          map.setPaintProperty('relief-under', key, value);
+        visible('relief-under', paint.visible.under);
         for (const [key, value] of Object.entries(paint.shade))
           map.setPaintProperty('relief-shade', key, value);
         visible('relief-color', paint.visible.relief);
         visible('relief-shade', paint.visible.shade);
-        map.setPaintProperty('background', 'background-color', next.ground);
         map.setSky(skyFor(next));
         map.setPaintProperty(
           'municipality-lines',

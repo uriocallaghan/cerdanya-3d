@@ -495,11 +495,39 @@ export default function Home() {
       data-snap={snap}
       style={{ ['--ground' as string]: look.ground }}
     >
+      {/* The sky is painted behind the map: the canvas is transparent wherever
+          there is no ground, so the valley floats in it. */}
+      <div
+        className="sky"
+        aria-hidden
+        data-clouds={!!look.sky.clouds}
+        data-stars={!!look.sky.stars}
+        style={{
+          ['--sky-top' as string]: look.sky.top,
+          ['--sky-horizon' as string]: look.sky.horizon,
+          ['--haze' as string]: look.sky.haze,
+          ['--cloud' as string]: look.sky.clouds ?? 'transparent',
+        }}
+      />
       <section
         ref={container}
         className="map"
         data-ready={ready || fallback}
         aria-label="Mapa 3D de la Cerdanya"
+      />
+
+      {/* Paper and sunlight over the painted looks, beneath the names. */}
+      <div
+        className="grain"
+        aria-hidden
+        data-on={!!look.grain}
+        style={{ opacity: look.grain ?? 0 }}
+      />
+      <div
+        className="glow"
+        aria-hidden
+        data-on={!!look.glow}
+        style={{ ['--glow' as string]: look.glow ?? 'transparent' }}
       />
 
       <div className="wordmark" ref={wordmark} aria-hidden>

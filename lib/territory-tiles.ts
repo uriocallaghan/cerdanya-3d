@@ -70,7 +70,7 @@ const BOUNDS_RECT: Municipalities = {
   ],
 };
 /** A baked tile, from the same origin and cached for good by its path. */
-export function bakedURL(source: 'dem' | 'relief' | 'imagery') {
+export function bakedURL(source: 'dem' | 'inset' | 'imagery') {
   return `${location.origin}${ROOT}/${source}/{z}/{x}/{y}.webp`;
 }
 /** Terrain and overview photography are pre-rendered with the site and go
