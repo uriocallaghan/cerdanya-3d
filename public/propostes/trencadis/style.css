@@ -1,0 +1,226 @@
+:root {
+  --cobalt: #1f4fae;
+  --cobalt-deep: #173d8a;
+  --glaze: #fbf8f0;
+  --mortar: #d9d4c8;
+  --ochre: #e8b13a;
+  --sat: env(safe-area-inset-top, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --serif: 'Bodoni 72', 'Didot', 'Iowan Old Style', 'Palatino', Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #8fc0ec;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+canvas#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* glazed ceramic plaque, used for the chrome and the village names */
+.tile {
+  font-family: var(--serif);
+  color: var(--cobalt);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(180deg, #fffdf6 0%, #f5f0e2 100%);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--glaze),
+    inset 0 0 0 2.6px var(--cobalt),
+    0 0 0 1.2px var(--mortar),
+    0 1.5px 3px rgba(40, 50, 90, 0.35);
+}
+
+.chrome {
+  position: fixed;
+  top: calc(var(--sat) + 10px);
+  left: calc(var(--sal) + 10px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+  z-index: 3;
+}
+.back {
+  pointer-events: auto;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--cobalt-deep);
+  text-decoration: none;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffdf6, #efe9da);
+  box-shadow: 0 0 0 1.2px var(--mortar), 0 1.5px 3px rgba(40, 50, 90, 0.3);
+}
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  padding: 6px 12px 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 40%),
+    radial-gradient(circle at 0 0, var(--ochre) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 100% 0, var(--ochre) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 0 100%, var(--ochre) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 100% 100%, var(--ochre) 0 4px, transparent 4.5px),
+    linear-gradient(180deg, #fffdf6 0%, #f3eddc 100%);
+  box-shadow:
+    inset 0 0 0 2px var(--glaze),
+    inset 0 0 0 3.4px var(--cobalt),
+    0 0 0 1.2px var(--mortar),
+    0 1.5px 3px rgba(40, 50, 90, 0.35);
+}
+
+.plaque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 4px 6px 3.5px;
+  color: var(--cobalt);
+  will-change: transform;
+  visibility: hidden;
+  transform-origin: 50% 100%;
+}
+.plaque.p1 { font-size: 8.5px; padding: 3.5px 5px 3px; }
+.plaque.p3 { font-size: 11px; padding: 5px 8px 4.5px; }
+.plaque.p4 { font-size: 13px; padding: 6px 10px 5.5px; letter-spacing: 0.09em; }
+.plaque.p3, .plaque.p4 {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 38%),
+    radial-gradient(circle at 0 0, var(--ochre) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 100% 0, var(--ochre) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 0 100%, var(--ochre) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 100% 100%, var(--ochre) 0 3px, transparent 3.5px),
+    linear-gradient(180deg, #fffdf6 0%, #f5f0e2 100%);
+}
+.plaque::after { /* the little nail / pin under the plaque */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 18%, var(--cobalt) 30% 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+.plaque.on { visibility: visible; }
+.plaque.sel { color: #fff; background: linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%), var(--cobalt); box-shadow: inset 0 0 0 1.5px var(--cobalt), inset 0 0 0 2.6px var(--glaze), 0 0 0 1.2px var(--mortar), 0 1.5px 3px rgba(40,50,90,.35); }
+
+.sun {
+  position: fixed;
+  right: calc(var(--sar) + 12px);
+  bottom: calc(var(--sab) + 14px);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  padding: 3px;
+  cursor: pointer;
+  z-index: 3;
+  background: linear-gradient(160deg, #fff 0%, #f5f0e2 100%);
+  box-shadow: inset 0 0 0 2px var(--glaze), inset 0 0 0 3.2px var(--cobalt), 0 0 0 1.2px var(--mortar), 0 2px 5px rgba(40, 50, 90, 0.35);
+}
+.sun svg { width: 100%; height: 100%; display: block; transition: transform 0.6s ease; }
+.sun.on svg { transform: rotate(45deg); }
+
+.card {
+  position: fixed;
+  left: calc(var(--sal) + 12px);
+  right: calc(var(--sar) + 70px);
+  bottom: calc(var(--sab) + 14px);
+  max-width: 420px;
+  z-index: 4;
+  padding: 12px 14px 12px;
+  border-radius: 4px;
+  color: #22305a;
+  font: 13.5px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 35%),
+    linear-gradient(180deg, #fffdf6 0%, #f3eddc 100%);
+  box-shadow: inset 0 0 0 3px var(--glaze), inset 0 0 0 4.4px var(--cobalt), 0 0 0 1.4px var(--mortar), 0 4px 14px rgba(30, 40, 90, 0.35);
+}
+.card h2 {
+  margin: 0 22px 2px 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+.card .alt { margin: 0 0 5px; font-weight: 600; color: #b5463a; font-size: 12.5px; }
+.card .desc { margin: 0; }
+.card .close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--cobalt);
+  cursor: pointer;
+}
+.card[hidden] { display: none; }
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  background:
+    radial-gradient(circle at 50% 45%, #bfe0f6 0%, #6fa9e2 70%, #3f8fe0 100%);
+  transition: opacity 0.6s ease;
+}
+.loading span {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+  font-size: 14px;
+  padding: 9px 14px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffdf6, #f3eddc);
+  box-shadow: inset 0 0 0 2px var(--glaze), inset 0 0 0 3.2px var(--cobalt), 0 0 0 1.2px var(--mortar);
+}
+.loading.gone { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .loading, .sun svg { transition: none; }
+}

@@ -150,6 +150,12 @@
     "note": "El mapa d’un joc de rol pintat a mà, amb un caminant que portes de poble en poble."
   },
   {
+    "slug": "trencadis",
+    "name": "Trencadís",
+    "engine": "Mosaic",
+    "note": "Rajoles trencades i enganxades a la manera modernista, que brillen quan inclines el mòbil."
+  },
+  {
     "slug": "nit",
     "name": "Nit d’estiu",
     "engine": "Llum i resplendor",
