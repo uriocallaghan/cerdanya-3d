@@ -50,6 +50,8 @@ const SNAPS: Record<Mode, Snap[]> = {
   about: ['full'],
 };
 const RELIEF = [1, 1.5, 2, 3] as const;
+/** Static pages outside the app: a plain link, not a client-side route. */
+const PROPOSALS = '/propostes/';
 const STORAGE = 'cerdanya:look';
 
 /** `#mapa=nevada&lloc=node/123`, so a look or a village can be shared. */
@@ -823,6 +825,10 @@ export default function Home() {
                     onChange={(e) => setBoundaries(e.target.checked)}
                   />
                 </label>
+                <a className="row" href={PROPOSALS}>
+                  <span>Propostes il·lustrades</span>
+                  <ArrowUpRight size={17} strokeWidth={1.8} />
+                </a>
               </div>
             </div>
           )}

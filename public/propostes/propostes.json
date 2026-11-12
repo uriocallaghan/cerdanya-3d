@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "diorama",
+    "name": "Diorama",
+    "engine": "three.js",
+    "note": "La vall com una maqueta de joguina que sura al cel, plena d’avets, casetes, vaques i ovelles."
+  },
+  {
+    "slug": "celluloide",
+    "name": "Cel·luloide",
+    "engine": "WebGL2 propi",
+    "note": "Un motor fet a mida: ombres de cel·luloide, cúmuls enormes i llum d’estiu calculada en directe."
+  },
+  {
+    "slug": "gouache",
+    "name": "Gouache",
+    "engine": "Pintura precuinada",
+    "note": "Tota la vall repintada pinzellada a pinzellada fora de línia i estesa sobre el relleu."
+  },
+  {
+    "slug": "blocs",
+    "name": "Blocs",
+    "engine": "Vòxels",
+    "note": "Un món de cubs en vista isomètrica, amb camps, ramats i pobles de teulada vermella."
+  },
+  {
+    "slug": "pinzell",
+    "name": "Pinzell",
+    "engine": "MapLibre + filtre",
+    "note": "El mapa 3D repintat a cada fotograma per un pintor digital: taques, tinta i paper."
+  }
+]

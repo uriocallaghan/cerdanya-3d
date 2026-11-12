@@ -694,6 +694,10 @@ input[role='switch']:checked::before {
 .rows {
   margin-top: 14px;
 }
+a.row {
+  text-decoration: none;
+  color: inherit;
+}
 .row {
   display: flex;
   align-items: center;

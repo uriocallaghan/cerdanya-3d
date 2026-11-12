@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fbf8f1" />
+    <title>Cerdanya — propostes il·lustrades</title>
+    <link rel="icon" href="/favicon.svg" />
+    <style>
+      :root {
+        --paper: #fbf8f1;
+        --ink: #111112;
+        --ink-2: #5d5d61;
+        --line: rgba(17, 17, 18, 0.1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: calc(env(safe-area-inset-top, 0px) + 20px) 18px
+          calc(env(safe-area-inset-bottom, 0px) + 48px);
+      }
+      a {
+        color: inherit;
+      }
+      .back {
+        display: inline-block;
+        padding: 6px 0;
+        font-size: 14px;
+        font-weight: 550;
+        text-decoration: none;
+        color: var(--ink-2);
+      }
+      h1 {
+        margin: 18px 0 6px;
+        font-size: clamp(30px, 7vw, 46px);
+        font-weight: 680;
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      .lede {
+        max-width: 34em;
+        margin: 0 0 28px;
+        font-size: 17px;
+        color: var(--ink-2);
+        text-wrap: pretty;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 28px 20px;
+      }
+      .card {
+        display: block;
+        text-decoration: none;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        border-radius: 18px;
+        background: #e9e4d6 center top / cover no-repeat;
+        box-shadow:
+          0 0 0 0.5px rgba(0, 0, 0, 0.08),
+          0 10px 30px rgba(40, 30, 10, 0.1);
+        transition: transform 0.3s cubic-bezier(0.22, 0.9, 0.24, 1);
+      }
+      .card:active .shot {
+        transform: scale(0.985);
+      }
+      @media (hover: hover) {
+        .card:hover .shot {
+          transform: translateY(-3px);
+        }
+      }
+      .meta {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+      .engine {
+        flex: none;
+        font-size: 12px;
+        font-weight: 560;
+        color: var(--ink-2);
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .card p {
+        margin: 5px 0 0;
+        font-size: 15px;
+        color: var(--ink-2);
+        text-wrap: pretty;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">← Torna a l’atles</a>
+      <h1>Vint-i-cinc maneres de dibuixar la vall</h1>
+      <p class="lede">
+        La mateixa Cerdanya, dibuixada amb vint-i-cinc tècniques diferents. Cada proposta
+        està construïda d’una manera pròpia; obre-les al mòbil i tria.
+      </p>
+      <p class="lede" id="count" hidden></p>
+      <div class="grid" id="grid"></div>
+    </main>
+    <script type="module">
+      // One entry per proposal; the list is filled in as they are finished.
+      const PROPOSALS = await fetch('./propostes.json').then((r) => r.json());
+      const grid = document.getElementById('grid');
+      if (PROPOSALS.length < 25) {
+        const count = document.getElementById('count');
+        count.textContent = `De moment n’hi ha ${PROPOSALS.length} de 25; la resta arriben a mesura que s’acaben.`;
+        count.hidden = false;
+      }
+      for (const p of PROPOSALS) {
+        const a = document.createElement('a');
+        a.className = 'card';
+        a.href = `./${p.slug}/`;
+        const shot = document.createElement('span');
+        shot.className = 'shot';
+        shot.style.backgroundImage = `url(./_captures/${p.slug}.webp)`;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const h = document.createElement('h2');
+        h.textContent = p.name;
+        const e = document.createElement('span');
+        e.className = 'engine';
+        e.textContent = p.engine;
+        meta.append(h, e);
+        const d = document.createElement('p');
+        d.textContent = p.note;
+        a.append(shot, meta, d);
+        grid.append(a);
+      }
+    </script>
+  </body>
+</html>

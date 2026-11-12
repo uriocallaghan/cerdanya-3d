@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f8fe0" />
+    <title>Diorama — la Cerdanya de joguina</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="modulepreload" href="./vendor/three.module.min.js" />
+    <link rel="stylesheet" href="./diorama.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Maqueta il·lustrada de la Cerdanya: una illa de muntanyes, boscos i pobles que sura entre núvols"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <header>
+      <a class="back" href="/propostes/">← Propostes</a>
+      <h1>Diorama</h1>
+    </header>
+    <p id="wait">Muntant la maqueta…</p>
+    <noscript><p id="wait">Cal JavaScript per veure la maqueta.</p></noscript>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

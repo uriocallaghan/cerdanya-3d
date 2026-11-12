@@ -1,0 +1,30 @@
+:root { color-scheme: light; --ink: #2b3a67; --cream: #fff6da; --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Varela Round", "Nunito", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: linear-gradient(#3f8fe0, #a9d6f5 55%, #fff1cf); font-family: var(--round); -webkit-text-size-adjust: 100%; }
+#stage { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; overflow: hidden; }
+#stage.drag { cursor: grabbing; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; contain: strict; }
+
+.lbl { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 6px; pointer-events: auto; cursor: pointer; will-change: transform; white-space: nowrap; text-align: center; line-height: 1.05;
+  font: 700 12px/1.05 var(--round); letter-spacing: .01em; color: var(--ink);
+  text-shadow: 0 0 2px var(--cream), 0 0 2px var(--cream), 0 1px 3px var(--cream), 1px 0 3px var(--cream), -1px 0 3px var(--cream), 0 -1px 3px var(--cream), 0 2px 6px rgba(43, 58, 103, .25);
+  visibility: hidden; -webkit-tap-highlight-color: transparent; }
+.lbl.on { visibility: visible; }
+.lbl.p2 { font-size: 12.5px; }
+.lbl.p3 { font-size: 15px; }
+.lbl.p4 { font-size: 18px; letter-spacing: .02em; }
+.lbl.p1 { font-size: 11px; font-weight: 600; color: #3b4a6f; }
+.lbl small { display: none; font: 700 .78em/1.2 var(--round); color: #b3472e; font-variant-numeric: tabular-nums; }
+.lbl.sel { color: #b3472e; z-index: 5; }
+.lbl.sel span { display: inline-block; animation: pop .32s cubic-bezier(.3, 1.6, .5, 1); }
+.lbl.sel small { display: block; color: var(--ink); }
+@keyframes pop { from { transform: scale(.8); } to { transform: scale(1); } }
+
+#chrome { position: fixed; z-index: 10; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 12px); display: flex; align-items: baseline; gap: 10px; pointer-events: none; }
+#chrome a { pointer-events: auto; font: 600 13px/1 var(--round); color: var(--ink); text-decoration: none; padding: 8px 11px; border-radius: 999px; background: rgba(255, 246, 218, .82); box-shadow: 0 2px 0 rgba(43, 58, 103, .18); }
+#chrome h1 { margin: 0; font: 800 17px/1 var(--round); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(43, 58, 103, .45), 0 0 8px rgba(43, 88, 163, .45); }
+#turn { position: fixed; z-index: 10; right: calc(env(safe-area-inset-right, 0px) + 14px); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 42px; height: 42px; border: 0; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: rgba(255, 246, 218, .88); box-shadow: 0 3px 0 rgba(43, 58, 103, .22); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#turn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(43, 58, 103, .22); }
+@media (prefers-reduced-motion: reduce) { .lbl.sel span { animation: none; } }
+html:not([data-ready]) #stage::after { content: "Apilant blocs…"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 15px var(--round); color: #fff; text-shadow: 0 2px 0 rgba(43, 58, 103, .35); }

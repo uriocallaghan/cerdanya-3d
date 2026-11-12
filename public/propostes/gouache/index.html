@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f8fe0" />
+    <title>Gouache — la Cerdanya pintada</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="sky" aria-hidden="true">
+      <div class="turn"><div class="drift"></div></div>
+    </div>
+    <div id="map" aria-label="Mapa pintat de la Cerdanya"></div>
+    <div id="paper" aria-hidden="true"></div>
+    <div id="labels"></div>
+    <header class="chrome">
+      <a class="back" href="/propostes/">← Propostes</a>
+      <span class="title">Gouache</span>
+    </header>
+    <script src="./vendor/maplibre-gl.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
