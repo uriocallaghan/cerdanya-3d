@@ -148,5 +148,11 @@
     "name": "Món",
     "engine": "Sprites",
     "note": "El mapa d’un joc de rol pintat a mà, amb un caminant que portes de poble en poble."
+  },
+  {
+    "slug": "nit",
+    "name": "Nit d’estiu",
+    "engine": "Llum i resplendor",
+    "note": "La vall de nit: finestres enceses, cuques de llum i la lluna sobre els prats."
   }
 ]
