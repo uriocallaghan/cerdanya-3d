@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xilografia — la Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#cdc3b2">
+<style>
+  :root { --ink: #2b2826; --paper: #f4eedd; --red: #b8452c; --desk: #cdc3b2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--desk); overflow: hidden; overscroll-behavior: none; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--ink); -webkit-text-size-adjust: 100%; }
+  #press { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+  #press.grabbing { cursor: grabbing; }
+  header { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 10px; pointer-events: none; z-index: 3; }
+  header a, header h1 { pointer-events: auto; }
+  .chip { background: rgba(244, 238, 221, 0.88); border: 1px solid rgba(43, 40, 38, 0.55); box-shadow: 0 1px 0 rgba(43,40,38,.15); }
+  header a { font-size: 13px; text-decoration: none; color: var(--ink); padding: 5px 9px 5px 8px; border-radius: 2px; letter-spacing: .02em; }
+  header h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 4px 10px 4px 11px; border-radius: 2px; display: flex; align-items: center; gap: 8px; }
+  header h1 i { display: inline-block; width: 11px; height: 11px; background: var(--red); border-radius: 1px; box-shadow: inset 0 0 0 1.5px rgba(244,238,221,.7); }
+  footer { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 10px; z-index: 3; pointer-events: none; }
+  #again { pointer-events: auto; font: inherit; font-size: 13px; white-space: nowrap; color: var(--ink); padding: 7px 13px; border-radius: 2px; cursor: pointer; letter-spacing: .03em; }
+  #again:disabled { opacity: .45; cursor: default; }
+  #again:active { transform: translateY(1px); }
+  #caption { font-size: 12px; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 170px); letter-spacing: .04em; padding: 6px 11px; border-radius: 2px; transition: opacity .4s; white-space: nowrap; }
+  #caption b { font-weight: 600; }
+  #caption .sw { display: inline-block; width: 10px; height: 10px; margin: 0 6px -1px 0; border: 1px solid rgba(43,40,38,.5); }
+  #caption[hidden] { display: none; }
+  #slip { position: fixed; z-index: 4; max-width: min(270px, calc(100vw - 24px)); padding: 10px 13px 11px 15px; background: var(--paper);
+    background-image: var(--washi); border: 1px solid rgba(43,40,38,.55); box-shadow: 0 6px 18px rgba(43,40,38,.22), 0 1px 0 rgba(43,40,38,.2);
+    transform-origin: 50% 100%; transition: opacity .18s, transform .18s; pointer-events: auto; }
+  #slip[hidden] { display: block; opacity: 0; transform: translateY(6px) scale(.97); pointer-events: none; }
+  #slip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--red); opacity: .85; }
+  #slip h2 { margin: 0 0 2px; font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+  #slip .alt { font-size: 12px; letter-spacing: .06em; color: #5b524a; margin-bottom: 5px; font-variant-numeric: oldstyle-nums; }
+  #slip p { margin: 0; font-size: 13px; line-height: 1.38; }
+  #status { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; letter-spacing: .08em; z-index: 2; padding: 7px 13px; border-radius: 2px; }
+  #status[hidden] { display: none; }
+  #colophon { position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: 22px; z-index: 2; width: 214px; padding: 12px 14px 12px; border-radius: 2px; font-size: 12.5px; display: none; }
+  #colophon h3 { margin: 0 0 7px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  #colophon ol { margin: 0; padding: 0; list-style: none; counter-reset: b; }
+  #colophon li { counter-increment: b; display: flex; align-items: center; gap: 7px; padding: 2px 0; opacity: .45; transition: opacity .3s; }
+  #colophon li::before { content: counter(b); width: 12px; text-align: right; font-size: 11px; color: #6b6158; font-variant-numeric: oldstyle-nums; }
+  #colophon li.done { opacity: 1; }
+  #colophon li.on { opacity: 1; font-weight: 600; }
+  #colophon .sw { width: 12px; height: 12px; border: 1px solid rgba(43,40,38,.45); flex: none; }
+  #colophon p { margin: 9px 0 0; font-size: 11.5px; line-height: 1.4; color: #4f473f; font-style: italic; }
+  @media (min-width: 900px) and (min-height: 560px) { #colophon { display: block; } }
+  @media (prefers-reduced-motion: reduce) { #slip, #caption { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="press" aria-label="Xilografia de la Cerdanya: estampa a color d'una vista d'ocell de la vall"></canvas>
+<header>
+  <a class="chip" href="/propostes/">← Propostes</a>
+  <h1 class="chip"><i></i>Xilografia</h1>
+</header>
+<div id="status" class="chip">Gravant les fustes…</div>
+<div id="slip" hidden role="dialog" aria-live="polite"><h2></h2><div class="alt"></div><p></p></div>
+<aside id="colophon" class="chip" aria-label="Les nou fustes de l’estampa"></aside>
+<footer>
+  <span id="caption" class="chip" hidden></span>
+  <button id="again" class="chip" type="button" disabled>Torna a estampar</button>
+</footer>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

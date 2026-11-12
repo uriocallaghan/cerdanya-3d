@@ -162,6 +162,12 @@
     "note": "Rajoles trencades i enganxades a la manera modernista, que brillen quan inclines el mòbil."
   },
   {
+    "slug": "xilografia",
+    "name": "Xilografia",
+    "engine": "Planxes de fusta",
+    "note": "Estampa de fusta tallada: tintes planes, degradats suaus i la veta de la planxa."
+  },
+  {
     "slug": "riso",
     "name": "Risografia",
     "engine": "Tintes planes",
