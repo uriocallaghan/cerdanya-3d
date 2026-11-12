@@ -222,6 +222,12 @@
     "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
   },
   {
+    "slug": "kamishibai",
+    "name": "Kamishibai",
+    "engine": "Teatre de làmines",
+    "note": "Un teatret de fusta on unes làmines pintades expliquen la vall."
+  },
+  {
     "slug": "manuscrit",
     "name": "Manuscrit",
     "engine": "Pa d’or",

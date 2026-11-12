@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kamishibai · La Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="chrome">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <span class="name">Kamishibai</span>
+  <button id="snd" class="snd" type="button" aria-label="So" title="So">♪</button>
+</header>
+
+<main id="scene">
+  <div id="cart">
+    <div id="board" aria-label="La Cerdanya">
+      <i class="peg l"></i><i class="peg r"></i>
+      <span class="letters">LA CERDANYA</span>
+    </div>
+    <div id="butai">
+      <div class="body"></div>
+      <div class="frame">
+        <div id="win" role="img" aria-label="Làmina del teatre de paper">
+          <div id="stack"></div>
+          <div id="note" hidden></div>
+        </div>
+        <i class="slot"></i>
+      </div>
+      <div class="door l"><div class="face"></div><div class="back"></div></div>
+      <div class="door r"><div class="face"></div><div class="back"></div></div>
+      <div id="hint">Toca per obrir el teatre</div>
+    </div>
+    <div id="drawer"><i></i><i></i></div>
+    <div id="caption">
+      <div class="cap-head"><span id="capN"></span><span id="capT"></span></div>
+      <p id="capX"></p>
+      <div class="cap-nav">
+        <button id="prev" type="button" aria-label="Làmina anterior">‹</button>
+        <span id="dots"></span>
+        <button id="next" type="button" aria-label="Làmina següent">›</button>
+      </div>
+    </div>
+    <svg id="bike" viewBox="0 0 1000 430" aria-hidden="true">
+      <defs>
+        <radialGradient id="tyre" cx="50%" cy="50%" r="50%"><stop offset="0.86" stop-color="#2b2633"/><stop offset="1" stop-color="#17141c"/></radialGradient>
+      </defs>
+      <g id="wheelF"></g><g id="wheelR"></g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M150 260 L268 70 M268 70 L520 120 M250 100 L470 262 L520 120 M470 262 L780 260 M520 120 L780 260" stroke="#2f5e8e" stroke-width="18"/>
+        <path d="M150 260 L268 70 M268 70 L520 120 M250 100 L470 262 L520 120 M470 262 L780 260 M520 120 L780 260" stroke="#4f86bc" stroke-width="7" transform="translate(-3,-4)"/>
+        <path d="M268 70 L250 30 M210 30 L300 26" stroke="#3a3446" stroke-width="12"/>
+        <path d="M630 6 L780 260 M960 6 L780 260" stroke="#3a3446" stroke-width="10"/>
+        <path d="M600 6 H990" stroke="#3a3446" stroke-width="14"/>
+        <path d="M640 110 A150 150 0 0 1 930 140" stroke="#c94a3a" stroke-width="12"/>
+        <circle cx="470" cy="262" r="26" stroke="#3a3446" stroke-width="8"/>
+        <path d="M470 262 L780 260" stroke="#3a3446" stroke-width="4" stroke-dasharray="6 5" transform="translate(0,-24)"/>
+        <path d="M470 262 L780 260" stroke="#3a3446" stroke-width="4" stroke-dasharray="6 5" transform="translate(0,22)"/>
+        <path d="M780 260 L820 420" stroke="#3a3446" stroke-width="10"/>
+      </g>
+      <path d="M470 110 q50 -26 104 0 q-20 18 -104 0z" fill="#5a3424"/>
+    </svg>
+  </div>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
