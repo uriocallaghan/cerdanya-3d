@@ -88,5 +88,11 @@
     "name": "Llibre desplegable",
     "engine": "three.js",
     "note": "Un llibre pop-up que s’obre i la vall s’aixeca en paper plegat."
+  },
+  {
+    "slug": "linia",
+    "name": "Línia clara",
+    "engine": "Vectors",
+    "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
   }
 ]
