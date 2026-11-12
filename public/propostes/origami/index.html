@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#4a97e3" />
+    <title>Origami — la Cerdanya plegada d’un sol full</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="./origami.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Maqueta de paper plegat de la Cerdanya: muntanyes facetades, prats, avets, pobles i núvols penjats de fils"></canvas>
+    <div id="labels"></div>
+    <header>
+      <a class="back" href="/propostes/">← Propostes</a>
+      <h1>Origami</h1>
+    </header>
+    <button id="fold" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="up" d="M3 17 9 6l4 7 3-4 5 8z" /><path class="down" d="M3 17l6-2 4 1 3-1 5 2z" /><path d="M3 19.5h18" /></svg>
+      <span>Desplega</span>
+    </button>
+    <p id="wait">Plegant el paper…</p>
+    <noscript><p id="wait">Cal JavaScript per veure la maqueta.</p></noscript>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

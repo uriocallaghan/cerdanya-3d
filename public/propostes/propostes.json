@@ -124,5 +124,11 @@
     "name": "Ceres",
     "engine": "Gargots vius",
     "note": "Un dibuix infantil amb ceres que tremola una mica, ple de sol i de vaques."
+  },
+  {
+    "slug": "origami",
+    "name": "Origami",
+    "engine": "Malla adaptativa",
+    "note": "La vall plegada d’un sol full de paper estampat, faceta a faceta."
   }
 ]
