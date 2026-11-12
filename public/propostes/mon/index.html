@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#3f8fe0" />
+    <title>Món — la Cerdanya, mapa d'aventura pintat a mà</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="./mon.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Mapa il·lustrat de la Cerdanya: un món pintat amb muntanyes, boscos i pobles dempeus, i un caminant que el recorre"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <header>
+      <a class="back" href="/propostes/">← Propostes</a>
+      <h1>Món</h1>
+    </header>
+    <button id="compass" type="button" aria-label="Torna a mirar cap al nord"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" /><path class="n" d="M20 4 25 20H15z" /><path class="s" d="M20 36 15 20h10z" /><text x="20" y="13.4">N</text></svg></button>
+    <p id="near" aria-live="polite"></p>
+    <aside id="plaque" aria-live="polite" hidden>
+      <button type="button" class="close" aria-label="Tanca">×</button>
+      <h2></h2>
+      <p class="meta"></p>
+      <p class="desc"></p>
+    </aside>
+    <p id="wait">Pintant el món…</p>
+    <noscript><p id="wait">Cal JavaScript per veure el mapa.</p></noscript>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

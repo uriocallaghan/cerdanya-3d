@@ -1,0 +1,54 @@
+:root { --paper: #fff7e0; --ink: #4a3323; --red: #b4472f; --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: linear-gradient(#3f8fe0, #8cc3f1 45%, #eaf3f4); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { position: fixed; inset: 0; font-family: var(--serif); color: var(--ink); -webkit-user-select: none; user-select: none; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#scene.grabbing { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+header { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 9px; pointer-events: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 14px) 0 calc(env(safe-area-inset-left, 0px) + 14px); }
+.back, h1 { pointer-events: auto; margin: 0; background: var(--paper); border-radius: 999px; box-shadow: 0 1px 0 rgba(96, 62, 30, 0.35), 0 4px 14px rgba(30, 60, 130, 0.25); }
+.back { padding: 8px 13px 9px; font: 600 14px/1 var(--serif); color: var(--ink); text-decoration: none; }
+.back:focus-visible, #compass:focus-visible, .close:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+h1 { padding: 7px 14px 9px; font: italic 700 17px/1 var(--serif); letter-spacing: 0.01em; color: var(--red); }
+
+#compass { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 9px); right: calc(env(safe-area-inset-right, 0px) + 12px); width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 3px 6px rgba(30, 60, 130, 0.3)); }
+#compass svg { width: 100%; height: 100%; display: block; transform: rotate(var(--yaw, 0deg)); }
+#compass circle { fill: var(--paper); stroke: #c9a070; stroke-width: 1.5; }
+#compass .n { fill: var(--red); } #compass .s { fill: #d9c8a0; }
+#compass text { font: 700 8px/1 var(--serif); fill: #fff7e0; text-anchor: middle; }
+
+#wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 9px 16px 11px; background: var(--paper); border-radius: 999px;
+  font: italic 600 15px/1 var(--serif); box-shadow: 0 4px 14px rgba(30, 60, 130, 0.25); transition: opacity 0.5s; }
+[data-ready='true'] #wait { opacity: 0; pointer-events: none; }
+
+/* village names: storybook serif with a cream halo */
+.name { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; font: 600 12px/1.1 var(--serif); letter-spacing: 0.015em; color: #4a2f22;
+  text-shadow: 0 0 2px #fff7e0, 0 0 2px #fff7e0, 0 0 3px #fff7e0, 0 0 4px #fff7e0, 0 1px 5px rgba(255, 247, 224, 0.9), 0 0 7px rgba(255, 247, 224, 0.8);
+  opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+.name.on { opacity: 1; visibility: visible; transition: opacity 0.2s; }
+.name.p1 { font-size: 11px; font-weight: 500; font-style: italic; color: #5a4030; }
+.name.p3 { font-size: 14px; font-weight: 700; }
+.name.p4 { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; color: #8f3324; }
+.name.sel { color: var(--red); }
+@media (min-width: 900px) { .name { font-size: 14px; } .name.p1 { font-size: 12.5px; } .name.p3 { font-size: 16.5px; } .name.p4 { font-size: 20px; } h1 { font-size: 19px; } }
+
+#near { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); transform: translateX(-50%); margin: 0; padding: 6px 13px 7px; max-width: calc(100% - 28px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(255, 247, 224, 0.92); border-radius: 999px; font: italic 500 13px/1.1 var(--serif); box-shadow: 0 3px 10px rgba(30, 60, 130, 0.22); pointer-events: none; transition: opacity 0.3s; }
+#near:empty, .plaque-open #near { opacity: 0; }
+#near b { font-style: normal; font-weight: 700; color: var(--red); }
+
+/* the painted name plaque shown on arriving at a village */
+#plaque { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(390px, calc(100% - 24px)); transform: translateX(-50%); padding: 13px 18px 14px; text-align: center;
+  background: linear-gradient(#fffaea, #fbeecb); border-radius: 14px; border: 2px solid #c9a070; outline: 1px solid rgba(255, 250, 234, 0.9); outline-offset: -5px;
+  box-shadow: 0 2px 0 #a8804e, 0 10px 26px rgba(30, 50, 120, 0.35); animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+#plaque[hidden] { display: none; }
+#plaque::before, #plaque::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #c9a070; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2); }
+#plaque::before { left: 7px; } #plaque::after { right: 7px; }
+#plaque h2 { margin: 0; font: 700 22px/1.1 var(--serif); letter-spacing: 0.02em; color: var(--red); }
+#plaque .meta { margin: 4px 0 0; font: italic 500 13px/1.2 var(--serif); color: #7a5a3c; }
+#plaque .desc { margin: 7px 4px 0; font: 400 13.5px/1.36 var(--serif); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; text-wrap: pretty; }
+#plaque .close { position: absolute; top: 3px; right: 8px; width: 30px; height: 30px; border: 0; background: none; font: 400 21px/1 var(--serif); color: #a8804e; cursor: pointer; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 14px); } }
+@media (prefers-reduced-motion: reduce) { .name, #wait, #near { transition: none; } #plaque { animation: none; } }
