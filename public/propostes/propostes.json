@@ -184,5 +184,11 @@
     "name": "Estacions",
     "engine": "Quatre temps",
     "note": "La mateixa vall de la primavera a l’hivern, lliscant el dit."
+  },
+  {
+    "slug": "plastilina",
+    "name": "Plastilina",
+    "engine": "Fang modelat",
+    "note": "Modelada amb plastilina, amb les empremtes dels dits."
   }
 ]
