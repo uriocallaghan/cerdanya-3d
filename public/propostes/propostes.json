@@ -76,5 +76,11 @@
     "name": "Esbós",
     "engine": "Llapis i aiguada",
     "note": "Llapis i aquarel·la sobre paper, com el quadern d’un animador, en 3D."
+  },
+  {
+    "slug": "desplegable",
+    "name": "Llibre desplegable",
+    "engine": "three.js",
+    "note": "Un llibre pop-up que s’obre i la vall s’aixeca en paper plegat."
   }
 ]

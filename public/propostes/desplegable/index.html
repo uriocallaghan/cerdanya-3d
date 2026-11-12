@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Llibre desplegable · La Cerdanya</title>
+<meta name="theme-color" content="#2c1a15">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="escena" aria-label="Llibre desplegable de la Cerdanya"></canvas>
+<div id="noms" aria-hidden="true"></div>
+<header class="capcalera">
+  <a class="enrere" href="/propostes/">← Propostes</a>
+  <span class="nom">Llibre desplegable</span>
+</header>
+<button id="tanca" class="boto" type="button" aria-label="Tanca el llibre" title="Tanca o obre el llibre">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.500-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5c-3.500-.4-6.500 0-8.500 1.500zM12 6.500V19.500" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/></svg>
+</button>
+<div id="etiqueta" class="etiqueta" hidden><span class="forat"></span><strong></strong><em></em></div>
+<p id="carrega" class="carrega">S’està obrint el llibre…</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
