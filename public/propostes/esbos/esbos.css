@@ -1,0 +1,76 @@
+/* Esbós — a page from a sketchbook. The drawing is the canvas; the rest is pencil handwriting on the same paper. */
+:root {
+  --paper: #f6f0e2;
+  --llapis: #4a413b;
+  --ma: "Bradley Hand", "Ink Free", "Segoe Print", "Noteworthy", "Comic Neue", "Apple Chancery", cursive;
+  --marge: 12px;       /* paper left around the sketched frame */
+  --marge-dalt: 46px;
+  --marge-baix: 44px;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--llapis);
+  overscroll-behavior: none; -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.full { position: fixed; inset: 0; touch-action: none; overflow: hidden; cursor: grab; }
+.full:active { cursor: grabbing; }
+#dibuix { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.capcalera {
+  position: fixed; z-index: 3; left: 0; top: 0; right: 0; pointer-events: none;
+  padding: calc(env(safe-area-inset-top) + 11px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);
+  display: flex; align-items: baseline; gap: 14px;
+  font: italic 17px/1.2 var(--ma); color: var(--llapis);
+}
+.enrere { pointer-events: auto; color: inherit; text-decoration: none; opacity: .78; padding: 6px 4px; margin: -6px -4px; }
+.enrere:hover, .enrere:focus-visible { opacity: 1; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; outline: none; }
+.titol { font-size: 22px; font-weight: 700; letter-spacing: .01em; transform: rotate(-1.5deg); opacity: .9; }
+
+.nota {
+  position: absolute; z-index: 2; margin: 0; pointer-events: none;
+  right: calc(env(safe-area-inset-right) + 20px); bottom: calc(env(safe-area-inset-bottom) + 10px);
+  font: italic 16px/1.2 var(--ma); color: var(--llapis); opacity: .8; transform: rotate(-1.2deg); transform-origin: right bottom;
+  white-space: nowrap;
+}
+
+.noms { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lloc {
+  position: absolute; left: 0; top: 0; margin: 0; padding: 1px 3px 1px 0; border: 0; background: none;
+  display: grid; grid-template-columns: auto auto; column-gap: 3px; align-items: end; justify-items: start;
+  font: italic 14px/1.05 var(--ma); color: var(--llapis); white-space: nowrap; text-align: left;
+  transform-origin: 7px 62%; will-change: transform, opacity;
+  opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s .28s; pointer-events: none; cursor: pointer;
+  text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper), 0 0 7px rgba(246,240,226,.8);
+  -webkit-font-smoothing: antialiased;
+}
+.lloc.vist { opacity: .94; visibility: visible; transition: opacity .28s ease; pointer-events: auto; }
+.lloc .casa { display: block; line-height: 0; align-self: center; filter: drop-shadow(0 0 1.5px var(--paper)); }
+.lloc svg { display: block; overflow: visible; }
+.lloc svg path { fill: none; stroke: var(--llapis); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.lloc svg path.w { fill: #e2906d; fill-opacity: .8; stroke: none; }
+.lloc .alt { grid-column: 2; font-size: .82em; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .2s ease, max-height .2s ease; }
+.lloc.p1 { font-size: 12.5px; opacity: 0; }
+.lloc.p1.vist { opacity: .82; }
+.lloc.p3 { font-size: 16.5px; font-weight: 700; }
+.lloc.p4 { font-size: 20px; font-weight: 700; }
+.lloc.esq { direction: rtl; padding: 1px 0 1px 3px; transform-origin: calc(100% - 7px) 62%; }
+.lloc.esq > * { direction: ltr; }
+.lloc.triat { z-index: 2; }
+.lloc.triat .nom { text-decoration: underline; text-decoration-thickness: 1.2px; text-underline-offset: 2px; text-decoration-color: rgba(74,65,59,.7); }
+.lloc.triat .alt { opacity: .9; max-height: 1.4em; padding-top: 2px; }
+.lloc:focus-visible { outline: 1px dashed var(--llapis); outline-offset: 2px; }
+
+.avis { position: fixed; z-index: 5; inset: 0; margin: auto; height: max-content; max-width: 30ch; padding: 0 24px; text-align: center; font: italic 18px/1.35 var(--ma); }
+
+@media (min-width: 760px) {
+  :root { --marge: 22px; --marge-dalt: 54px; --marge-baix: 50px; }
+  .capcalera { padding-top: 15px; padding-left: 30px; font-size: 18px; }
+  .titol { font-size: 25px; }
+  .nota { font-size: 18px; right: 34px; bottom: 14px; }
+  .lloc { font-size: 15.5px; }
+  .lloc.p1 { font-size: 13.5px; }
+  .lloc.p3 { font-size: 18.5px; }
+  .lloc.p4 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { .lloc, .lloc .alt { transition: none; } }

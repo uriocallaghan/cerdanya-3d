@@ -58,5 +58,11 @@
     "name": "Pinzellades",
     "engine": "Traços 3D",
     "note": "Un paisatge fet només de desenes de milers de pinzellades soltes sobre el relleu."
+  },
+  {
+    "slug": "esbos",
+    "name": "Esbós",
+    "engine": "Llapis i aiguada",
+    "note": "Llapis i aquarel·la sobre paper, com el quadern d’un animador, en 3D."
   }
 ]
