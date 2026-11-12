@@ -54,6 +54,12 @@
     "note": "Un joc de taula de peces hexagonals il·lustrades, una per cada quilòmetre de vall."
   },
   {
+    "slug": "aquarella",
+    "name": "Aquarel·la",
+    "engine": "Simulació de pigment",
+    "note": "Aquarel·la de debò simulada: el mapa es pinta sol davant teu sobre paper de cotó."
+  },
+  {
     "slug": "tracos",
     "name": "Pinzellades",
     "engine": "Traços 3D",

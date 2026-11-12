@@ -1,0 +1,21 @@
+// Debug view of the map-space layers (scratch output). usage: node layers.mjs <outdir>
+import sharp from 'sharp';
+import path from 'node:path';
+import { decodeTerrain } from '../../../public/propostes/aquarella/projeccio.js';
+import { analyse } from '../../../public/propostes/aquarella/terreny.js';
+const DATA = path.resolve(import.meta.dirname, '../../../public/propostes/aquarella/data');
+const out = process.argv[2];
+const t = await sharp(path.join(DATA, 'terreny.webp')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const T = decodeTerrain(t.data, t.info.width, t.info.height);
+const o = await sharp(path.join(DATA, 'orto.webp')).ensureAlpha().raw().toBuffer();
+const t0 = performance.now();
+const L = analyse(T, o, 56.4);
+console.log('analyse ms', (performance.now() - t0).toFixed(0));
+const W = T.w, H = T.h, img = Buffer.alloc(W * 2 * H * 2 * 3);
+const put = (ox, oy, f) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = f(y * W + x), o = ((y + oy) * W * 2 + x + ox) * 3; img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2]; } };
+const g = (v) => { const q = Math.max(0, Math.min(255, v * 255)); return [q, q, q]; };
+put(0, 0, (i) => g(L.forest[i]));
+put(W, 0, (i) => g(L.shadeC[i]));
+put(0, H, (i) => g(L.plain[i]));
+put(W, H, (i) => g(L.tone[i]));
+await sharp(img, { raw: { width: W * 2, height: H * 2, channels: 3 } }).png().toFile(path.join(out, 'layers.png'));
