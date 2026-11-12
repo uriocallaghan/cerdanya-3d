@@ -94,5 +94,11 @@
     "name": "Línia clara",
     "engine": "Vectors",
     "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
+  },
+  {
+    "slug": "planeta",
+    "name": "Planeta",
+    "engine": "Esfera",
+    "note": "La Cerdanya en un planeta petit que fas girar amb el dit, amb núvols en òrbita."
   }
 ]

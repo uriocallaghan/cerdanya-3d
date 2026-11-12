@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planeta — la Cerdanya en un món petit</title>
+<meta name="theme-color" content="#2a66cc">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3b86e0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  body { position: fixed; inset: 0; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; color: #2b2950;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+  #c:active { cursor: grabbing; }
+  #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .lb { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .28s ease; white-space: nowrap; text-align: center; line-height: 1.05; will-change: transform;
+    text-shadow: 0 0 2px #fffbe6, 0 0 2px #fffbe6, 0 0 4px #fffbe6, 0 1px 5px rgba(255, 251, 230, .95), 0 0 9px rgba(255, 251, 230, .8); }
+  .lb.on { opacity: 1; }
+  .lb b { display: block; font-weight: 600; }
+  .lb i { display: none; font-size: 12px; font-style: italic; margin-top: 1px; color: #8a3a2a; }
+  .lb.sel i { display: block; }
+  .lb.sel { z-index: 2; }
+  .lb.sel b { color: #a3341f; font-weight: 600; font-style: normal; }
+  .p1.sel b, .p2.sel b { font-size: 15px; }
+  .p4 b { font-size: 19px; letter-spacing: .015em; }
+  .p3 b { font-size: 15px; }
+  .p2 b { font-size: 12.5px; font-weight: 500; }
+  .p1 b { font-size: 11.5px; font-weight: 400; font-style: italic; }
+  header { position: absolute; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  header a { pointer-events: auto; text-decoration: none; color: #2b2950; font-size: 14px; padding: 7px 12px 8px; border-radius: 999px; background: rgba(255, 251, 232, .82);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 2px 8px rgba(24, 60, 130, .22); }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; font-style: italic; letter-spacing: .01em; color: #fffbe8; text-shadow: 0 1px 6px rgba(20, 50, 120, .55); }
+  #msg { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-style: italic; font-size: 16px; color: #fffbe8; text-shadow: 0 1px 6px rgba(20, 50, 120, .5); }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="La Cerdanya en un planeta petit: arrossega per fer-lo girar, pessiga per apropar-t'hi"></canvas>
+<div id="labels"></div>
+<header><a href="/propostes/">← Propostes</a><h1>Planeta</h1></header>
+<div id="msg">Fent girar el món…</div>
+<script type="module" src="planeta.js"></script>
+</body>
+</html>
