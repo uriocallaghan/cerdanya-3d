@@ -96,6 +96,12 @@
     "note": "Un vol baix sobre els prats, amb l’herba i les flors movent-se amb el vent."
   },
   {
+    "slug": "llana",
+    "name": "Llana",
+    "engine": "Pèl per capes",
+    "note": "Una maqueta de feltre i llana, amb ovelles de pompó i núvols de cotó."
+  },
+  {
     "slug": "linia",
     "name": "Línia clara",
     "engine": "Vectors",
