@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gravat · La Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="La Cerdanya com una làmina gravada al burí i pintada a mà amb aquarel·la.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" aria-label="Làmina gravada de la Cerdanya: vista des dels prats d'Urús cap a Puigcerdà i el Carlit"></canvas>
+  <canvas id="txt" aria-hidden="true"></canvas>
+</div>
+<header id="chrome">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <span class="name">Gravat</span>
+</header>
+<div id="card" role="dialog" aria-live="polite" hidden>
+  <div class="card-in">
+    <div class="card-name"></div>
+    <div class="card-alt"></div>
+    <div class="card-desc"></div>
+  </div>
+</div>
+<div id="hint">Pessiga per veure el burí · toca un poble</div>
+<noscript><p class="nojs">Aquesta làmina necessita JavaScript i WebGL2.</p></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

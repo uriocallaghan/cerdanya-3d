@@ -186,6 +186,12 @@
     "note": "Una capsa de música que gira i toca la melodia que dibuixen les carenes."
   },
   {
+    "slug": "gravat",
+    "name": "Gravat",
+    "engine": "Burí i aiguada",
+    "note": "Gravat al burí acolorit a mà, com les edicions il·lustrades de fa cent anys."
+  },
+  {
     "slug": "siluetes",
     "name": "Siluetes",
     "engine": "Contrallum",
