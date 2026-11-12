@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Risografia · la Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#a8896a">
+<link rel="stylesheet" href="riso.css">
+</head>
+<body>
+<canvas id="c" aria-label="Mapa de la Cerdanya imprès en risografia"></canvas>
+<header class="chrome">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <span class="name">Risografia</span>
+</header>
+<button id="reprint" class="reprint" type="button" disabled><span>Reimprimeix</span></button>
+<p id="hint" class="hint">pessiga per veure la trama</p>
+<div id="tip" class="tip" hidden><b></b><i></i><span></span></div>
+<div id="loading" class="loading"><span>tintant els tambors…</span></div>
+<script type="module" src="riso.js"></script>
+</body>
+</html>

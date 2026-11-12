@@ -156,6 +156,12 @@
     "note": "Rajoles trencades i enganxades a la manera modernista, que brillen quan inclines el mòbil."
   },
   {
+    "slug": "riso",
+    "name": "Risografia",
+    "engine": "Tintes planes",
+    "note": "Impresa amb tres tintes de risografia, amb tramats i desajustos de registre."
+  },
+  {
     "slug": "nit",
     "name": "Nit d’estiu",
     "engine": "Llum i resplendor",
