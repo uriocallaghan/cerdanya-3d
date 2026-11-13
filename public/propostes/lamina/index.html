@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Làmina d'escola · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    background-color: #ddd8bd;
+    background-image:
+      radial-gradient(ellipse at 50% 30%, rgba(255, 252, 232, 0.55), rgba(255, 252, 232, 0) 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #e6e0c6 0%, #dcd6b8 60%, #b9c3a2 60.2%, #aab894 100%);
+    font-family: "Gill Sans", "Gill Sans MT", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+    color: #3a2c24;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  #c { position: fixed; inset: 0; touch-action: none; display: block; cursor: grab; }
+  #c:active { cursor: grabbing; }
+  header {
+    position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 12px);
+    pointer-events: none;
+  }
+  header a, header h1 { pointer-events: auto; }
+  header a {
+    font-size: 14px; color: #3a2c24; text-decoration: none; background: rgba(246, 238, 214, 0.86);
+    padding: 5px 10px 6px; border-radius: 3px; box-shadow: 0 1px 3px rgba(60, 40, 20, 0.2); border: 1px solid rgba(58, 44, 36, 0.25);
+  }
+  header h1 {
+    margin: 0; font: italic 600 17px/1 "Baskerville", "Hoefler Text", Georgia, serif; letter-spacing: 0.2px;
+    background: rgba(246, 238, 214, 0.86); padding: 6px 10px 7px; border-radius: 3px; box-shadow: 0 1px 3px rgba(60, 40, 20, 0.2); border: 1px solid rgba(58, 44, 36, 0.25);
+  }
+  #tabs {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px);
+    display: flex; gap: 0; align-items: stretch; background: #f4ead0; border: 1px solid #3a2c24; border-radius: 3px;
+    box-shadow: 0 3px 10px rgba(60, 40, 20, 0.28), inset 0 0 0 3px #f4ead0, inset 0 0 0 4px rgba(58, 44, 36, 0.35);
+    padding: 4px;
+  }
+  #tabs .lab { font: italic 13px "Baskerville", Georgia, serif; align-self: center; padding: 0 8px 0 6px; color: #6a5446; white-space: nowrap; }
+  #tabs button {
+    font: 600 13.5px "Gill Sans", "Avenir Next", Arial, sans-serif; letter-spacing: 1.2px; text-transform: uppercase;
+    background: transparent; color: #3a2c24; border: 0; padding: 9px 11px; border-radius: 2px; cursor: pointer;
+  }
+  #tabs button[aria-pressed="true"] { background: #8c2e22; color: #fbf3dc; }
+  #card {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 70px); transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    width: min(92vw, 420px); box-sizing: border-box; display: flex; gap: 12px; align-items: flex-start;
+    background: #fbf5e2; border: 1px solid #3a2c24; box-shadow: 0 6px 18px rgba(60, 40, 20, 0.3), inset 0 0 0 4px #fbf5e2, inset 0 0 0 5px rgba(140, 46, 34, 0.5);
+    padding: 14px 16px; transition: opacity 0.22s, transform 0.22s; border-radius: 2px;
+  }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card h2 { margin: 0 0 2px; font: 600 19px/1.15 "Baskerville", "Hoefler Text", Georgia, serif; }
+  #card i { font: italic 14px "Baskerville", Georgia, serif; color: #6a5446; }
+  #card p { margin: 6px 0 0; font: 15px/1.35 "Baskerville", "Hoefler Text", Georgia, serif; }
+  #card p.muted { color: #8a7466; font-style: italic; font-size: 13px; }
+  #card .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #8c2e22; color: #fbf3dc; display: grid; place-items: center; font: 700 14px "Gill Sans", Arial, sans-serif; margin-top: 2px; }
+  #hint { position: fixed; right: calc(env(safe-area-inset-right) + 12px); top: calc(env(safe-area-inset-top) + 12px); font: italic 13px "Baskerville", Georgia, serif; color: #6a5446; pointer-events: none; transition: opacity 0.6s; }
+  @media (max-width: 520px) { #hint { display: none; } #tabs .lab { display: none; } }
+  @media (prefers-reduced-motion: reduce) { #card { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Làmina escolar il·lustrada de la Cerdanya: tall de la vall amb els estatges de vegetació"></canvas>
+<header><a href="/propostes/">← Propostes</a><h1>Làmina d'escola</h1></header>
+<div id="hint">Pessiga o roda per apropar-t’hi · toca els números i els pobles</div>
+<nav id="tabs" aria-label="Tria el tall"><span class="lab">Tall per</span><button type="button">Bellver</button><button type="button">Puigcerdà</button><button type="button">Llívia</button></nav>
+<div id="card" role="status" aria-live="polite"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

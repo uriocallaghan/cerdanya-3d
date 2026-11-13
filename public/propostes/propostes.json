@@ -310,5 +310,11 @@
     "name": "Cartell",
     "engine": "Cartell de viatge",
     "note": "Un cartell de viatge dels anys trenta que respira quan el mous."
+  },
+  {
+    "slug": "lamina",
+    "name": "Làmina d’escola",
+    "engine": "Tall de natura",
+    "note": "Un tall de la vall per a l’escola, amb les plantes i els animals de cada altura."
   }
 ]
