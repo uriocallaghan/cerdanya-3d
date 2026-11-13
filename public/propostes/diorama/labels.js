@@ -23,7 +23,7 @@ export function makeLabels(host, places, camera) {
     const W = host.clientWidth, H = host.clientHeight, kept = [];
     const minP = pxPerKm > 58 ? 1 : 2;
     for (const t of tags) {
-      v.set(t.p.x, t.p.y + 0.34, t.p.z).project(camera);
+      v.set(t.p.x, t.p.y + 0.18, t.p.z).project(camera);
       t.on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && (t.p.priority >= minP || t === open);
       t.x = (v.x * 0.5 + 0.5) * W; t.y = (-v.y * 0.5 + 0.5) * H;
     }

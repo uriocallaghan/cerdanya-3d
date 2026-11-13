@@ -1,4 +1,4 @@
-// The little things that live on the island — firs, round trees, houses, churches,
+// The little things that live on the island — pines, firs, poplars, stone houses, churches,
 // sheep, cows, haystacks, boulders — each modelled from a handful of triangles and
 // drawn thousands of times with InstancedMesh.
 import * as THREE from './vendor/three.module.min.js';
@@ -84,38 +84,82 @@ const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 const W = [1, 1, 1];
 
 // ───────────── the models (about one unit tall; scaled when placed) ─────────────
-export function fir() {
-  const k = new Kit(), dark = hex('#1d5a4a'), mid = hex('#2f7a57'), light = hex('#57a566'), trunk = hex('#7a5236');
-  k.tube({ r: 0.07, r2: 0.05, h: 0.22, seg: 3, col: trunk });
-  k.cone({ r: 0.36, h: 0.5, y: 0.14, seg: 6, base: dark, tip: mid });
-  k.cone({ r: 0.28, h: 0.46, y: 0.4, seg: 6, base: dark, tip: mixc(mid, light, 0.5), turn: 0.5 });
-  k.cone({ r: 0.19, h: 0.42, y: 0.66, seg: 6, base: mid, tip: light, turn: 1 });
+// trees of the Cerdanya: mountain pine and fir up high, Scots pine on the middle slopes,
+// ash, oak and birch low down, poplars in rows along the rivers
+export function fir() { // pi negre / avet: slender, dark
+  const k = new Kit(), dark = hex('#1b4f43'), mid = hex('#2a6a50'), light = hex('#4a9160'), trunk = hex('#6e4a33');
+  k.tube({ r: 0.06, r2: 0.045, h: 0.22, seg: 3, col: trunk });
+  k.cone({ r: 0.3, h: 0.5, y: 0.14, seg: 6, base: dark, tip: mid });
+  k.cone({ r: 0.23, h: 0.46, y: 0.42, seg: 6, base: dark, tip: mixc(mid, light, 0.5), turn: 0.5 });
+  k.cone({ r: 0.15, h: 0.44, y: 0.7, seg: 6, base: mid, tip: light, turn: 1 });
   return k.build();
 }
-function leaf() { // white-ish so the instance colour decides: green, blossom or gold
-  const k = new Kit(), trunk = hex('#8a5c3c');
-  k.tube({ r: 0.07, r2: 0.05, h: 0.4, seg: 4, col: trunk });
-  k.blob({ y: 0.62, sx: 0.42, sy: 0.4, sz: 0.42, detail: 1, colour: (ny) => mixc([0.8, 0.86, 0.84], [1.06, 1.06, 1.0], ny * 0.5 + 0.5) });
+function pine() { // pi roig: a tall orange trunk under a loose, flat-topped crown
+  const k = new Kit(), trunk = hex('#b0673e'), trunk2 = hex('#d08a52');
+  const crown = (ny) => mixc(hex('#24573f'), hex('#4f8f58'), ny * 0.5 + 0.5);
+  k.tube({ r: 0.05, r2: 0.035, h: 0.78, seg: 4, col: trunk, col2: trunk2 });
+  k.blob({ y: 0.8, sx: 0.3, sy: 0.18, sz: 0.28, detail: 0, colour: crown });
+  k.blob({ x: 0.1, y: 0.96, z: -0.05, sx: 0.21, sy: 0.13, sz: 0.19, detail: 0, colour: crown });
   return k.build();
 }
-function house(roof = hex('#c05a3c')) {
-  const k = new Kit(), wall = hex('#fbf1d8'), wall2 = hex('#efe0bd'), dark = hex('#7c4a34');
-  k.box({ y: -0.5, w: 1.3, h: 1.15, d: 0.86, col: wall, top: wall2 });           // walls, with a foot that sinks into the slope
-  k.roof({ y: 0.65, w: 1.3, d: 0.86, h: 0.5, col: roof, wall, over: 0.09 });
-  k.box({ x: 0.3, y: 0.82, z: -0.16, w: 0.16, h: 0.42, d: 0.16, col: wall2, top: dark }); // chimney
-  k.box({ x: -0.1, y: 0, z: 0.435, w: 0.2, h: 0.36, d: 0.02, col: dark });       // door
-  k.box({ x: 0.3, y: 0.24, z: 0.435, w: 0.18, h: 0.18, d: 0.02, col: hex('#6f93b8') }); // window
+function leaf() { // white-ish so the instance colour decides the green
+  const k = new Kit(), trunk = hex('#7a5a40');
+  k.tube({ r: 0.06, r2: 0.045, h: 0.4, seg: 4, col: trunk });
+  k.blob({ y: 0.62, sx: 0.4, sy: 0.38, sz: 0.4, detail: 1, colour: (ny) => mixc([0.8, 0.86, 0.84], [1.06, 1.06, 1.0], ny * 0.5 + 0.5) });
   return k.build();
 }
-function church() {
-  const k = new Kit(), wall = hex('#f3e7c8'), stone = hex('#e2d3b0'), roof = hex('#b4563c'), slate = hex('#6b6f96'), dark = hex('#6a4533');
-  k.box({ y: -0.5, w: 1.7, h: 1.4, d: 0.95, col: wall });
-  k.roof({ y: 0.9, w: 1.7, d: 0.95, h: 0.55, col: roof, wall, over: 0.08 });
-  k.box({ x: -0.95, y: -0.5, w: 0.62, h: 2.6, d: 0.62, col: stone });            // bell tower
-  k.box({ x: -0.95, y: 1.55, z: 0.315, w: 0.2, h: 0.3, d: 0.02, col: dark });
-  k.pyramid({ x: -0.95, y: 2.1, w: 0.78, h: 0.75, col: slate });
-  k.blob({ x: 0.92, y: 0.35, sx: 0.36, sy: 0.75, sz: 0.4, detail: 0, colour: () => stone }); // apse
-  k.box({ x: 0.2, y: 0, z: 0.48, w: 0.22, h: 0.42, d: 0.02, col: dark });
+function poplar() { // pollancre: a tall narrow flame
+  const k = new Kit(), trunk = hex('#8c8270');
+  k.tube({ r: 0.04, r2: 0.03, h: 0.25, seg: 4, col: trunk });
+  k.blob({ y: 0.62, sx: 0.15, sy: 0.5, sz: 0.15, detail: 1, colour: (ny) => mixc([0.8, 0.86, 0.84], [1.06, 1.06, 1.0], ny * 0.5 + 0.5) });
+  return k.build();
+}
+// stone and slate: the walls are granite and schist (grey-ochre), the roofs dark slate (pissarra),
+// wooden balconies (balconades) under the eaves
+const STONE = hex('#c9bca4'), STONE2 = hex('#b3a68f'), SLATE = hex('#575a63'), SLATE2 = hex('#6a6d76'), WOOD = hex('#6b4a32'), HOLE = hex('#3a3236');
+function house() {
+  const k = new Kit();
+  k.box({ y: -0.5, w: 1.3, h: 1.3, d: 0.9, col: STONE, top: STONE2 });                // walls, with a foot that sinks into the slope
+  k.roof({ y: 0.8, w: 1.3, d: 0.9, h: 0.42, col: SLATE, wall: STONE, over: 0.08 });
+  k.box({ x: 0.36, y: 0.95, z: -0.18, w: 0.16, h: 0.4, d: 0.16, col: STONE2, top: HOLE }); // chimney
+  k.box({ y: 0.5, z: 0.5, w: 1.0, h: 0.06, d: 0.16, col: WOOD });                     // balcony floor
+  k.box({ y: 0.56, z: 0.575, w: 1.0, h: 0.16, d: 0.02, col: WOOD });                  // balcony rail
+  k.box({ x: -0.2, y: 0, z: 0.455, w: 0.2, h: 0.36, d: 0.02, col: WOOD });            // door
+  for (const x of [0.25, -0.2, 0.3]) k.box({ x, y: x === 0.25 ? 0.08 : 0.6, z: 0.455, w: 0.13, h: 0.17, d: 0.02, col: HOLE }); // small windows
+  return k.build();
+}
+function barn() { // borda: a stone ground floor, a wooden hay loft open under a big slate roof
+  const k = new Kit(), wood = hex('#8a6440');
+  k.box({ y: -0.5, w: 1.4, h: 1.0, d: 0.95, col: STONE2, top: STONE2 });
+  k.box({ y: 0.5, w: 1.3, h: 0.32, d: 0.88, col: wood, top: wood });
+  k.roof({ y: 0.82, w: 1.4, d: 0.95, h: 0.5, col: SLATE2, wall: wood, over: 0.1 });
+  k.box({ x: 0.71, y: 0.52, w: 0.02, h: 0.26, d: 0.5, col: HOLE });                    // the open loft
+  k.box({ x: -0.15, y: 0, z: 0.48, w: 0.4, h: 0.42, d: 0.02, col: WOOD });             // stable door
+  return k.build();
+}
+function church() { // romanesque: nave, apse and a square bell tower with a slate spire
+  const k = new Kit(), dark = HOLE;
+  k.box({ y: -0.5, w: 1.7, h: 1.4, d: 0.95, col: STONE });
+  k.roof({ y: 0.9, w: 1.7, d: 0.95, h: 0.5, col: SLATE, wall: STONE, over: 0.07 });
+  k.tube({ x: 0.85, y: -0.5, r: 0.42, h: 1.25, seg: 8, col: STONE, cap: false });    // apse
+  k.cone({ x: 0.85, y: 0.75, r: 0.46, h: 0.38, seg: 8, base: SLATE, tip: SLATE2 });
+  k.box({ x: -0.95, y: -0.5, w: 0.62, h: 2.8, d: 0.62, col: STONE2 });               // bell tower
+  for (const z of [0.315, -0.315]) k.box({ x: -0.95, y: 1.75, z, w: 0.22, h: 0.32, d: 0.02, col: dark });
+  for (const x of [-0.635, -1.265]) k.box({ x, y: 1.75, w: 0.02, h: 0.32, d: 0.22, col: dark });
+  k.pyramid({ x: -0.95, y: 2.3, w: 0.74, h: 0.7, col: SLATE });
+  k.box({ x: 0.2, y: 0, z: 0.48, w: 0.24, h: 0.46, d: 0.02, col: dark });
+  return k.build();
+}
+function chapel() { // a village church with a bell gable (espadanya) on the west front
+  const k = new Kit(), dark = HOLE;
+  k.box({ y: -0.5, w: 1.6, h: 1.35, d: 0.9, col: STONE });
+  k.roof({ y: 0.85, w: 1.6, d: 0.9, h: 0.45, col: SLATE, wall: STONE, over: 0.07 });
+  k.tube({ x: 0.8, y: -0.5, r: 0.4, h: 1.2, seg: 8, col: STONE });                   // apse
+  k.cone({ x: 0.8, y: 0.7, r: 0.44, h: 0.34, seg: 8, base: SLATE, tip: SLATE2 });
+  k.box({ x: -0.78, y: 0.6, w: 0.14, h: 1.25, d: 0.8, col: STONE2 });                // the gable wall rising above the roof
+  k.pyramid({ x: -0.78, y: 1.85, w: 0.8, h: 0.3, col: STONE2 });
+  for (const z of [-0.18, 0.18]) k.box({ x: -0.78, y: 1.35, z, w: 0.16, h: 0.3, d: 0.18, col: dark }); // two bell openings
+  k.box({ x: -0.86, y: 0, w: 0.02, h: 0.46, d: 0.26, col: dark });
   return k.build();
 }
 function sheep() {
@@ -154,20 +198,23 @@ function rock() { // a faceted lump: an icosahedron knocked out of shape
 
 // colour variants (multiplied with the model's own colours)
 const TINT = {
-  fir: ['#ffffff', '#eaf6ee', '#f6ffe6', '#dff0f0'].map(hex),
-  leaf: ['#74c24f', '#8fd15c', '#5fb055', '#f7b6cc', '#eebc4c'].map(hex),
-  slate: ['#ffffff', '#f4efe6', '#fbf6ee'].map(hex),
-  house: ['#ffffff', '#fff2e0', '#f6e6d6', '#ffffff', '#f3e4e4', '#fff8dc', '#eadccc', '#fffaf0'].map(hex),
-  church: ['#ffffff'].map(hex),
+  fir: ['#ffffff', '#eaf6ee', '#f2fae6', '#dff0f0'].map(hex),
+  pine: ['#ffffff', '#f4f8ea', '#e8f2ee', '#fbf6e8'].map(hex),
+  leaf: ['#6aae4c', '#7fbd55', '#5a9e4a', '#94c25c'].map(hex),          // ash, oak, birch: greens only
+  poplar: ['#8cc65a', '#9fd060', '#7ab852', '#d6c752'].map(hex),          // the odd one already turning
+  house: ['#ffffff', '#f3eee6', '#fff6e8', '#e9e6e2', '#f6efe0', '#fffaf2', '#ece4d8', '#ffffff'].map(hex),
+  barn: ['#ffffff', '#f2ebe0', '#e8e2da'].map(hex),
+  church: ['#ffffff'].map(hex), chapel: ['#ffffff', '#f6efe4'].map(hex),
   sheep: ['#fffdf4', '#5a4a44'].map(hex),
   cow: ['#a8623c', '#f4e8cf', '#6b4433'].map(hex),
   hay: ['#ffffff'].map(hex),
   rock: ['#bdb6d4', '#eef0fb'].map(hex),
 };
-// world size of one model unit, in km: toy-sized, not to scale
-const SIZE = { fir: 0.4, leaf: 0.3, house: 0.175, slate: 0.175, church: 0.19, sheep: 0.085, cow: 0.105, hay: 0.13, rock: 0.11 };
-const MODEL = { fir, leaf, house, slate: () => house(hex('#6f7399')), church, sheep, cow, hay, rock };
-const CHUNKS = { fir: 4, leaf: 3 }; // these are split into n × n tiles so the camera can skip most of them when close
+// world size of one model unit, in km (the bake uses the same table): small, so the valley reads wide
+const SIZE = { fir: 0.2, pine: 0.2, leaf: 0.15, poplar: 0.2, house: 0.085, barn: 0.085, church: 0.1, chapel: 0.1, sheep: 0.04, cow: 0.05, hay: 0.06, rock: 0.07 };
+const MODEL = { fir, pine, leaf, poplar, house, barn, church, chapel, sheep, cow, hay, rock };
+const TREES = new Set(['fir', 'pine', 'leaf', 'poplar']);
+const CHUNKS = { fir: 4, pine: 4, leaf: 3 }; // these are split into n × n tiles so the camera can skip most of them when close
 
 export async function buildThings(meta, land) {
   const buf = await (await fetch(new URL('./data/things.bin', import.meta.url))).arrayBuffer();
@@ -181,7 +228,7 @@ export async function buildThings(meta, land) {
       const tx = Math.min(n - 1, Math.max(0, Math.floor((x / sx + 0.5) * n))), tz = Math.min(n - 1, Math.max(0, Math.floor((z / sz + 0.5) * n)));
       tiles[tz * n + tx].push(x, z, (dv.getUint8(o + 4) / 255) * Math.PI * 2, dv.getUint8(o + 5) / 100, dv.getUint8(o + 6));
     }
-    const mat = paint({ vertexColors: true, sway: kind === 'fir' || kind === 'leaf', grain: 0.02 });
+    const mat = paint({ vertexColors: true, sway: TREES.has(kind), grain: 0.02 });
     for (const t of tiles) {
       const c = t.length / 5; if (!c) continue;
       const mesh = new THREE.InstancedMesh(geo, mat, c), tint = new Float32Array(c * 3), shade = new Float32Array(c);
@@ -199,7 +246,7 @@ export async function buildThings(meta, land) {
       const g = geo.clone(); // per-instance sun shade lives on the geometry, so each tile gets its own copy
       g.setAttribute('aShade', new THREE.InstancedBufferAttribute(shade, 1)); mesh.geometry = g;
       mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false;
-      mesh.userData = { full: c, thinnable: kind === 'fir' || kind === 'leaf' };
+      mesh.userData = { full: c, thinnable: TREES.has(kind) };
       group.add(mesh); triangles += (geo.index.count / 3) * c;
     }
   }

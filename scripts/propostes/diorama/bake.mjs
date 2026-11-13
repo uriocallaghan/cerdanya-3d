@@ -224,29 +224,32 @@ const places = JSON.parse(readFileSync(path.join(ROOT, 'public/data/places.geojs
   .map((f) => ({ ...f.properties, px: lngToPx(f.geometry.coordinates[0]), py: latToPx(f.geometry.coordinates[1]) }))
   .sort((a, b) => b.priority - a.priority);
 const R = rng(20261112);
-const T = { fir: [], leaf: [], house: [], slate: [], church: [], sheep: [], cow: [], hay: [], rock: [] };
+const T = { fir: [], pine: [], leaf: [], poplar: [], house: [], barn: [], church: [], chapel: [], sheep: [], cow: [], hay: [], rock: [] };
+// world size of one model unit, in km (the page uses the same table): small, so the valley reads wide
+const SIZE = { fir: 0.2, pine: 0.2, leaf: 0.15, poplar: 0.2, house: 0.085, barn: 0.085, church: 0.1, chapel: 0.1, sheep: 0.04, cow: 0.05, hay: 0.06, rock: 0.07 };
 const add = (list, px, py, rot, scale, variant) => list.push([px, py, rot, scale, variant]);
-const HOUSES = { 4: 30, 3: 15, 2: 8, 1: 4 }, RADIUS = { 4: 16, 3: 11, 2: 7.5, 1: 5 }; // radius in mosaic px
+const HOUSES = { 4: 70, 3: 30, 2: 14, 1: 7 }, RADIUS = { 4: 12, 3: 8, 2: 5.5, 1: 4 }; // radius in mosaic px
 const houseAt = []; // [px, py, r] for separation and clearings
 const clear = new Float32Array(MW * MH); // 1 where a village keeps the trees away
 for (const p of places) {
   if (!inside[idx(Math.round(p.px), Math.round(p.py))]) continue;
   const n = HOUSES[p.priority], rad = RADIUS[p.priority], dir = R() * Math.PI;
   const own = [];
-  if (p.priority >= 2) { add(T.church, p.px, p.py, dir + (R() - 0.5) * 0.3, p.priority >= 4 ? 1.5 : p.priority >= 3 ? 1.2 : 0.85, p.priority); houseAt.push([p.px, p.py, 3.6]); own.push([p.px, p.py]); }
+  if (p.priority >= 2) { add(p.priority >= 3 ? T.church : T.chapel, p.px, p.py, dir + (R() - 0.5) * 0.3, p.priority >= 4 ? 1.5 : p.priority >= 3 ? 1.2 : 1, p.priority); houseAt.push([p.px, p.py, 2.0]); own.push([p.px, p.py]); }
   let tries = 0;
   while (own.length < n + (p.priority >= 2 ? 1 : 0) && tries++ < 900) {
     const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad * (0.25 + (0.75 * tries) / 900 + 0.35), x = p.px + Math.cos(a) * d, y = p.py + Math.sin(a) * d * 0.8;
     const i = idx(Math.round(x), Math.round(y));
     if (!inside[i] || !inside[i + 3] || !inside[i - 3] || !inside[i + 3 * MW] || !inside[i - 3 * MW] || slopeS[i] > 24 || lakeF[i] > 0.05 || riverF[i] > 1.2) continue;
-    if (houseAt.some(([hx, hy, hr]) => Math.hypot(hx - x, hy - y) < hr + 1.75)) continue;
-    const big = p.priority >= 3 && R() < 0.35;
-    add(R() < 0.2 ? T.slate : T.house, x, y, dir + (R() < 0.3 ? Math.PI / 2 : 0) + (R() - 0.5) * 0.35, (big ? 1.25 : 0.85) + R() * 0.3, Math.floor(R() * 8));
-    houseAt.push([x, y, big ? 2.2 : 1.8]); own.push([x, y]);
+    if (houseAt.some(([hx, hy, hr]) => Math.hypot(hx - x, hy - y) < hr + 0.95)) continue;
+    // houses huddle round the church along one street direction; barns (bordes) sit towards the edge
+    const big = p.priority >= 3 && R() < 0.35, barn = Math.hypot(x - p.px, y - p.py) > rad * 0.55 && R() < 0.35;
+    add(barn ? T.barn : T.house, x, y, dir + (R() < 0.3 ? Math.PI / 2 : 0) + (R() - 0.5) * 0.2, (big ? 1.2 : 0.85) + R() * 0.3, Math.floor(R() * 8));
+    houseAt.push([x, y, big ? 1.15 : 0.95]); own.push([x, y]);
   }
-  for (const [x, y] of own) for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+  for (const [x, y] of own) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
     const j = idx(Math.round(x) + dx, Math.round(y) + dy), d = Math.hypot(dx, dy);
-    if (j >= 0 && j < clear.length) clear[j] = Math.max(clear[j], 1 - d / 6.5);
+    if (j >= 0 && j < clear.length) clear[j] = Math.max(clear[j], 1 - d / 4.5);
   }
 }
 const clearF = blur(clear, 1);
@@ -281,7 +284,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[
 const C = {
   low: hex('#b4d665'), mid: hex('#8ccb5c'), high: hex('#74bd5e'), alp: hex('#a9cc6c'), dry: hex('#cdd486'),
   forest: hex('#2e7350'), forest2: hex('#3d8757'), rock: hex('#bdb7d2'), rock2: hex('#a39cc4'), scree: hex('#d0cadd'), crag: hex('#8c84b6'),
-  snow: hex('#ffffff'), snow2: hex('#e8eefc'), lake: hex('#58b3ea'), lake2: hex('#8fd3f5'), hedge: hex('#4f9a52'), village: hex('#ead9a4'),
+  snow: hex('#ffffff'), snow2: hex('#e8eefc'), lake: hex('#58b3ea'), lake2: hex('#8fd3f5'), hedge: hex('#4f9a52'), village: hex('#d8ccae'),
 };
 for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) {
   const x = cx0 + tx / TEX, y = cy0 + ty / TEX, o = (ty * TW + tx) * 4;
@@ -366,7 +369,7 @@ for (const [col, k, dw] of [['#4f9bd6', 1, 1.1], ['#74c4f0', 1, 0], ['#c9ecfb', 
 }
 // lanes inside a village: every house to its nearest neighbour
 ctx.strokeStyle = '#f6ebc6'; ctx.lineWidth = 2.2;
-for (const [hx, hy] of [...T.house, ...T.slate]) {
+for (const [hx, hy] of [...T.house, ...T.barn]) {
   let bd = 1e9, bx = hx, by = hy;
   for (const [ox, oy] of houseAt) { const d = Math.hypot(ox - hx, oy - hy); if (d > 0.01 && d < bd) { bd = d; bx = ox; by = oy; } }
   if (bd < 9) { ctx.beginPath(); ctx.moveTo(tX(hx), tY(hy)); ctx.lineTo(tX(bx), tY(by)); ctx.stroke(); }
@@ -378,17 +381,20 @@ const free = (x, y, r) => !houseAt.some(([hx, hy, hr]) => Math.hypot(hx - x, hy 
 const insideAt = (x, y) => { const i = idx(Math.round(x), Math.round(y)); return inside[i] && inside[i - 2] && inside[i + 2] && inside[i - 2 * MW] && inside[i + 2 * MW]; };
 // trees on a jittered grid wherever the photo says forest
 {
-  const SP = 3.1; // mosaic px between trees ≈ 175 m
+  const SP = 2.2; // mosaic px between trees ≈ 125 m
   for (let gy = 0; gy * SP < ch; gy++) for (let gx = 0; gx * SP < cw; gx++) {
     const x = cx0 + (gx + 0.5 + (R() - 0.5) * 0.9 + (gy % 2) * 0.5) * SP, y = cy0 + (gy + 0.5 + (R() - 0.5) * 0.9) * SP;
     if (!insideAt(x, y)) continue;
     const i = idx(Math.round(x), Math.round(y)), e = demS[i];
     const f = bil(forestF, x, y) - bil(clearF, x, y) * 0.9;
-    if (f < 0.42 + R() * 0.2 || lakeF[i] > 0.05 || riverF[i] > 1.6 || !free(x, y, 1.2)) continue;
+    if (f < 0.42 + R() * 0.2 || lakeF[i] > 0.05 || riverF[i] > 1.6 || !free(x, y, 0.8)) continue;
     if (e > 2300 + (fbm(x / 20, y / 20, 41) - 0.5) * 240) continue;
     const leafy = e < 1180 + R() * 260;
     const edge = Math.min(1, Math.max(0, (f - 0.42) / 0.4)), high = Math.max(0, (e - 1900) / 450);
-    if (leafy) add(T.leaf, x, y, R() * 6.28, 0.8 + R() * 0.5, R() < 0.06 ? 3 : Math.floor(R() * 3));
+    // low down: oak and ash; the montane belt: Scots pine (pi roig); higher up: mountain pine and fir (pi negre, avet)
+    const pine = !leafy && e < 1750 + (fbm(x / 16, y / 16, 43) - 0.5) * 300;
+    if (leafy) add(T.leaf, x, y, R() * 6.28, 0.8 + R() * 0.5, Math.floor(R() * 3));
+    else if (pine) add(T.pine, x, y, R() * 6.28, (0.75 + R() * 0.45) * (0.8 + 0.2 * edge), Math.floor(R() * 4));
     else add(T.fir, x, y, R() * 6.28, (0.72 + R() * 0.5) * (0.75 + 0.25 * edge) * (1 - 0.3 * high), Math.floor(R() * 4));
   }
 }
@@ -398,21 +404,24 @@ for (const line of rivers) for (let k = 2; k < line.length - 2; k += 1) {
   if (e > 1500 || R() < 0.62) continue;
   const tx = line[k + 1][0] - line[k - 1][0], ty = line[k + 1][1] - line[k - 1][1], l = Math.hypot(tx, ty) || 1, side = R() < 0.5 ? -1 : 1, off = (w * 0.5 + 1.3 + R() * 1.6) * side;
   const x = x0 + (-ty / l) * off, y = y0 + (tx / l) * off;
-  if (!insideAt(x, y) || !free(x, y, 1.1) || bil(forestF, x, y) > 0.5) continue;
-  add(T.leaf, x, y, R() * 6.28, 0.75 + R() * 0.55, R() < 0.1 ? 3 : R() < 0.1 ? 4 : Math.floor(R() * 3));
+  if (!insideAt(x, y) || !free(x, y, 0.8) || bil(forestF, x, y) > 0.5) continue;
+  // rows of poplars (pollancres) and ash along the rivers of the plain
+  if (R() < 0.6) add(T.poplar, x, y, R() * 6.28, 0.8 + R() * 0.45, R() < 0.18 ? 3 : Math.floor(R() * 3));
+  else add(T.leaf, x, y, R() * 6.28, 0.75 + R() * 0.55, Math.floor(R() * 4));
 }
 { const cap = T.leaf.length + 420; for (let k = 0; k < 60000 && T.leaf.length < cap; k++) {
   const x = cx0 + R() * cw, y = cy0 + R() * ch;
   if (!insideAt(x, y)) continue;
   const i = idx(Math.round(x), Math.round(y));
-  if (bil(fieldF, x, y) < 0.6 || forestF[i] > 0.4 || !free(x, y, 1.1) || riverF[i] > 0) continue;
-  const [, , bd] = quilt(x, y); if (bd > 0.9) continue; // on a hedge line
-  add(T.leaf, x, y, R() * 6.28, 0.6 + R() * 0.5, R() < 0.16 ? 3 : R() < 0.12 ? 4 : Math.floor(R() * 3));
+  if (bil(fieldF, x, y) < 0.6 || forestF[i] > 0.4 || !free(x, y, 0.8) || riverF[i] > 0) continue;
+  const [, , bd] = quilt(x, y); if (bd > 0.9) continue; // on a hedge line: ash (freixes), birch, the odd poplar
+  if (R() < 0.15) add(T.poplar, x, y, R() * 6.28, 0.7 + R() * 0.4, Math.floor(R() * 3));
+  else add(T.leaf, x, y, R() * 6.28, 0.6 + R() * 0.5, Math.floor(R() * 4));
 } }
-// orchards and gardens right around the villages: blossom
-for (const [hx, hy] of houseAt) if (R() < 0.55) {
-  const a = R() * 6.28, d = 2.6 + R() * 1.6, x = hx + Math.cos(a) * d, y = hy + Math.sin(a) * d;
-  if (insideAt(x, y) && free(x, y, 1.0) && demS[idx(Math.round(x), Math.round(y))] < 1700) add(T.leaf, x, y, R() * 6.28, 0.55 + R() * 0.35, R() < 0.5 ? 3 : Math.floor(R() * 3));
+// a few garden trees (ash, walnut) at the edge of the villages
+for (const [hx, hy] of houseAt) if (R() < 0.3) {
+  const a = R() * 6.28, d = 1.8 + R() * 1.4, x = hx + Math.cos(a) * d, y = hy + Math.sin(a) * d;
+  if (insideAt(x, y) && free(x, y, 0.7) && demS[idx(Math.round(x), Math.round(y))] < 1700) add(T.leaf, x, y, R() * 6.28, 0.55 + R() * 0.35, Math.floor(R() * 4));
 }
 // flocks of sheep on the mountain meadows, herds of cows lower down
 const openMeadow = (x, y, lo, hi, maxSlope) => {
@@ -456,22 +465,25 @@ for (let k = 0; k < 60000 && T.rock.length < 520; k++) {
   sc.fillStyle = "#8496e2";
   const hl = Math.hypot(SUN[0], SUN[2]), dx = -SUN[0] / hl, dy = -SUN[2] / hl, reach = hl / SUN[1]; // shadow length per unit of height
   const PX = TEX / KM; // texture px per km
+  const OLD = { fir: 0.4, pine: 0.4, leaf: 0.3, poplar: 0.3, house: 0.175, barn: 0.175, church: 0.19, chapel: 0.19, sheep: 0.085, cow: 0.105, hay: 0.13, rock: 0.11 };
   const blob = (px, py, h, along, across) => { // an ellipse lying from the foot of the thing towards its shadow tip
     const cx = tX(px) + dx * h * reach * 0.5 * PX, cy = tY(py) + dy * h * reach * 0.5 * PX;
     sc.beginPath(); sc.ellipse(cx, cy, along * PX, across * PX, Math.atan2(dy, dx), 0, Math.PI * 2); sc.fill();
   };
-  for (const [px, py, , sc1] of T.fir) { // a fir throws a long pointed shadow
-    const h = 0.4 * sc1, w = 0.13 * sc1 * PX, L = h * reach * 0.8 * PX, x = tX(px), y = tY(py);
+  const k = (kind) => SIZE[kind] / OLD[kind]; // the shadow shapes were drawn for the first, larger models
+  for (const kind of ['fir', 'pine']) for (const [px, py, , s0] of T[kind]) { // conifers throw long pointed shadows
+    const sc1 = s0 * k(kind), h = 0.4 * sc1, w = 0.13 * sc1 * PX, L = h * reach * 0.8 * PX, x = tX(px), y = tY(py);
     sc.beginPath(); sc.moveTo(x - dy * w, y + dx * w); sc.lineTo(x + dy * w, y - dx * w); sc.lineTo(x + dx * L, y + dy * L); sc.closePath(); sc.fill();
     sc.beginPath(); sc.arc(x, y, w, 0, 7); sc.fill();
   }
-  for (const [px, py, , s1] of T.leaf) blob(px, py, 0.2 * s1, 0.17 * s1, 0.115 * s1);
-  for (const [px, py, , s1] of [...T.house, ...T.slate]) blob(px, py, 0.17 * s1, 0.19 * s1, 0.115 * s1);
-  for (const [px, py, , s1] of T.church) { blob(px, py, 0.22 * s1, 0.24 * s1, 0.13 * s1); blob(px, py, 0.5 * s1, 0.3 * s1, 0.07 * s1); }
-  for (const [px, py, , s1] of T.hay) blob(px, py, 0.1 * s1, 0.085 * s1, 0.06 * s1);
-  for (const [px, py, , s1] of T.sheep) blob(px, py, 0.035 * s1, 0.05 * s1, 0.032 * s1);
-  for (const [px, py, , s1] of T.cow) blob(px, py, 0.05 * s1, 0.065 * s1, 0.04 * s1);
-  for (const [px, py, , s1] of T.rock) blob(px, py, 0.04 * s1, 0.06 * s1, 0.04 * s1);
+  for (const [px, py, , s0] of T.leaf) { const s1 = s0 * k('leaf'); blob(px, py, 0.2 * s1, 0.17 * s1, 0.115 * s1); }
+  for (const [px, py, , s0] of T.poplar) { const s1 = s0 * k('poplar'); blob(px, py, 0.4 * s1, 0.24 * s1, 0.06 * s1); }
+  for (const kind of ['house', 'barn']) for (const [px, py, , s0] of T[kind]) { const s1 = s0 * k(kind); blob(px, py, 0.17 * s1, 0.19 * s1, 0.115 * s1); }
+  for (const kind of ['church', 'chapel']) for (const [px, py, , s0] of T[kind]) { const s1 = s0 * k(kind); blob(px, py, 0.22 * s1, 0.24 * s1, 0.13 * s1); blob(px, py, 0.5 * s1, 0.3 * s1, 0.07 * s1); }
+  for (const [px, py, , s0] of T.hay) { const s1 = s0 * k('hay'); blob(px, py, 0.1 * s1, 0.085 * s1, 0.06 * s1); }
+  for (const [px, py, , s0] of T.sheep) { const s1 = s0 * k('sheep'); blob(px, py, 0.035 * s1, 0.05 * s1, 0.032 * s1); }
+  for (const [px, py, , s0] of T.cow) { const s1 = s0 * k('cow'); blob(px, py, 0.05 * s1, 0.065 * s1, 0.04 * s1); }
+  for (const [px, py, , s0] of T.rock) { const s1 = s0 * k('rock'); blob(px, py, 0.04 * s1, 0.06 * s1, 0.04 * s1); }
   ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(sheet, 0, 0); ctx.globalCompositeOperation = 'source-over';
 }
 const groundPng = canvas.toBuffer('image/png');

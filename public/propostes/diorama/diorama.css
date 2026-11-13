@@ -14,6 +14,12 @@ header { position: absolute; left: 0; right: 0; top: 0; display: flex; align-ite
 .back:focus-visible { outline: 2px solid #b4533a; outline-offset: 2px; }
 h1 { padding: 7px 14px 9px; font: italic 700 17px/1 var(--serif); letter-spacing: 0.01em; color: #b4533a; }
 
+.views { pointer-events: auto; margin-left: auto; display: flex; padding: 3px; gap: 2px; background: var(--paper); border-radius: 999px;
+  box-shadow: 0 1px 0 rgba(96, 62, 30, 0.35), 0 4px 14px rgba(40, 60, 120, 0.22); }
+.views button { appearance: none; border: 0; margin: 0; padding: 6px 12px 7px; border-radius: 999px; background: none; cursor: pointer; font: 600 14px/1 var(--serif); color: var(--ink); }
+.views button[aria-pressed='true'] { background: #b4533a; color: #fff8e4; }
+.views button:focus-visible { outline: 2px solid #b4533a; outline-offset: 2px; }
+
 #wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 9px 16px 11px; background: var(--paper); border-radius: 999px;
   font: italic 600 15px/1 var(--serif); box-shadow: 0 4px 14px rgba(40, 60, 120, 0.22); transition: opacity 0.5s; }
 [data-ready='true'] #wait { opacity: 0; pointer-events: none; }
@@ -40,4 +46,11 @@ h1 { padding: 7px 14px 9px; font: italic 700 17px/1 var(--serif); letter-spacing
   .tag i { font-size: 12px; }
   h1 { font-size: 19px; }
 }
+@media (max-width: 420px) {
+  header { gap: 6px; padding-left: calc(env(safe-area-inset-left, 0px) + 10px); padding-right: calc(env(safe-area-inset-right, 0px) + 10px); }
+  .back { padding: 8px 10px 9px; font-size: 13px; }
+  h1 { padding: 7px 10px 9px; font-size: 15px; }
+  .views button { padding: 6px 9px 7px; font-size: 13px; }
+}
+.back, h1 { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .tag, #wait { transition: none; } }

@@ -9,7 +9,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function makeRig(camera, el, bounds, surface = () => GROUND) {
   const s = { x: 0, z: 0, dist: 100, az: 0, pitch: 0.7 };      // current state
-  const lim = { minDist: 9, maxDist: 400, minPitch: 0.4, maxPitch: 1.42 };
+  const lim = { minDist: 3, maxDist: 400, minPitch: 0.16, maxPitch: 1.42 };
   const vel = { x: 0, z: 0, az: 0 };
   let goal = null;                                            // animated destination (wheel zoom, fly-to)
   let dirty = true, lastMove = 0;

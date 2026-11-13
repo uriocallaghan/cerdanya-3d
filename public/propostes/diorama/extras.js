@@ -76,8 +76,8 @@ export function makeBalloons(anchors) {
     for (let i = 0; i < k.p.length; i += 3) { const y = k.p[i + 1]; if (y < 0) { const t = 1 + y * 0.62; k.p[i] *= t; k.p[i + 2] *= t; k.p[i + 1] = y * 1.3; } } // the envelope narrows to its mouth
     k.box({ y: -1.95, w: 0.34, h: 0.26, d: 0.34, col: basket, bottom: true });
     for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) k.box({ x, z, y: -1.7, w: 0.03, h: 0.45, d: 0.03, col: basket });
-    const m = new THREE.Mesh(k.build(), mat); m.scale.setScalar(0.42 + (n % 3) * 0.06);
-    group.add(m); list.push({ m, a, ph: n * 2.1, r: 2.2 + n * 0.9, sp: (n % 2 ? -1 : 1) * (0.02 + n * 0.004), h: 2.5 + (n % 3) * 0.45 });
+    const m = new THREE.Mesh(k.build(), mat); m.scale.setScalar(0.2 + (n % 3) * 0.03);
+    group.add(m); list.push({ m, a, ph: n * 2.1, r: 2.2 + n * 0.9, sp: (n % 2 ? -1 : 1) * (0.02 + n * 0.004), h: 1.5 + (n % 3) * 0.3 });
   });
   return { group, update(time) { for (const b of list) { const t = time * b.sp + b.ph; b.m.position.set(b.a.x + Math.cos(t) * b.r * 1.5, b.a.y + b.h + Math.sin(time * 0.3 + b.ph) * 0.18, b.a.z + Math.sin(t) * b.r * 0.7); b.m.rotation.y = t * 0.6; } } };
 }

@@ -3,7 +3,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { paint, U } from './paint.js';
 
-export const EXAG = 2.8;          // vertical exaggeration
+export const EXAG = 1.7;          // vertical exaggeration: enough to read the mountains, low enough to keep the plain wide
 export const BASE = 950;          // metres that sit at y = 0
 export const metresToY = (m) => ((m - BASE) / 1000) * EXAG;
 export const yToMetres = (y) => (y / EXAG) * 1000 + BASE;

@@ -62,6 +62,7 @@ async function start() {
   function frameIsland() {
     const portrait = W < H;
     const view = portrait ? VIEW.portrait : VIEW.landscape;
+    const fov0 = camera.fov; camera.fov = portrait ? 34 : 28; camera.updateProjectionMatrix(); // the model is framed with its own lens
     // find the distance at which the whole outline (and a little of what hangs below) fits
     const fits = (dist) => {
       rig.set({ x: 0, z: 0, dist, ...view });
@@ -90,16 +91,35 @@ async function start() {
     const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * hi, halfW = halfH * camera.aspect;
     const fwd = new THREE.Vector3(up.x, 0, up.z).normalize().multiplyScalar((cy * halfH) / Math.sin(view.pitch));
-    rig.lim.home = { x: right.x * cx * halfW + fwd.x, z: right.z * cx * halfW + fwd.z, dist: hi, ...view };
+    homes.model = { x: right.x * cx * halfW + fwd.x, z: right.z * cx * halfW + fwd.z, dist: hi, ...view };
+    // the valley: low over the south side of the plain, looking across it and up towards Puigcerdà,
+    // so the fields run off into the distance and the Pyrenees stand behind
+    const a = places.find((p) => p.name === 'Bellver de Cerdanya'), b = places.find((p) => p.name === 'Puigcerdà');
+    if (a && b) {
+      let nx = -(b.z - a.z), nz = b.x - a.x; if (nz < 0) { nx = -nx; nz = -nz; }   // across the valley, towards the south
+      const az = Math.atan2(nx, nz) + (portrait ? 0.45 : 0.25), t = 0.58;
+      homes.valley = { x: a.x + (b.x - a.x) * t - 1, z: a.z + (b.z - a.z) * t - 2, dist: portrait ? 20 : 17, az, pitch: portrait ? 0.36 : 0.3 };
+    } else homes.valley = homes.model;
+    camera.fov = fov0; camera.updateProjectionMatrix();
+    rig.lim.home = homes[mode];
     rig.set(rig.lim.home);
   }
+  const homes = {};
+  let mode = 'valley';
+  const fovOf = () => (W < H ? 34 : 28) + (mode === 'valley' ? 10 : 0);
+  const buttons = [...document.querySelectorAll('.views button')];
+  for (const btn of buttons) btn.addEventListener('click', () => {
+    mode = btn.dataset.view; rig.lim.home = homes[mode];
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+    rig.flyTo(homes[mode]); redraw = true;
+  });
   let first = true;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
     const turned = first || (W < H) !== (w < h); W = w; H = h; first = false;
     renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
-    camera.aspect = W / H; camera.fov = W < H ? 34 : 28; camera.updateProjectionMatrix();
+    camera.aspect = W / H; camera.fov = fovOf(); camera.updateProjectionMatrix();
     backdrop.material.uniforms.uAspect.value = W / H;
     if (turned) frameIsland(); else rig.place();
   }
@@ -132,7 +152,9 @@ async function start() {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     const dt = Math.min(64, now - last); last = now;
-    const moved = rig.update(dt);
+    let moved = rig.update(dt);
+    const fov = fovOf(); // the lens eases with the view: wider for the valley
+    if (Math.abs(camera.fov - fov) > 0.02) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 0.005)); camera.updateProjectionMatrix(); moved = true; }
     if (!moved && !redraw && (still ? ready : now - lastDraw < 32)) return;
     // if moving is heavy on this device, first draw fewer pixels, then fewer trees
     // (only back-to-back moving frames are timed, so a resting finger does not count as slowness)
