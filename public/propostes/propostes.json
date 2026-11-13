@@ -270,6 +270,12 @@
     "note": "Guia un ramat d’ovelles amb el gos per les pastures de la vall."
   },
   {
+    "slug": "pluja",
+    "name": "Pluja d’estiu",
+    "engine": "Aigua que corre",
+    "note": "Fes ploure i mira com l’aigua baixa fins al Segre i surt l’arc de Sant Martí."
+  },
+  {
     "slug": "kamishibai",
     "name": "Kamishibai",
     "engine": "Teatre de làmines",

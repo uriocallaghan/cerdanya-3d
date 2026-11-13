@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xàfec d'estiu — Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#f3ead6">
+<style>
+  :root {
+    --ink: #3a3d6e;
+    --ink-soft: #5d6194;
+    --paper: #f6eedb;
+    --paper-2: #fbf6ea;
+    --sky: #3f8fe0;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3ead6; color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+  #gl, #labels { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #gl { touch-action: none; cursor: crosshair; }
+  body.move #gl { cursor: grab; }
+  #labels { pointer-events: none; }
+  .pill { background: color-mix(in srgb, var(--paper-2) 88%, transparent); border-radius: 999px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 3px 14px rgba(58,61,110,.16), 0 0 0 1px rgba(58,61,110,.08);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #top { position: fixed; top: calc(10px + var(--sat)); left: calc(10px + var(--sal)); right: calc(10px + var(--sar));
+    display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  #back { pointer-events: auto; text-decoration: none; color: var(--ink); font-size: 14px; padding: 7px 13px 8px;
+    letter-spacing: .01em; }
+  #title { pointer-events: none; font-style: italic; font-size: 19px; color: var(--ink);
+    text-shadow: 0 0 6px var(--paper-2), 0 0 2px var(--paper-2), 0 0 12px var(--paper-2); letter-spacing: .01em; }
+  #title small { display: block; font-style: normal; font-size: 11px; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; margin-top: -1px; }
+  #gauge { position: fixed; top: calc(64px + var(--sat)); right: calc(10px + var(--sar)); padding: 6px 13px 7px;
+    text-align: right; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .6s, transform .6s; min-width: 108px; }
+  #gauge.on { opacity: 1; transform: none; }
+  #gauge b { display: block; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: #2f6fae; }
+  #gauge span { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  #gauge i { display: block; height: 3px; border-radius: 3px; margin-top: 4px; background: linear-gradient(90deg, #8fd0f2, #2f6fae);
+    transform-origin: right; transform: scaleX(0); transition: transform .3s; }
+  #bottom { position: fixed; left: 0; right: 0; bottom: calc(14px + var(--sab)); display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+  #mode { pointer-events: auto; display: flex; padding: 4px; gap: 2px; }
+  #mode button, #mute { font: inherit; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+  #mode button { display: flex; align-items: center; gap: 6px; padding: 7px 14px 8px; border-radius: 999px; font-size: 15px;
+    transition: background .25s, color .25s; }
+  #mode button svg { width: 17px; height: 17px; }
+  #mode button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }
+  #mute { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; }
+  #mute svg { width: 19px; height: 19px; }
+  #mute .off { display: none; }
+  #mute[aria-pressed="true"] .on { display: none; }
+  #mute[aria-pressed="true"] .off { display: block; }
+  #hint { position: fixed; left: 50%; bottom: calc(76px + var(--sab)); transform: translateX(-50%); padding: 8px 16px 9px;
+    font-size: 14.5px; font-style: italic; white-space: nowrap; transition: opacity .8s; pointer-events: none; text-align: center; }
+  #hint.gone { opacity: 0; }
+  #card { position: fixed; left: 50%; bottom: calc(76px + var(--sab)); width: min(340px, calc(100vw - 28px));
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+    padding: 14px 18px 15px; border-radius: 18px; }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card h2 { margin: 0; font-size: 21px; font-weight: 600; font-style: italic; }
+  #card .alt { font-size: 13px; letter-spacing: .04em; font-style: italic; color: var(--ink-soft); margin-top: 1px; }
+  #card p { margin: 7px 0 0; font-size: 14.5px; line-height: 1.38; color: #44476f; }
+  #card button { position: absolute; top: 6px; right: 8px; width: 34px; height: 34px; border: 0; background: none; font-size: 20px; color: var(--ink-soft); cursor: pointer; }
+  #fallback { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; font-size: 17px; }
+  @media (min-width: 760px) {
+    #title { font-size: 22px; }
+    #card { left: auto; right: calc(18px + var(--sar)); transform: translate(0, 12px); bottom: calc(80px + var(--sab)); }
+    #card.on { transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="labels"></canvas>
+<div id="top">
+  <a id="back" class="pill" href="/propostes/">← Propostes</a>
+  <div id="title">Xàfec d'estiu<small>la Cerdanya sota la pluja</small></div>
+</div>
+<div id="gauge" class="pill"><b id="litres">0</b><span>litres caiguts</span><i id="gbar"></i></div>
+<div id="hint" class="pill">Mantén el dit premut per fer ploure</div>
+<div id="card" class="pill" role="dialog" aria-live="polite"><button aria-label="Tanca">×</button><h2></h2><div class="alt"></div><p></p></div>
+<div id="bottom">
+  <div id="mode" class="pill" role="group" aria-label="Mode">
+    <button id="m-rain" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 15.5a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 18 9a3.3 3.3 0 0 1 .3 6.5"/><path d="M9 18l-1 2.5M13 17l-1 3M17 18l-1 2.5"/></svg>pluja</button>
+    <button id="m-move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>mou</button>
+  </div>
+  <button id="mute" class="pill" aria-pressed="false" aria-label="So"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</div>
+<div id="fallback">Aquest navegador no pot pintar el mapa (cal WebGL2).</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
