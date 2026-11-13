@@ -174,6 +174,12 @@
     "note": "Impresa amb tres tintes de risografia, amb tramats i desajustos de registre."
   },
   {
+    "slug": "rajoles",
+    "name": "Rajoles",
+    "engine": "Ceràmica vidriada",
+    "note": "Un plafó de rajoles pintades a mà i vidriades, com el d’una masia."
+  },
+  {
     "slug": "globusneu",
     "name": "Globus de neu",
     "engine": "Vidre i partícules",
