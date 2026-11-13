@@ -44,6 +44,9 @@ export function makeNoiseTexture() {
 
 const VERT = /* glsl */ `
 attribute float aShade;
+#ifdef GRAZE
+attribute float aPhase;
+#endif
 #ifdef UNDER
 attribute float aDepth;
 varying float vDepth;
@@ -58,6 +61,18 @@ void main() {
       float ph = instanceMatrix[3].x * 2.1 + instanceMatrix[3].z * 1.7;
       p.x += sin(uTime * 1.3 + ph) * 0.03 * p.y * p.y;
       p.z += cos(uTime * 1.1 + ph * 1.3) * 0.02 * p.y * p.y;
+    #endif
+    #ifdef GRAZE
+      // the same timetable the page uses to walk the animal: walk, then stop and lower the head to the grass
+      float gt = fract(uTime / GRAZE_P + aPhase);
+      float g = smoothstep(GRAZE_W, GRAZE_W + 0.06, gt) * (1.0 - smoothstep(0.95, 1.0, gt));
+      g *= 1.0 - 0.7 * smoothstep(0.55, 0.62, gt) * (1.0 - smoothstep(0.68, 0.75, gt)); // looks up once, chewing
+      if (p.x > 0.45) {
+        float a = -g * 0.95, c = cos(a), s = sin(a);
+        vec2 q = p.xy - vec2(0.45, 0.5);
+        p.xy = vec2(0.45, 0.5) + vec2(q.x * c - q.y * s, q.x * s + q.y * c);
+        n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c);
+      }
     #endif
     p = (instanceMatrix * vec4(p, 1.0)).xyz; n = mat3(instanceMatrix) * n;
     anchor = instanceMatrix[3].xyz;
@@ -95,10 +110,7 @@ varying float vDepth;
 void main() {
   vec3 alb = vCol;
   #ifdef USE_MAP
-    // sharpen the magnified paint: texel edges stay crisp instead of going out of focus
-    vec2 st = vUv * uMapSize + 0.5, fl = floor(st), fr = fract(st);
-    fr = fr * fr * (3.0 - 2.0 * fr);
-    alb *= texture2D(uMap, (fl + fr - 0.5) / uMapSize).rgb;
+    alb *= texture2D(uMap, vUv).rgb; // plain bilinear: smooth edges when seen close
     alb *= 0.965 + 0.07 * texture2D(uNoise, vWorld.xz * 1.9).g;
   #endif
   #ifdef FLAT
@@ -144,6 +156,7 @@ export function paint(opts = {}) {
   if (opts.flat) defines.FLAT = 1;
   if (opts.under) defines.UNDER = 1;
   if (opts.sway) defines.SWAY = 1;
+  if (opts.graze) { defines.GRAZE = 1; defines.GRAZE_P = opts.graze.period.toFixed(2); defines.GRAZE_W = opts.graze.walk.toFixed(2); }
   if (opts.map) defines.USE_MAP = 1;
   const m = new THREE.ShaderMaterial({
     uniforms: { ...U, uMap: { value: opts.map || null }, uMapSize: { value: opts.map ? new THREE.Vector2(opts.map.image.width, opts.map.image.height) : new THREE.Vector2(1, 1) } },

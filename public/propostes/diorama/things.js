@@ -214,12 +214,14 @@ const TINT = {
 const SIZE = { fir: 0.2, pine: 0.2, leaf: 0.15, poplar: 0.2, house: 0.085, barn: 0.085, church: 0.1, chapel: 0.1, sheep: 0.04, cow: 0.05, hay: 0.06, rock: 0.07 };
 const MODEL = { fir, pine, leaf, poplar, house, barn, church, chapel, sheep, cow, hay, rock };
 const TREES = new Set(['fir', 'pine', 'leaf', 'poplar']);
+// animals graze in a loop: walk for a part of each period, then stand with the head down
+const GRAZE = { sheep: { period: 11, walk: 0.28, speed: 0.55 }, cow: { period: 17, walk: 0.24, speed: 0.4 } }; // speed in body sizes per second
 const CHUNKS = { fir: 4, pine: 4, leaf: 3 }; // these are split into n × n tiles so the camera can skip most of them when close
 
 export async function buildThings(meta, land) {
   const buf = await (await fetch(new URL('./data/things.bin', import.meta.url))).arrayBuffer();
   const dv = new DataView(buf), group = new THREE.Group();
-  const [sx, sz] = meta.sizeKm; let o = 0, triangles = 0;
+  const [sx, sz] = meta.sizeKm; let o = 0, triangles = 0; const herds = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
   for (const [kind, count] of Object.entries(meta.things)) {
     const geo = MODEL[kind](), n = CHUNKS[kind] || 1, tiles = Array.from({ length: n * n }, () => []);
@@ -228,10 +230,11 @@ export async function buildThings(meta, land) {
       const tx = Math.min(n - 1, Math.max(0, Math.floor((x / sx + 0.5) * n))), tz = Math.min(n - 1, Math.max(0, Math.floor((z / sz + 0.5) * n)));
       tiles[tz * n + tx].push(x, z, (dv.getUint8(o + 4) / 255) * Math.PI * 2, dv.getUint8(o + 5) / 100, dv.getUint8(o + 6));
     }
-    const mat = paint({ vertexColors: true, sway: TREES.has(kind), grain: 0.02 });
+    const mat = paint({ vertexColors: true, sway: TREES.has(kind), grain: 0.02, graze: GRAZE[kind] });
     for (const t of tiles) {
       const c = t.length / 5; if (!c) continue;
       const mesh = new THREE.InstancedMesh(geo, mat, c), tint = new Float32Array(c * 3), shade = new Float32Array(c);
+      const herd = GRAZE[kind] && { ...GRAZE[kind], mesh, ox: new Float32Array(c), oz: new Float32Array(c), x: new Float32Array(c), z: new Float32Array(c), rot: new Float32Array(c), aim: new Float32Array(c), s: new Float32Array(c), phase: new Float32Array(c), cycle: new Float64Array(c).fill(-1) };
       // instances go in a shuffled order, so drawing only the first part of the list thins the forest evenly
       const order = Array.from({ length: c }, (_, i) => i); let seed = c * 7919 + 13;
       for (let i = c - 1; i > 0; i--) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; const j = seed % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
@@ -241,16 +244,45 @@ export async function buildThings(meta, land) {
         P.set(x, land.heightAt(x, z), z); q.setFromAxisAngle(up, t[i * 5 + 2]); S.set(s, s, s);
         mesh.setMatrixAt(k, m4.compose(P, q, S));
         tint.set(v, k * 3); shade[k] = land.shadeAt(x, z);
+        if (herd) { herd.ox[k] = herd.x[k] = x; herd.oz[k] = herd.z[k] = z; herd.rot[k] = herd.aim[k] = t[i * 5 + 2]; herd.s[k] = s; herd.phase[k] = ((i * 0.618034) % 1 + (x * 3.7 + z * 1.3)) % 1; }
       }
       mesh.instanceColor = new THREE.InstancedBufferAttribute(tint, 3);
       const g = geo.clone(); // per-instance sun shade lives on the geometry, so each tile gets its own copy
       g.setAttribute('aShade', new THREE.InstancedBufferAttribute(shade, 1)); mesh.geometry = g;
+      if (herd) { g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(herd.phase, 1)); herds.push(herd); }
       mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false;
       mesh.userData = { full: c, thinnable: TREES.has(kind) };
       group.add(mesh); triangles += (geo.index.count / 3) * c;
     }
   }
   group.userData.triangles = triangles;
+  /** walk the animals: the shader lowers their heads on the same timetable (uTime, period, phase) */
+  let before = null;
+  group.userData.graze = (time) => {
+    const sec = before === null ? 0 : Math.min(0.25, Math.max(0, time - before)); before = time;
+    for (const h of herds) {
+      for (let k = 0; k < h.x.length; k++) {
+        const u = time / h.period + h.phase[k], cyc = Math.floor(u), f = u - cyc;
+        if (cyc !== h.cycle[k]) { // a new walk: wander a little, drift back if it strayed from the flock
+          h.cycle[k] = cyc;
+          const r = Math.sin(cyc * 12.9898 + k * 78.233) * 43758.5453, rnd = r - Math.floor(r);
+          const dx = h.ox[k] - h.x[k], dz = h.oz[k] - h.z[k], far = Math.hypot(dx, dz) / (h.s[k] * 5);
+          // rotation θ faces the model's +x along (cos θ, −sin θ) in world x/z
+          h.aim[k] = far > 1 ? Math.atan2(-dz, dx) + (rnd - 0.5) * 0.8 : h.aim[k] + (rnd - 0.5) * 1.8;
+        }
+        let d = h.aim[k] - h.rot[k]; d = Math.atan2(Math.sin(d), Math.cos(d)); h.rot[k] += d * Math.min(1, sec * 2.5);
+        let bob = 0;
+        if (f < h.walk) {
+          const step = h.speed * h.s[k] * sec * Math.sin((Math.PI * f) / h.walk); // ease in and out of the walk
+          h.x[k] += Math.cos(h.rot[k]) * step; h.z[k] -= Math.sin(h.rot[k]) * step;
+          bob = Math.abs(Math.sin(time * 9 + k)) * 0.04 * h.s[k];
+        }
+        P.set(h.x[k], land.heightAt(h.x[k], h.z[k]) + bob, h.z[k]); q.setFromAxisAngle(up, h.rot[k]); S.set(h.s[k], h.s[k], h.s[k]);
+        h.mesh.setMatrixAt(k, m4.compose(P, q, S));
+      }
+      h.mesh.instanceMatrix.needsUpdate = true;
+    }
+  };
   /** draw only a fraction of the trees (for devices that struggle) */
   group.userData.thin = (k) => { for (const m of group.children) if (m.userData.thinnable) m.count = Math.max(1, Math.round(m.userData.full * k)); };
   return group;

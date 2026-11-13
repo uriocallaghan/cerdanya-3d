@@ -19,7 +19,8 @@ mkdirSync(OUT, { recursive: true });
 const SUN = [-0.29, 0.545, 0.79]; // direction towards the sun (east, up, south); the page lights the scene with the same one
 const KM = 0.0564;      // km per z11 pixel at 42.45° N
 const STEP = 3;         // mosaic pixels per terrain grid cell
-const TEX = 3.4;        // ground texture pixels per mosaic pixel
+const TEX = 6;          // ground texture pixels per mosaic pixel (≈ 9 m per texel)
+const PXK = TEX / 3.4;  // strokes and dabs were sized for the first, coarser texture
 const idx = (x, y) => y * MW + x;
 
 // ───────────────────────── seeded random + noise ─────────────────────────
@@ -191,7 +192,7 @@ const riverF = new Float32Array(MW * MH);
     while (i >= 0) { line.push([i % MW, (i / MW) | 0, Math.min(5.2, 0.55 + Math.pow(acc[i] / T, 0.42) * 0.62)]); if (visited[i]) break; visited[i] = 1; i = down[i]; }
     if (line.length < 6) continue;
     // smooth the D8 staircase
-    for (let it = 0; it < 4; it++) for (let k = 1; k < line.length - 1; k++) { line[k][0] = (line[k - 1][0] + line[k][0] * 2 + line[k + 1][0]) / 4; line[k][1] = (line[k - 1][1] + line[k][1] * 2 + line[k + 1][1]) / 4; }
+    for (let it = 0; it < 12; it++) for (let k = 1; k < line.length - 1; k++) { line[k][0] = (line[k - 1][0] + line[k][0] * 2 + line[k + 1][0]) / 4; line[k][1] = (line[k - 1][1] + line[k][1] * 2 + line[k + 1][1]) / 4; }
     rivers.push(line);
   }
   for (const line of rivers) for (const [x, y, w] of line) riverF[idx(Math.round(x), Math.round(y))] = w;
@@ -312,7 +313,9 @@ for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) {
     const fi = fieldInfo(bx, by, sx, sy);
     c = fi.col;
     if (fi.striped) { const t = (x * Math.cos(fi.ang) + y * Math.sin(fi.ang)) * 2.1; if (t - Math.floor(t) < 0.42) c = mix(c, fi.gold ? [190, 150, 70] : [70, 150, 70], 0.2); }
-    if (bd < 0.55) c = C.hedge;
+    // hedges between the fields, antialiased over one texel so the edges do not stair-step
+    const hw = 0.5 / TEX, hk = Math.min(1, Math.max(0, (0.55 - bd) / (2 * hw) + 0.5));
+    if (hk > 0) c = mix(c, C.hedge, hk);
   }
   // village ground
   const v = bil(clearF, x, y) + (nB - 0.5) * 0.25;
@@ -333,21 +336,23 @@ const tX = (px) => (px - cx0) * TEX, tY = (py) => (py - cy0) * TEX;
 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 for (const [col, k, dw] of [['#4f9bd6', 1, 1.1], ['#74c4f0', 1, 0], ['#c9ecfb', 0.34, 0]]) {
   ctx.strokeStyle = col;
-  for (const line of rivers) for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i];
-    ctx.lineWidth = ((a[2] + b[2]) / 2) * TEX * 0.62 * k + dw;
-    ctx.beginPath(); ctx.moveTo(tX(a[0]), tY(a[1])); ctx.lineTo(tX(b[0]), tY(b[1])); ctx.stroke();
+  // each piece is a curve from one mid-point to the next, bending through the vertex between them
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  for (const line of rivers) for (let i = 1; i < line.length - 1; i++) {
+    const a = i === 1 ? line[0] : mid(line[i - 1], line[i]), b = line[i], c = i === line.length - 2 ? line[i + 1] : mid(line[i], line[i + 1]);
+    ctx.lineWidth = b[2] * TEX * 0.62 * k + dw * PXK;
+    ctx.beginPath(); ctx.moveTo(tX(a[0]), tY(a[1])); ctx.quadraticCurveTo(tX(b[0]), tY(b[1]), tX(c[0]), tY(c[1])); ctx.stroke();
   }
 }
 // flowers: tiny dabs on the open meadows
 {
   const FL = ['#ffffff', '#fff6b0', '#ffd24a', '#ff9db5', '#f6f0ff', '#ffffff'];
-  for (let k = 0; k < 70000; k++) {
+  for (let k = 0; k < 70000 * 1.6; k++) {
     const x = cx0 + R() * cw, y = cy0 + R() * ch, i = idx(Math.round(x), Math.round(y));
     if (!inside[i] || forestF[i] > 0.35 || demS[i] > 2350 || lakeF[i] > 0.1 || riverF[i] > 0 || clearF[i] > 0.5) continue;
     if (fbm(x / 14, y / 14, 31) < 0.5) continue; // flowers come in drifts
     ctx.fillStyle = FL[Math.floor(R() * FL.length)];
-    const r = 0.9 + R() * 0.8; ctx.beginPath(); ctx.arc(tX(x), tY(y), r, 0, 7); ctx.fill();
+    const r = (0.9 + R() * 0.8) * PXK; ctx.beginPath(); ctx.arc(tX(x), tY(y), r, 0, 7); ctx.fill();
   }
 }
 // country lanes: a minimum spanning tree over the places, keeping only the short hops
@@ -365,10 +370,10 @@ for (const [col, k, dw] of [['#4f9bd6', 1, 1.1], ['#74c4f0', 1, 0], ['#c9ecfb', 
   const draw = (w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; for (const [a, b] of lanes) {
     const mx = (a.px + b.px) / 2, my = (a.py + b.py) / 2, dx = b.px - a.px, dy = b.py - a.py, k = (hash2(Math.round(a.px), Math.round(b.py), 51) - 0.5) * 0.5;
     ctx.beginPath(); ctx.moveTo(tX(a.px), tY(a.py)); ctx.quadraticCurveTo(tX(mx - dy * k), tY(my + dx * k), tX(b.px), tY(b.py)); ctx.stroke(); } };
-  draw(4.6, '#d9c48c'); draw(3.0, '#f6ebc6');
+  draw(4.6 * PXK * 0.8, '#d9c48c'); draw(3.0 * PXK * 0.8, '#f6ebc6');
 }
 // lanes inside a village: every house to its nearest neighbour
-ctx.strokeStyle = '#f6ebc6'; ctx.lineWidth = 2.2;
+ctx.strokeStyle = '#f6ebc6'; ctx.lineWidth = 2.2 * PXK * 0.8;
 for (const [hx, hy] of [...T.house, ...T.barn]) {
   let bd = 1e9, bx = hx, by = hy;
   for (const [ox, oy] of houseAt) { const d = Math.hypot(ox - hx, oy - hy); if (d > 0.01 && d < bd) { bd = d; bx = ox; by = oy; } }
@@ -481,8 +486,7 @@ for (let k = 0; k < 60000 && T.rock.length < 520; k++) {
   for (const kind of ['house', 'barn']) for (const [px, py, , s0] of T[kind]) { const s1 = s0 * k(kind); blob(px, py, 0.17 * s1, 0.19 * s1, 0.115 * s1); }
   for (const kind of ['church', 'chapel']) for (const [px, py, , s0] of T[kind]) { const s1 = s0 * k(kind); blob(px, py, 0.22 * s1, 0.24 * s1, 0.13 * s1); blob(px, py, 0.5 * s1, 0.3 * s1, 0.07 * s1); }
   for (const [px, py, , s0] of T.hay) { const s1 = s0 * k('hay'); blob(px, py, 0.1 * s1, 0.085 * s1, 0.06 * s1); }
-  for (const [px, py, , s0] of T.sheep) { const s1 = s0 * k('sheep'); blob(px, py, 0.035 * s1, 0.05 * s1, 0.032 * s1); }
-  for (const [px, py, , s0] of T.cow) { const s1 = s0 * k('cow'); blob(px, py, 0.05 * s1, 0.065 * s1, 0.04 * s1); }
+  // (sheep and cows walk about, so they get no painted shadow)
   for (const [px, py, , s0] of T.rock) { const s1 = s0 * k('rock'); blob(px, py, 0.04 * s1, 0.06 * s1, 0.04 * s1); }
   ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(sheet, 0, 0); ctx.globalCompositeOperation = 'source-over';
 }

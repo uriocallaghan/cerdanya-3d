@@ -173,6 +173,7 @@ async function start() {
     U.uFog.value.set(s.dist - 8, 46 + s.dist * 0.2, 0.42);
     backdrop.material.uniforms.uShift.value = (0.72 - s.pitch) * 0.22;
     clouds.update(time, THREE.MathUtils.smoothstep(s.dist, 24, 44)); crumbs.update(time); balloons.update(time);
+    if (!still) things.userData.graze(time);
     renderer.render(scene, camera);
     if (moved || !ready) { pxPerKm = H / (2 * Math.tan((camera.fov * Math.PI) / 360) * s.dist); labels.update(pxPerKm); }
     if (!ready) { ready = true; document.documentElement.dataset.ready = 'true'; }
