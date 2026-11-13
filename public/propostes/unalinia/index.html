@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Una sola línia — la Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="La Cerdanya dibuixada amb una sola línia contínua per cada tinta"></canvas>
+<canvas id="lab" aria-hidden="true"></canvas>
+<header>
+  <a class="back" href="/propostes/">← Propostes</a>
+  <h1>Una sola línia</h1>
+  <p class="sub">la Cerdanya, dibuixada sense aixecar la ploma</p>
+</header>
+<div id="hint">toca per acabar el dibuix</div>
+<nav id="pens" aria-label="Tintes">
+  <button class="pen on" data-ink="-1" title="Totes les tintes"><span class="all"></span></button>
+  <button class="pen" data-ink="0" title="Verd"><span style="--c:#2a8a4c"></span></button>
+  <button class="pen" data-ink="1" title="Blau"><span style="--c:#2d73d2"></span></button>
+  <button class="pen" data-ink="2" title="Terracota"><span style="--c:#c94a2c"></span></button>
+  <button class="pen" data-ink="3" title="Ocre"><span style="--c:#e0a21f"></span></button>
+  <button class="pen" data-ink="4" title="Violeta"><span style="--c:#6b50b5"></span></button>
+  <button id="redraw" title="Torna a dibuixar">torna a dibuixar</button>
+</nav>
+<div id="card" hidden>
+  <button class="x" aria-label="Tanca">×</button>
+  <h2></h2>
+  <p class="alt"></p>
+  <p class="desc"></p>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

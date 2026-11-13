@@ -1,0 +1,30 @@
+:root { --paper: #f4ead3; --ink: #3a2e52; --hand: "Bradley Hand", "Segoe Print", "Noteworthy", "Comic Sans MS", cursive; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); overscroll-behavior: none; }
+body { font-family: var(--hand); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+#gl { touch-action: none; }
+#lab { pointer-events: none; }
+header { text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 14px); right: 14px; pointer-events: none; }
+.back { pointer-events: auto; font: 600 13px/1 ui-sans-serif, -apple-system, system-ui, sans-serif; color: var(--ink); text-decoration: none; opacity: .72; padding: 6px 8px 6px 0; display: inline-block; }
+.back:hover { opacity: 1; }
+header h1, header .sub { transition: opacity .4s; }
+header.dim h1, header.dim .sub { opacity: 0; }
+h1 { margin: 6px 0 0; font-weight: 700; font-size: 30px; letter-spacing: .5px; color: #2b2147; line-height: 1; }
+.sub { margin: 4px 0 0; font-size: 14px; opacity: .7; }
+#hint { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 70px); text-align: center; font-size: 14px; opacity: 0; transition: opacity .6s; pointer-events: none; }
+#hint.show { opacity: .62; }
+#pens { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 999px; background: rgba(244, 234, 211, .82); box-shadow: 0 0 0 1px rgba(58, 46, 82, .14), 0 6px 18px -8px rgba(58, 46, 82, .35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.pen { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.pen span { width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); transition: transform .2s; }
+.pen span.all { background: conic-gradient(#2a8a4c 0 20%, #2d73d2 0 40%, #c94a2c 0 60%, #e0a21f 0 80%, #6b50b5 0); }
+.pen.on { box-shadow: 0 0 0 1.5px var(--ink); }
+.pen.on span { transform: scale(1.12); }
+#redraw { font: inherit; font-size: 15px; border: 0; background: none; color: var(--ink); padding: 6px 8px 6px 6px; cursor: pointer; border-left: 1px solid rgba(58,46,82,.2); margin-left: 2px; white-space: nowrap; }
+#card { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 66px); width: min(340px, calc(100vw - 28px)); padding: 12px 16px 12px; background: #fbf4e2; border-radius: 4px 6px 5px 3px; box-shadow: 0 1px 0 rgba(58,46,82,.25), 0 10px 24px -12px rgba(58,46,82,.5); }
+#card::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(34, 54, 184, .35); border-radius: 3px; pointer-events: none; }
+#card h2 { margin: 0; font-size: 22px; color: #2236b8; }
+#card .alt { margin: 2px 0 4px; font-size: 14px; opacity: .75; }
+#card .desc { margin: 0; font: 13px/1.38 Georgia, "Iowan Old Style", serif; font-style: italic; opacity: .85; }
+#card .x { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 22px; color: var(--ink); opacity: .6; cursor: pointer; padding: 4px 8px; }
+@media (min-width: 900px) { h1 { font-size: 38px; } .sub { font-size: 16px; } }

@@ -382,5 +382,11 @@
     "name": "Floració",
     "engine": "Plantes generatives",
     "note": "Toca la vall i hi creixen flors, herbes i arbres."
+  },
+  {
+    "slug": "unalinia",
+    "name": "Una línia",
+    "engine": "Traçador",
+    "note": "Tota la vall dibuixada amb una sola línia contínua."
   }
 ]
