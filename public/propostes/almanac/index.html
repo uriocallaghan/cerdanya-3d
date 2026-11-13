@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Almanac de pagès · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+@font-face { font-family: 'Berkshire Swash'; src: url(fonts/berkshire.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'IM Fell English'; src: url(fonts/fell.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'IM Fell English'; font-style: italic; src: url(fonts/fell-italic.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'IM Fell English SC'; src: url(fonts/fell-sc.woff2) format('woff2'); font-display: block; }
+:root { --pw: 360px; --ph: 600px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #7a5034; }
+body { touch-action: none; user-select: none; -webkit-user-select: none; font-family: 'IM Fell English', Georgia, serif; color: #3b2a20; overscroll-behavior: none; }
+#wall { position: fixed; inset: 0; background-color: #8a5a38; background-size: 1024px 1024px; }
+#wall::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 30%, rgba(255, 214, 150, 0.22), rgba(40, 20, 8, 0) 45%, rgba(30, 14, 6, 0.55) 100%); pointer-events: none; }
+header { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+header a { pointer-events: auto; color: #fbeccb; text-decoration: none; font-size: 15px; padding: 5px 9px 4px; border-radius: 3px; background: rgba(43, 24, 12, 0.42); box-shadow: inset 0 0 0 1px rgba(255, 230, 180, 0.18); }
+header .name { margin-left: auto; font-family: 'Berkshire Swash', serif; font-size: 17px; color: #3b2a20; background: #f3e5c3; padding: 3px 12px 2px; border-radius: 2px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); transform: rotate(-1.5deg); position: relative; }
+header .name::before { content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8c070, #8a5a20); box-shadow: 0 1px 1px rgba(0,0,0,.5); }
+#stage { position: fixed; left: 50%; width: var(--pw); height: var(--ph); transform: translateX(-50%); }
+#backing { position: absolute; left: -7px; right: -7px; top: -6px; bottom: -14px; background: #b08b5c; border-radius: 2px; box-shadow: 0 14px 26px rgba(20, 8, 0, 0.55), 0 3px 6px rgba(20, 8, 0, 0.4); }
+#backing::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, rgba(0,0,0,0.03) 2px 5px); }
+#stack { position: absolute; left: 0; right: 0; top: 0; }
+#stack i { position: absolute; left: 1px; right: 1px; height: 100%; background: #efe2c4; border-bottom: 1px solid #c8b48e; border-right: 1px solid #d5c19b; }
+#page { position: absolute; inset: 0; background: #f5ead0; box-shadow: 0 1px 2px rgba(60, 30, 10, 0.35); overflow: hidden; }
+#page svg { display: block; width: 100%; height: 100%; }
+#page .lbl { cursor: pointer; }
+#rings { position: fixed; overflow: visible; pointer-events: none; z-index: 7; }
+#hanger { position: fixed; z-index: 7; left: 50%; pointer-events: none; z-index: 5; overflow: visible; }
+canvas#curl { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 4; visibility: hidden; }
+#stage > #page, #stage > #stack, #stage > #backing { z-index: 1; }
+#tabs { position: fixed; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; z-index: 8; }
+#tabs button { appearance: none; border: 0; padding: 0; width: 27px; height: 30px; font-family: 'IM Fell English SC', serif; font-size: 15px; color: #3b2a20; background: #ead9b4; border-radius: 0 0 4px 4px; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); cursor: pointer; transform-origin: top; transition: transform .2s, background .2s; }
+#tabs button.on { background: var(--acc, #a8322a); color: #fbefd5; transform: scaleY(1.18); }
+#hint { position: fixed; left: 0; right: 0; text-align: center; color: rgba(251, 236, 203, 0.75); font-style: italic; font-size: 14px; pointer-events: none; z-index: 8; transition: opacity .6s; }
+#card { position: fixed; z-index: 30; width: 236px; padding: 14px 16px 12px 16px; background: #f6ead0; color: #3b2a20; border-radius: 3px; box-shadow: 0 8px 18px rgba(20, 8, 0, 0.45); transform-origin: 50% 0; transition: opacity .18s, transform .18s; opacity: 0; transform: scale(0.92) rotate(-1deg); pointer-events: none; background-image: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(180,130,60,0.12)); }
+#card.on { opacity: 1; transform: scale(1) rotate(-1deg); pointer-events: auto; }
+#card::before { content: ''; position: absolute; left: 50%; top: 7px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #8a5a38; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+#card h3 { margin: 6px 0 2px; font-family: 'Berkshire Swash', serif; font-weight: normal; font-size: 21px; line-height: 1.1; }
+#card .alt { font-family: 'IM Fell English SC', serif; font-size: 14px; letter-spacing: 1px; color: #7a3b2a; }
+#card p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.32; }
+@media (prefers-reduced-motion: reduce) { #card, #tabs button { transition: none; } }
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<header><a href="/propostes/">← Propostes</a><span class="name">Almanac de pagès</span></header>
+<div id="stage">
+  <div id="backing"></div>
+  <div id="stack"></div>
+  <div id="page"></div>
+</div>
+<svg id="rings"></svg>
+<svg id="hanger"></svg>
+<canvas id="curl"></canvas>
+<nav id="tabs" aria-label="Mesos"></nav>
+<div id="hint">Gira el full cap amunt · toca els pobles</div>
+<div id="card" role="dialog"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

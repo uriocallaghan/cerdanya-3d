@@ -180,6 +180,12 @@
     "note": "Un plafó de rajoles pintades a mà i vidriades, com el d’una masia."
   },
   {
+    "slug": "marqueteria",
+    "name": "Marqueteria",
+    "engine": "Fustes",
+    "note": "Taraceat de fustes de colors, polit i envernissat."
+  },
+  {
     "slug": "globusneu",
     "name": "Globus de neu",
     "engine": "Vidre i partícules",
@@ -250,6 +256,12 @@
     "name": "Joguines de fusta",
     "engine": "Fusta pintada",
     "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
+  },
+  {
+    "slug": "almanac",
+    "name": "Almanac",
+    "engine": "Dotze mesos",
+    "note": "Un calendari de pagès: dotze làmines de la vida a la vall al llarg de l’any."
   },
   {
     "slug": "ramat",
