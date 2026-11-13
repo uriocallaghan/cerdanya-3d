@@ -1,0 +1,67 @@
+:root {
+  --paper: #f1e3c3;
+  --ink: #2a2740;
+  --wall: #2f3a3a;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --deco: Futura, "Futura PT", "Century Gothic", "Avenir Next", "Josefin Sans", "Trebuchet MS", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: var(--deco); color: var(--ink); }
+body.wall { background: radial-gradient(120% 90% at 50% 40%, #3d4b48 0%, #27302f 70%, #1f2726 100%); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; }
+#stage.dragging { cursor: grabbing; }
+
+.back, .name {
+  position: fixed; top: calc(var(--sat) + 10px); z-index: 3; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none; font-weight: 600; line-height: 20px;
+}
+.back { left: calc(var(--sal) + 14px); padding: 0 2px; }
+.name { right: calc(var(--sar) + 14px); font-weight: 500; opacity: 0.78; }
+.back:focus-visible, button:focus-visible { outline: 2px solid #c8462e; outline-offset: 3px; }
+
+.foot {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 6px); height: 30px; z-index: 3;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+}
+.num { position: absolute; left: calc(var(--sal) + 14px); font-size: 10px; letter-spacing: 0.22em; opacity: 0.75; }
+.dots { display: flex; gap: 4px; pointer-events: auto; }
+.dots button { width: 22px; height: 26px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 7px; height: 7px; transform: rotate(45deg); border: 1.3px solid var(--ink); transition: background .25s, transform .25s; }
+.dots button[aria-selected="true"]::before { background: var(--ink); transform: rotate(45deg) scale(1.25); }
+.tilt {
+  position: absolute; right: calc(var(--sar) + 8px); pointer-events: auto; width: 34px; height: 28px; border: 0; background: none;
+  color: var(--ink); display: grid; place-items: center; opacity: 0.8; cursor: pointer; border-radius: 6px;
+}
+.tilt[aria-pressed="true"] { color: #c8462e; opacity: 1; }
+.tilt[hidden] { display: none; }
+
+.arrow {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 3; width: 48px; height: 72px; border: 0; background: none;
+  color: #efe2c2; font: 300 54px/1 var(--deco); cursor: pointer; opacity: 0.7; display: none;
+}
+.arrow:hover { opacity: 1; }
+.prev { left: 18px; } .next { right: 18px; }
+
+body.wall .back, body.wall .name, body.wall .num, body.wall .tilt { color: #efe2c2; }
+body.wall .dots button::before { border-color: #efe2c2; }
+body.wall .dots button[aria-selected="true"]::before { background: #efe2c2; }
+body.wall .arrow { display: block; }
+
+.card {
+  position: fixed; z-index: 5; left: 50%; bottom: calc(var(--sab) + 46px); transform: translateX(-50%);
+  width: min(330px, calc(100vw - 40px)); padding: 14px 18px 14px; background: #f7ecd2; color: var(--ink);
+  border: 1.5px solid var(--ink); box-shadow: 0 0 0 4px #f7ecd2, 0 0 0 5px var(--ink), 0 14px 30px rgba(20, 18, 40, .35);
+  animation: rise .28s cubic-bezier(.2, .8, .2, 1);
+}
+.card[hidden] { display: none; }
+.card::before, .card::after { content: "◆"; position: absolute; top: 50%; font-size: 9px; transform: translateY(-50%); color: #c8462e; }
+.card::before { left: -11px; } .card::after { right: -11px; }
+.card-title { display: block; width: 100%; height: 30px; }
+.card-meta { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; margin: 6px 0 6px; color: #8a3a2a; font-weight: 600; }
+.card-desc { margin: 0; font-size: 13px; line-height: 1.42; letter-spacing: .01em; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 10px); } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }

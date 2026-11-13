@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cartell de viatge · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#f1e3c3">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Sèrie de cartells de viatge de la Cerdanya"></canvas>
+<a class="back" href="/propostes/">← Propostes</a>
+<div class="name">Cartell de viatge</div>
+<div class="foot">
+  <span class="num" id="num">Nº 1 / 6</span>
+  <div class="dots" id="dots" role="tablist"></div>
+  <button class="tilt" id="tilt" type="button" aria-label="Activa el moviment amb la inclinació del mòbil">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<button class="arrow prev" id="prev" type="button" aria-label="Cartell anterior">‹</button>
+<button class="arrow next" id="next" type="button" aria-label="Cartell següent">›</button>
+<div class="card" id="card" hidden>
+  <canvas class="card-title" id="cardTitle"></canvas>
+  <div class="card-meta" id="cardMeta"></div>
+  <p class="card-desc" id="cardDesc"></p>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
