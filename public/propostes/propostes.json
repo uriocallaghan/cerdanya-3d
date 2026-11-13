@@ -280,5 +280,11 @@
     "name": "Manuscrit",
     "engine": "Pa d’or",
     "note": "Un full il·luminat amb pa d’or que brilla quan inclines el mòbil."
+  },
+  {
+    "slug": "fanalet",
+    "name": "Fanalet",
+    "engine": "Paper i llum",
+    "note": "La vall pintada en un fanalet de paper que gira amb una espelma dins."
   }
 ]
