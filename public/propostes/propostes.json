@@ -370,5 +370,11 @@
     "name": "Pissarra",
     "engine": "Guixos",
     "note": "Dibuixada amb guixos de colors a la pissarra de l’escola del poble."
+  },
+  {
+    "slug": "floracio",
+    "name": "Floració",
+    "engine": "Plantes generatives",
+    "note": "Toca la vall i hi creixen flors, herbes i arbres."
   }
 ]
