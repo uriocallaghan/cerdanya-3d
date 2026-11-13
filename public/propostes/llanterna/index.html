@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0706">
+<title>Llanterna màgica · Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root { --cream: #f3e6c4; --brass: #c9a25a; --ink: #1a120e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0a0706; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: "Baskerville", "Hoefler Text", "Iowan Old Style", "Palatino", Georgia, serif; color: var(--cream); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #sheet { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+  header { position: fixed; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 0 calc(env(safe-area-inset-left) + 12px); display: flex; align-items: flex-start; gap: 10px; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  a.back { color: var(--cream); opacity: .78; text-decoration: none; font-size: 14px; font-style: italic; letter-spacing: .02em; padding: 4px 2px; white-space: nowrap; }
+  a.back:hover { opacity: 1; }
+  .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.1; padding-top: 2px; }
+  .ttl h1 { margin: 0; font-weight: 400; font-size: 14px; letter-spacing: .1em; white-space: nowrap; text-transform: uppercase; color: #e9cf8e; text-shadow: 0 0 12px rgba(255,190,90,.25); }
+  .ttl .count { font-size: 12px; font-style: italic; opacity: .55; letter-spacing: .05em; margin-top: 3px; }
+  .btns { display: flex; gap: 6px; }
+  button.ic { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(201,162,90,.45); background: rgba(20,14,10,.55); color: #e9cf8e; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  button.ic svg { width: 18px; height: 18px; }
+  button.ic.off .on, button.ic:not(.off) .offi { display: none; }
+  button.ic.on { background: rgba(201,162,90,.25); }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 10px); text-align: center; font-size: 12.5px; font-style: italic; color: var(--cream); opacity: .62; pointer-events: none; transition: opacity 1.2s; padding: 0 20px; text-shadow: 0 1px 2px #000; }
+  #hint.dim { opacity: .0; }
+  #card { position: fixed; left: 0; top: 0; width: min(270px, calc(100vw - 24px)); padding: 12px 15px 13px; background: linear-gradient(#f8eed2, #efdfb6); color: var(--ink); border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.55), inset 0 0 0 1px rgba(90,50,20,.35), inset 0 0 0 4px #f8eed2, inset 0 0 0 5px rgba(120,40,24,.55); opacity: 0; transform: translateY(6px) rotate(-.6deg); transition: opacity .25s, transform .25s; pointer-events: none; }
+  #card.on { opacity: 1; transform: translateY(0) rotate(-.6deg); }
+  #card h2 { margin: 0; font-weight: 400; font-style: italic; font-size: 21px; color: #5a1a10; }
+  #card .alt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #6a4a2a; margin: 2px 0 6px; }
+  #card p { margin: 0; font-size: 14px; line-height: 1.35; }
+  #wait { position: fixed; inset: 0; display: grid; place-items: center; color: #e9cf8e; font-style: italic; font-size: 15px; letter-spacing: .05em; transition: opacity .8s; pointer-events: none; }
+  #wait.gone { opacity: 0; }
+  #wait span { animation: breathe 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; } }
+  #nogl[hidden] { display: none; }
+  #nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; }
+  @media (min-width: 900px) { .ttl h1 { font-size: 19px; } a.back { font-size: 15px; } #hint { font-size: 13.5px; } }
+</style>
+</head>
+<body>
+<canvas id="sheet" aria-label="Projecció de llanterna màgica de la Cerdanya. Toca per canviar de vidre."></canvas>
+<header>
+  <a class="back" href="/propostes/">← Propostes</a>
+  <div class="ttl"><h1>Llanterna màgica</h1><div class="count" id="count"></div></div>
+  <div class="btns">
+    <button class="ic" id="look" aria-label="Mira enrere, cap a la llanterna" title="Mira enrere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+    <button class="ic" id="mute" aria-label="Silencia" title="So"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="offi" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  </div>
+</header>
+<div id="hint">llisca o toca per canviar de vidre</div>
+<div id="card" role="dialog" aria-live="polite"><h2></h2><div class="alt"></div><p></p></div>
+<div id="wait"><span>s'encén la llanterna…</span></div>
+<div id="nogl" hidden>Aquest navegador no pot projectar la llanterna (cal WebGL2).</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

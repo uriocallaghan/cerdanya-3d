@@ -358,5 +358,11 @@
     "name": "Teatre de joguina",
     "engine": "Bastidors",
     "note": "Un teatret de cartró amb bastidors pintats que es mouen."
+  },
+  {
+    "slug": "llanterna",
+    "name": "Llanterna màgica",
+    "engine": "Projecció",
+    "note": "Vidres pintats a mà projectats a la paret amb una llanterna."
   }
 ]
