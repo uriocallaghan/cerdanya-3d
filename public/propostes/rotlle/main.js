@@ -247,6 +247,10 @@ function drawStrip() {
 
 // ---------------------------------------------------------------- frame
 let dirty = true, intro = reduced ? 1 : 0, introT0 = 0;
+// after the unroll, glide to rest on the Bellver scene (the inscription stays reachable by scrolling back)
+const BELLVER_XS = XL0 + 2.12;
+const restX = () => Math.max(0, Math.min(LEN - visW(), BELLVER_XS - visW() * 0.56));
+let glide = reduced ? 1 : -1, glideT0 = 0, glideX0 = 0, opened = false;
 function draw() {
   const k = DPR, lv = levelFor(view.z), S = L.S0 * 2 ** lv, sc = L.ph * view.z;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -291,7 +295,7 @@ function draw() {
   drawRoller(L.left - rl * 0.35, rl, view.x * sc / rl, 1);
   drawRoller(openRight + rr * 0.35, rr, -(xr * sc) / rr - e * 20, -1);
   drawStrip();
-  if (!readyFlag && intro >= 1 && baseAll && previewBmp) { readyFlag = true; requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }); if (!reduced) { hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 4200); } }
+  if (!readyFlag && intro >= 1 && glide >= 1 && baseAll && previewBmp) { readyFlag = true; requestAnimationFrame(() => { document.documentElement.dataset.ready = 'true'; }); if (!reduced) { hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 4200); } }
 }
 
 // ---------------------------------------------------------------- interaction
@@ -389,6 +393,12 @@ function loop(t) {
   if (intro < 1 && previewBmp && inited >= 1) {
     if (!introT0) introT0 = t;
     intro = Math.min(1, (t - introT0) / 2200); dirty = true;
+    if (intro >= 1 && glide < 0) { glide = 0; glideT0 = t + 250; glideX0 = view.x; }
+  }
+  if (reduced && !opened && L.S0) { opened = true; view.x = restX(); dirty = true; }
+  if (glide >= 0 && glide < 1 && t >= glideT0) {
+    if (ptrs.size) glide = 1; // the reader took the scroll
+    else { glide = Math.min(1, (t - glideT0) / 2000); const k = glide < 0.5 ? 4 * glide ** 3 : 1 - (-2 * glide + 2) ** 3 / 2; view.x = glideX0 + (restX() - glideX0) * k; dirty = true; }
   }
   if (!ptrs.size && (Math.abs(vel.x) > 1e-6 || Math.abs(vel.y) > 1e-6)) {
     view.x += vel.x * dt / 16; view.y += vel.y * dt / 16;
