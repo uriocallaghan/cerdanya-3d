@@ -306,6 +306,12 @@
     "note": "La vall pintada en un fanalet de paper que gira amb una espelma dins."
   },
   {
+    "slug": "alpina",
+    "name": "Mapa d’excursionista",
+    "engine": "Litografia",
+    "note": "Un mapa d’excursions dels anys cinquanta, amb ombrejat a pinzell i rètols a mà."
+  },
+  {
     "slug": "cartell",
     "name": "Cartell",
     "engine": "Cartell de viatge",
