@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg">
+<title>Trencaclosques · La Cerdanya</title>
+<meta name="description" content="Un trencaclosques de cartró d'una il·lustració de la Cerdanya, sobre una taula de fusta: col·loca les peces que falten.">
+<style>
+  :root { --ink: #3b2a20; --paper: #fbf3e2; --paper2: #f2e5c9; --green: #2d5a45; --red: #b8463a; --gold: #c99a45; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #5a3a24; color: var(--ink); overscroll-behavior: none;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; }
+  header { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px);
+    display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .chip { background: var(--paper); border-radius: 999px; padding: 6px 12px 7px; font-size: 14px; line-height: 1; color: var(--ink); text-decoration: none;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 2px 0 rgba(90,55,30,.25), 0 6px 14px rgba(40,20,10,.28); }
+  a.chip:active { transform: translateY(1px); }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .02em; color: #fff8ea; text-shadow: 0 1px 0 rgba(60,30,15,.6), 0 2px 10px rgba(40,20,10,.5); font-style: italic; }
+  #count { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13px; }
+  body.complete #count { background: var(--green); color: #fff6df; }
+  #bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); display: flex; gap: 6px; align-items: center;
+    flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 16px); padding: 6px; border-radius: 18px;
+    background: linear-gradient(#fbf3e2, #f1e3c4); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 3px 0 rgba(90,55,30,.28), 0 10px 26px rgba(40,20,10,.38); }
+  #bar button { font: inherit; font-size: 13.5px; color: var(--ink); background: transparent; border: 0; border-radius: 12px; padding: 8px 9px; line-height: 1; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  #bar button:active { background: rgba(120,80,40,.12); }
+  #bar button.on { background: var(--green); color: #fff6df; }
+  #bar svg { width: 16px; height: 16px; flex: none; }
+  #diff { display: flex; background: rgba(120,80,40,.12); border-radius: 12px; padding: 2px; }
+  #diff button { padding: 6px 8px; font-variant-numeric: tabular-nums; border-radius: 10px; }
+  #diff button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(60,30,15,.3); }
+  .sep { width: 1px; height: 20px; background: rgba(90,55,30,.2); }
+  #labels { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+  body.labels #labels { opacity: 1; }
+  .lbl { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 3px; padding: 0; margin: 0; border: 0; background: none; font: inherit; cursor: pointer;
+    color: #2b2018; white-space: nowrap; transform-origin: 0 50%; will-change: transform; translate: -4px -50%; transition: opacity .3s; }
+  .lbl i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); border: 1.5px solid #fff6df; box-shadow: 0 1px 2px rgba(0,0,0,.35); flex: none; }
+  .lbl span { font-size: 11px; font-weight: 600; letter-spacing: .01em; padding: 1px 4px 1px; border-radius: 6px; background: rgba(251,243,226,.86);
+    box-shadow: 0 1px 3px rgba(40,25,15,.25); }
+  .lbl.p3 span { font-size: 12.5px; } .lbl.p4 span { font-size: 14.5px; font-style: italic; background: rgba(251,243,226,.95); }
+  .lbl.p1 span { font-size: 10.5px; font-weight: 500; }
+  @media (min-width: 700px) { .lbl span { font-size: 12.5px; } .lbl.p3 span { font-size: 14px; } .lbl.p4 span { font-size: 16px; } }
+  .lbl.hide { opacity: 0; pointer-events: none !important; }
+  #card { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 80px); transform: translate(-50%, 12px); width: min(340px, calc(100vw - 32px));
+    background: var(--paper); border-radius: 14px; padding: 12px 14px 12px; box-shadow: 0 3px 0 rgba(90,55,30,.28), 0 14px 30px rgba(40,20,10,.4);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; border: 1px solid rgba(201,154,69,.5); }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card b { font-size: 18px; } #card em { margin-left: 8px; font-size: 13px; color: var(--green); font-style: normal; font-weight: 600; }
+  #card small { display: block; font-size: 12px; opacity: .7; margin-top: 2px; } #card p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.35; }
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 52px); font-size: 13px; color: #fff3dc; font-style: italic;
+    text-shadow: 0 1px 2px rgba(40,20,10,.8); pointer-events: none; transition: opacity 1s; white-space: nowrap; }
+  body.boxview #hint, body.complete #hint, body.touched #hint { opacity: 0; }
+  body.nogl::after { content: "Aquest navegador no pot mostrar el trencaclosques (cal WebGL2)."; position: fixed; inset: 40% 20px auto; text-align: center; color: #fff3dc; }
+  @media (max-width: 440px) { #bar { gap: 2px; padding: 5px; } #bar button { font-size: 13px; padding: 8px 7px; } #bar button svg { display: none; } #rot svg { display: block !important; } .sep { display: none; } #diff button { padding: 6px 7px; } }
+  @media (min-width: 700px) { #bar button { font-size: 14.5px; padding: 9px 11px; } h1 { font-size: 19px; } }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Trencaclosques de la Cerdanya sobre una taula"></canvas>
+<div id="labels"></div>
+<header>
+  <a class="chip" href="/propostes/">← Propostes</a>
+  <h1>Trencaclosques</h1>
+  <span class="chip" id="count">—</span>
+</header>
+<div id="hint">Arrossega les peces soltes fins al seu lloc</div>
+<nav id="bar" aria-label="Controls">
+  <div id="diff" role="group" aria-label="Nombre de peces">
+    <button data-n="24">24</button><button data-n="54" class="on">54</button><button data-n="96">96</button>
+  </div>
+  <span class="sep"></span>
+  <button id="edges" title="Endreça les vores"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M5 5h6v6H5z" stroke-dasharray="1.5 1.8"/></svg>Vores</button>
+  <button id="box" title="Mira la caixa"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5.5 8 3l6 2.5v6L8 14l-6-2.5z"/><path d="M2 5.5 8 8l6-2.5M8 8v6"/></svg>Caixa</button>
+  <button id="shuffle" title="Barreja totes les peces"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h3l6 8h3M2 12h3l6-8h3M12 2.5 14 4l-2 1.5M12 10.5l2 1.5-2 1.5"/></svg>Barreja</button>
+  <button id="solve" title="Resol el trencaclosques"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.8 9.7 6l4.4.3-3.4 2.8 1.1 4.3L8 11l-3.8 2.4 1.1-4.3L1.9 6.3 6.3 6z"/></svg>Resol</button>
+  <button id="rot" title="Mode de rotació (gira amb dos dits o doble toc)" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13.2 2v3h-3"/></svg></button>
+</nav>
+<div id="card" role="dialog" aria-live="polite"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

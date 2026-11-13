@@ -316,5 +316,11 @@
     "name": "Làmina d’escola",
     "engine": "Tall de natura",
     "note": "Un tall de la vall per a l’escola, amb les plantes i els animals de cada altura."
+  },
+  {
+    "slug": "trencaclosques",
+    "name": "Trencaclosques",
+    "engine": "Peces",
+    "note": "Un trencaclosques il·lustrat de la vall per muntar amb el dit."
   }
 ]
