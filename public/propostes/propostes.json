@@ -306,6 +306,12 @@
     "note": "Un full il·luminat amb pa d’or que brilla quan inclines el mòbil."
   },
   {
+    "slug": "rotlle",
+    "name": "Rotlle",
+    "engine": "Tinta i mineral",
+    "note": "Un rotlle de seda que es desenrotlla amb muntanyes blaves i verdes."
+  },
+  {
     "slug": "fanalet",
     "name": "Fanalet",
     "engine": "Paper i llum",

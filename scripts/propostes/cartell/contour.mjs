@@ -1,23 +1,24 @@
 // Marching squares → closed rings, Douglas–Peucker simplification, separable box blur.
 
 export function blur(src, W, H, r, passes = 2) {
+  const [rx, ry] = Array.isArray(r) ? r : [r, r];
   let a = src, b = new Float32Array(W * H);
   for (let p = 0; p < passes; p++) {
     for (let y = 0; y < H; y++) { // horizontal
       let acc = 0; const o = y * W;
-      for (let x = -r; x <= r; x++) acc += a[o + Math.min(W - 1, Math.max(0, x))];
+      for (let x = -rx; x <= rx; x++) acc += a[o + Math.min(W - 1, Math.max(0, x))];
       for (let x = 0; x < W; x++) {
-        b[o + x] = acc / (2 * r + 1);
-        acc += a[o + Math.min(W - 1, x + r + 1)] - a[o + Math.max(0, x - r)];
+        b[o + x] = acc / (2 * rx + 1);
+        acc += a[o + Math.min(W - 1, x + rx + 1)] - a[o + Math.max(0, x - rx)];
       }
     }
     const c = a === src ? new Float32Array(W * H) : a;
     for (let x = 0; x < W; x++) { // vertical
       let acc = 0;
-      for (let y = -r; y <= r; y++) acc += b[Math.min(H - 1, Math.max(0, y)) * W + x];
+      for (let y = -ry; y <= ry; y++) acc += b[Math.min(H - 1, Math.max(0, y)) * W + x];
       for (let y = 0; y < H; y++) {
-        c[y * W + x] = acc / (2 * r + 1);
-        acc += b[Math.min(H - 1, y + r + 1) * W + x] - b[Math.max(0, y - r) * W + x];
+        c[y * W + x] = acc / (2 * ry + 1);
+        acc += b[Math.min(H - 1, y + ry + 1) * W + x] - b[Math.max(0, y - ry) * W + x];
       }
     }
     a = c;

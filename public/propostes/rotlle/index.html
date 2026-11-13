@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg">
+<title>Rotlle de seda · La Cerdanya</title>
+<meta name="description" content="La Cerdanya pintada com un llarg rotlle de seda en blau i verd minerals: un viatge de ponent a llevant.">
+<meta name="theme-color" content="#1d1712">
+<style>
+  :root { --ink: #2a241e; --cinnabar: #b9342a; --silk: #e3c995; --table: #1d1712; }
+  html, body { margin: 0; height: 100%; background: var(--table); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: #e9d8b4; }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none; display: block; cursor: grab; }
+  #c.drag { cursor: grabbing; }
+  #top { position: fixed; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 9px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 12px); display: flex; align-items: baseline; justify-content: space-between; pointer-events: none; z-index: 3; }
+  #top a { pointer-events: auto; color: #d8c49c; text-decoration: none; font-size: 14px; letter-spacing: .02em; opacity: .85; padding: 4px 6px 4px 2px; }
+  #top a:hover { opacity: 1; }
+  #top h1 { margin: 0; font-weight: 400; font-size: 15px; letter-spacing: .14em; color: #ead9b3; display: flex; align-items: center; gap: 8px; font-variant: small-caps; }
+  #top h1 i { display: inline-block; width: 13px; height: 13px; background: var(--cinnabar); border-radius: 2px; box-shadow: inset 0 0 0 1.5px rgba(255,230,200,.55); transform: rotate(-3deg); }
+  #strip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 10px); width: min(78vw, 520px); height: 26px; z-index: 3; touch-action: none; cursor: pointer; }
+  #hint { position: fixed; left: 0; right: 0; top: 120px; text-align: center; font-size: 11.5px; font-style: italic; color: #4a3a28; opacity: 0; transition: opacity 1.2s; pointer-events: none; z-index: 3; letter-spacing: .03em; }
+  #hint.on { opacity: .85; }
+  #card { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 58px); transform: translate(-50%, 12px); width: min(86vw, 340px); background: linear-gradient(#f1e2bd, #e7d2a5); color: var(--ink); border-radius: 3px; padding: 14px 16px 13px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,80,40,.35), inset 0 0 0 4px #efdcb2, inset 0 0 0 5px rgba(120,80,40,.25); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
+  #card.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #card .nm { display: inline-block; background: var(--cinnabar); color: #f6e7c8; padding: 3px 10px 4px; font-size: 17px; letter-spacing: .04em; border-radius: 2px; box-shadow: inset 0 0 0 1.5px rgba(250,225,190,.5); }
+  #card .alt { float: right; font-size: 13px; color: #6a5236; margin-top: 6px; font-variant-numeric: oldstyle-nums; }
+  #card p { margin: 9px 0 0; font-size: 14px; line-height: 1.42; }
+  #card .mu { font-size: 12px; color: #7a6040; font-style: italic; margin-top: 6px; }
+  #card button { position: absolute; right: 4px; top: -30px; background: none; border: 0; color: #e9d8b4; font: inherit; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+  @media (prefers-reduced-motion: reduce) { #card, #hint { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Rotlle de seda: la Cerdanya pintada de ponent a llevant"></canvas>
+<div id="top"><a href="/propostes/">← Propostes</a><h1><i></i>Rotlle de seda</h1></div>
+<canvas id="strip" aria-label="On ets del rotlle"></canvas>
+<div id="hint">arrossega per desenrotllar · pessiga per acostar-t'hi</div>
+<div id="card" role="dialog" aria-live="polite"><button aria-label="Tanca">×</button><span class="nm"></span><span class="alt"></span><p class="ds"></p><div class="mu"></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

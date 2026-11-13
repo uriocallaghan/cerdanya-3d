@@ -5,7 +5,7 @@ const BASE = {
   paper: '#f1e3c3', ink: '#2a2740', accent: '#d9543a', labelHalo: '#f8efd8',
   haze: '#e2e3f0', fogMax: 0.4, mist: 0.45, mistReach: 0.45, rim: '#fff4d2',
   bands: [['#b8d66a', '#5fae5a'], ['#8cc265', '#4f8f62'], ['#6fa58a', '#93b9b4'], ['#7f8ad6', '#b9bfea'], ['#9ea4e2', '#d6d6f2']],
-  meadow: '#a6cf6a', meadowBase: '#6aa863', field: '#ecc75c', fieldBase: '#d9a548', forest: '#2f6b4f', forestBase: '#1f5546', rock: '#c9b3a4', water: '#4aa6dc', snow: '#fffaf0',
+  meadow: '#a6cf6a', meadowBase: '#6aa863', field: '#ecc75c', fieldBase: '#d9a548', forest: '#2f6b4f', forestLit: '#4f8f5a', forestBase: '#1f5546', rock: '#c9b3a4', water: '#4aa6dc', snow: '#fffaf0',
   shadow: '#5f58b0', shadeA: 0.46, light: '#ffe9a6', lightA: 0.34,
   sky: [[0, '#2f7fd6'], [0.55, '#7fbbea'], [1, '#f6ead0']],
   sun: '#fff6d8', sunHalo: '#ffe9a8', ray: '#fff4cf',

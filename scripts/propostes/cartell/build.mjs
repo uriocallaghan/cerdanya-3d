@@ -120,32 +120,34 @@ function bake(P) {
     const firstC = colTop.findIndex((v) => v >= 0);
     for (let c = 0; c < firstC; c++) for (let r = 0; r < H; r++) src[r * W + c] = src[r * W + firstC];
     const field = (fn) => { const f = new Float32Array(W * H); for (let p = 0; p < W * H; p++) f[p] = fn(src[p]); return f; };
+    // Poster simplification: few, large, smooth, opaque planes per band.
     const far = k >= NB - 2;
     const tk = k / Math.max(1, NB - 1);
-    const blurR = Math.round(RES * (P.blur?.[k] ?? (0.16 + 0.3 * tk)));
-    const tol = RES * (0.04 + 0.1 * tk);
-    const shapes = (fn, t, minArea) => {
-      const f = blur(field(fn), W, H, Math.max(1, blurR));
+    const R = (deg) => Math.max(1, Math.round(RES * deg));
+    const shapes = (fn, t, minArea, bx, by, tolDeg = 0.05) => {
+      const f = blur(field(fn), W, H, [R(bx), R(by)], 3);
       return contours(f, W, H, t)
-        .filter((r) => Math.abs(ringArea(r)) > minArea * RES * RES)
-        .map((r) => simplifyRing(r, tol).flatMap(([x, y]) => [q(-X + x / RES), q(yTop - y / RES)]))
-        .filter((r) => r.length >= 6);
+        .filter((r) => ringArea(r) > minArea * RES * RES) // positive = solid masses; holes and islands dropped
+        .map((r) => simplifyRing(r, RES * tolDeg).flatMap(([x, y]) => [q(-X + x / RES), q(yTop - y / RES)]))
+        .filter((r) => r.length >= 8);
     };
     const S = bandOut.shapes;
     const lit = P.light ?? [0.42, 0.72];
-    S.shade = shapes((i) => (shade[i] < lit[0] ? 1 : 0), 0.5, 0.06);
-    S.deep = shapes((i) => (shade[i] < lit[0] - 0.24 ? 1 : 0), 0.5, 0.06);
-    S.light = shapes((i) => (shade[i] > lit[1] ? 1 : 0), 0.5, 0.08);
+    const big = 0.5 + 1.6 * tk; // minimum mass area (deg²) grows with distance
+    // one shade plane per band (relief), broad and calm
+    S.shade = shapes((i) => (shade[i] < lit[0] ? 1 : 0), 0.5, big * 0.8, 0.55 + 0.5 * tk, 0.35 + 0.3 * tk);
     if (!far || P.coverFar) {
-      S.forest = shapes((i) => (cls[i] === CL.FOREST ? 1 : 0), 0.5, 0.015);
-      S.field = shapes((i) => (cls[i] === CL.FIELD ? 1 : 0), 0.5, 0.01);
-      S.rock = shapes((i) => (cls[i] === CL.ROCK ? 1 : 0), 0.5, 0.02);
-      S.water = shapes((i) => (cls[i] === CL.WATER ? 1 : 0), 0.45, 0.003);
-      if (P.coverFar) S.meadow = shapes((i) => (cls[i] === CL.MEADOW || cls[i] === CL.FIELD || cls[i] === CL.NONE ? 1 : 0), 0.5, 0.02);
+      // forests: big rounded masses
+      S.forest = shapes((i) => (cls[i] === CL.FOREST ? 1 : 0), 0.5, big * 0.7, 0.5 + 0.4 * tk, 0.28 + 0.2 * tk);
+      // fields: calm horizontal strips (strong sideways blur follows the perspective of the plain)
+      S.field = shapes((i) => (cls[i] === CL.FIELD ? 1 : 0), 0.42, big * 0.35, 1.3 + tk, 0.07 + 0.05 * tk, 0.03);
+      S.rock = shapes((i) => (cls[i] === CL.ROCK ? 1 : 0), 0.5, big, 0.5 + 0.4 * tk, 0.3 + 0.2 * tk);
+      S.water = shapes((i) => (cls[i] === CL.WATER ? 1 : 0), 0.45, 0.01, 0.2, 0.08, 0.03);
+      if (P.coverFar) S.meadow = shapes((i) => (cls[i] === CL.MEADOW || cls[i] === CL.FIELD || cls[i] === CL.NONE ? 1 : 0), 0.5, big, 0.9 + 0.6 * tk, 0.35 + 0.2 * tk);
     } else {
-      S.rock = shapes((i) => (elev[i] > 2150 ? 1 : 0), 0.5, 0.02);
+      S.rock = shapes((i) => (elev[i] > 2200 ? 1 : 0), 0.5, big, 0.6, 0.4);
     }
-    if (P.snow) S.snow = shapes((i) => (elev[i] > P.snow && shade[i] < 0.8 ? 1 : 0), 0.5, 0.004);
+    if (P.snow) S.snow = shapes((i) => (elev[i] > P.snow + 120 && shade[i] < 0.5 ? 1 : 0), 0.55, 0.03, 0.1, 0.06, 0.03);
     out.bands.push(bandOut);
   }
 

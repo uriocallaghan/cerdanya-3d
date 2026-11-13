@@ -148,16 +148,14 @@ function drawBand(g, k, pts, top, bot, env) {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   };
   const lgrad = (c1, c2) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c1); gr.addColorStop(1, c2); return gr; };
+  // one opaque shade plane carved by the real relief, then a few large opaque land-cover masses
+  fillRings(S.shade, lgrad(mix(crest, pal.shadow, 0.34), mix(base, pal.shadow, 0.22)));
   fillRings(S.meadow, lgrad(mix(pal.meadow, pal.haze, fog * 0.6), mix(pal.meadowBase, pal.haze, fog * 0.75)));
-  fillRings(S.field, lgrad(tint(pal.field), tint(mix(pal.field, pal.fieldBase || pal.field, 0.6))));
-  fillRings(S.rock, lgrad(tint(pal.rock), tint(mix(pal.rock, base, 0.4))));
-  fillRings(S.forest, lgrad(tint(pal.forest), tint(pal.forestBase)));
-  fillRings(S.water, tint(pal.water));
-  fillRings(S.snow, mix(pal.snow, pal.haze, fog * 0.5), 0.95);
-  // posterised light & shade from the real relief
-  fillRings(S.shade, pal.shadow, pal.shadeA * (1 - 0.35 * t), 'multiply');
-  fillRings(S.deep, pal.shadow, pal.shadeA * 0.55 * (1 - 0.35 * t), 'multiply');
-  if (t < 0.62) fillRings(S.light, pal.light, pal.lightA * (1 - 0.3 * t));
+  fillRings(S.field, lgrad(tint(pal.field), tint(mix(pal.field, pal.fieldBase || pal.field, 0.7))));
+  fillRings(S.rock, lgrad(tint(pal.rock), tint(mix(pal.rock, base, 0.45))));
+  fillRings(S.forest, lgrad(tint(mix(pal.forest, pal.forestLit || pal.forest, 0.6)), tint(pal.forestBase)));
+  fillRings(S.water, lgrad(tint(mix(pal.water, '#ffffff', 0.25)), tint(pal.water)));
+  fillRings(S.snow, mix(pal.snow, pal.haze, fog * 0.5));
   // airbrushed valley mist at the band's foot
   if (k > 0) {
     const m0 = Math.max(y0 + 6, env.maxY[k - 1] - (env.maxY[k - 1] - y0) * pal.mistReach), m1 = env.maxY[k - 1] + 4;
@@ -168,7 +166,7 @@ function drawBand(g, k, pts, top, bot, env) {
   g.restore();
   // sunlit rim on the crest
   if (t > 0.01) {
-    g.beginPath(); pathPoly(g, pts); g.lineWidth = 1.1; g.strokeStyle = rgba(pal.rim, 0.5 * (1 - t * 0.4)); g.stroke();
+    g.beginPath(); pathPoly(g, pts); g.lineWidth = 1.6; g.strokeStyle = rgba(pal.rim, 0.62 * (1 - t * 0.35)); g.stroke();
   }
 }
 
