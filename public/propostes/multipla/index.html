@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3f8fe0">
+<title>Multiplà — la Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="main.js">
+<link rel="preload" href="planes/p6.webp" as="image">
+<link rel="preload" href="planes/p5.webp" as="image">
+<link rel="preload" href="planes/p4.webp" as="image">
+<link rel="preload" href="planes/p3.webp" as="image">
+</head>
+<body>
+<canvas id="gl" aria-label="Pla seqüència de la Cerdanya pintat en vidres superposats: llisca per baixar a la vall"></canvas>
+<div id="labels" aria-hidden="false"></div>
+
+<header class="chrome">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <span class="name">Multiplà</span>
+</header>
+
+<div id="title" aria-hidden="true">
+  <p class="over">des de la Tosa d'Alp</p>
+  <h1>La Cerdanya</h1>
+  <p class="under">pintada en vuit vidres</p>
+</div>
+<p id="hint">Llisca cap amunt per baixar a la vall</p>
+
+<div id="rail" aria-hidden="true"><b></b><i></i></div>
+<button id="free" type="button" aria-pressed="false" title="Quadre viu: inclina el mòbil o mou el ratolí">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9c-1 2-1 4 0 6M20.5 9c1 2 1 4 0 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <span>Viu</span>
+</button>
+
+<aside id="card" hidden role="dialog" aria-live="polite"></aside>
+<p id="fallback" hidden>Aquest quadre necessita WebGL2.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

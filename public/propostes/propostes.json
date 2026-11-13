@@ -372,6 +372,12 @@
     "note": "Dibuixada amb guixos de colors a la pissarra de l’escola del poble."
   },
   {
+    "slug": "multipla",
+    "name": "Multiplà",
+    "engine": "Càmera de capes",
+    "note": "Capes de vidre pintat a diferents profunditats, com al cinema d’animació clàssic."
+  },
+  {
     "slug": "floracio",
     "name": "Floració",
     "engine": "Plantes generatives",
