@@ -258,6 +258,12 @@
     "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
   },
   {
+    "slug": "globus",
+    "name": "Globus aerostàtic",
+    "engine": "Vols amb el vent",
+    "note": "Puja i baixa per agafar els vents i travessar la vall en globus."
+  },
+  {
     "slug": "almanac",
     "name": "Almanac",
     "engine": "Dotze mesos",
@@ -274,6 +280,12 @@
     "name": "Pluja d’estiu",
     "engine": "Aigua que corre",
     "note": "Fes ploure i mira com l’aigua baixa fins al Segre i surt l’arc de Sant Martí."
+  },
+  {
+    "slug": "museu",
+    "name": "Maqueta de museu",
+    "engine": "Guix pintat",
+    "note": "Una maqueta de guix pintada a mà, sota la vitrina d’un museu antic."
   },
   {
     "slug": "kamishibai",

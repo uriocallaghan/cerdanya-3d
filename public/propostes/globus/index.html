@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8fc0ec">
+<title>En globus — Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Vol en globus sobre la Cerdanya"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <h1>En globus</h1>
+</header>
+
+<button id="mapBtn" class="round" type="button" aria-label="Mostra el mapa" aria-pressed="false">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 6.5l3 9.5-3 9.5-3-9.5z" fill="currentColor" opacity=".85"/><circle cx="16" cy="16" r="1.6" fill="#fff8e8"/></svg>
+</button>
+<div id="mini" hidden><canvas width="300" height="300"></canvas></div>
+
+<aside id="ladder" aria-label="Capes de vent">
+  <div class="rows"></div>
+  <div class="mark"><span class="bal"></span><b id="alt">1.650 m</b></div>
+</aside>
+
+<div id="rose" aria-hidden="true">
+  <svg viewBox="0 0 80 80">
+    <g id="roseDial">
+      <circle cx="40" cy="40" r="30" fill="rgba(255,250,236,.92)" stroke="#2c4a3e" stroke-opacity=".35"/>
+      <path d="M40 13l4 27-4 27-4-27z" fill="#2c4a3e" opacity=".18"/>
+      <path d="M13 40l27-4 27 4-27 4z" fill="#2c4a3e" opacity=".12"/>
+      <text x="40" y="9" text-anchor="middle">N</text>
+    </g>
+    <g id="roseWind"><path d="M40 20 L47 44 L40 39 L33 44 Z" fill="#e0533d"/><path d="M40 39 L40 60" stroke="#e0533d" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+  <span id="windName">brisa</span>
+</div>
+
+<div id="card" role="status" aria-live="polite" hidden>
+  <h2></h2><p class="alt"></p><p class="desc"></p>
+</div>
+
+<div class="bottom">
+  <button id="burner" type="button" aria-label="Mantén premut per encendre el cremador">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path class="fl" d="M24 5c3 7 11 11 11 22a11 11 0 0 1-22 0c0-6 3-9 5-12 1 4 3 6 5 6-2-6 0-11 1-16z"/><path class="fi" d="M24 26c2 3 5 5 5 9a5 5 0 0 1-10 0c0-3 2-5 3-7 .5 1.5 1.3 2.3 2 2.5 0-1.8-.2-3.2 0-4.5z"/></svg>
+    <span>Foc</span>
+  </button>
+  <button id="viewBtn" type="button" class="pill">Des de fora</button>
+</div>
+<p id="hint">Mantén el foc per pujar · deixa’l per baixar<br>Cada altura té el seu vent</p>
+<div id="loading"><span>Inflant el globus…</span></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
