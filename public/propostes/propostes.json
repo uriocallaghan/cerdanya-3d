@@ -348,6 +348,12 @@
     "note": "Un trencaclosques il·lustrat de la vall per muntar amb el dit."
   },
   {
+    "slug": "pintar",
+    "name": "Per pintar",
+    "engine": "Llibre de colorejar",
+    "note": "Pinta-la tu: tria colors i omple prats, boscos i teulades."
+  },
+  {
     "slug": "teatre",
     "name": "Teatre de joguina",
     "engine": "Bastidors",
