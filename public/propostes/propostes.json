@@ -264,6 +264,12 @@
     "note": "Puja i baixa per agafar els vents i travessar la vall en globus."
   },
   {
+    "slug": "tren",
+    "name": "Tren Groc",
+    "engine": "Finestra de tren",
+    "note": "La vall des de la finestra del Tren Groc, estació a estació."
+  },
+  {
     "slug": "almanac",
     "name": "Almanac",
     "engine": "Dotze mesos",

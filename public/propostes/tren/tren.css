@@ -1,0 +1,83 @@
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --cream: #f6efe0;
+  --ink: #3b2b33;
+  --red: #c2332b;
+  --yellow: #f3c232;
+  --wood: #5a3524;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #5a3524; overscroll-behavior: none; }
+body { font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; }
+#scene:active { cursor: grabbing; }
+
+.top { position: fixed; top: calc(var(--sat) + 8px); left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); display: flex; align-items: center; gap: 12px; pointer-events: none; z-index: 3; }
+.top > * { pointer-events: auto; }
+.back { color: #f8e7c2; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: .02em; padding: 5px 9px; border-radius: 999px; background: rgba(40, 20, 14, .35); }
+.back:hover { background: rgba(40, 20, 14, .55); }
+h1 { margin: 0; font: 600 italic 18px/1 "Iowan Old Style", "Palatino", Georgia, serif; color: #ffe8a8; letter-spacing: .03em; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.icon { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(40, 20, 14, .35); color: #f8e7c2; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.icon svg { width: 20px; height: 20px; }
+.icon .x { display: none; }
+.icon.off .x { display: block; }
+.icon.off .w { display: none; }
+
+.plaque { position: fixed; left: 50%; bottom: calc(var(--sab) + 10px); transform: translateX(-50%); z-index: 3; padding: 7px 0 6px; border-radius: 12px;
+  background: linear-gradient(#fbf6ea, #efe5cf); box-shadow: 0 0 0 2px #8f1f22 inset, 0 0 0 4px #f6efe0 inset, 0 3px 10px rgba(40, 20, 10, .45), 0 1px 0 rgba(255,255,255,.6) inset; }
+.plaque-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; min-height: 26px; }
+.st-name { font-size: 13px; color: #5a2a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-name b { font-weight: 700; color: #8f1f22; }
+.side { display: inline-flex; align-items: center; gap: 4px; border: 0; background: #8f1f22; color: #fbf3df; border-radius: 999px; padding: 4px 10px 4px 7px; font: 600 11.5px/1.2 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.side svg { width: 15px; height: 15px; transition: transform .5s; }
+.side.on { background: #2d5aa6; }
+.side.on svg { transform: rotate(180deg); }
+.route { position: relative; height: 40px; }
+#route-svg { display: block; width: 100%; height: 40px; overflow: visible; }
+#route-svg .ln { stroke: #8f1f22; stroke-width: 3; stroke-linecap: round; }
+#route-svg .dot { fill: #fbf6ea; stroke: #8f1f22; stroke-width: 2; }
+#route-svg .hit { fill: transparent; cursor: pointer; }
+#route-svg .st:hover .dot { fill: var(--yellow); }
+.marker { position: absolute; left: -13px; top: 5px; width: 26px; height: 16px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(60, 20, 10, .4)); }
+.marker svg { width: 26px; height: 16px; display: block; }
+.hint { margin: 0; padding: 0 14px; font-size: 10.5px; color: #8a6a58; text-align: center; }
+
+.card { position: fixed; left: 50%; bottom: calc(var(--sab) + 128px); width: min(330px, calc(100vw - 32px)); transform: translate(-50%, 16px) rotate(-1.2deg); opacity: 0; transition: transform .25s, opacity .25s; z-index: 4;
+  background: linear-gradient(#f7e9c4, #efdcae); border-radius: 6px; padding: 14px 18px 14px 40px; box-shadow: 0 8px 22px rgba(40, 20, 10, .35); color: #3b2b33; cursor: pointer; }
+.card::before { content: ""; position: absolute; left: 24px; top: 8px; bottom: 8px; border-left: 2px dashed rgba(143, 31, 34, .45); }
+.card.in { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }
+.punch { position: absolute; left: 9px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #5a3524; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.c-kicker { margin: 0; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8f1f22; font-weight: 700; }
+.card h2 { margin: 2px 0 0; font: 600 22px/1.15 "Noteworthy", "Bradley Hand", "Segoe Print", cursive; color: #3b2b33; }
+.c-alt { margin: 2px 0 6px; font-size: 12px; font-weight: 700; color: #2d5aa6; }
+.c-desc { margin: 0; font-size: 13px; line-height: 1.4; }
+
+.loading { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(#8ac0ea, #3a86dc); z-index: 9; transition: opacity .6s; }
+.loading p { font: italic 18px "Iowan Old Style", Palatino, Georgia, serif; color: #fff8e4; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.loading.gone { opacity: 0; pointer-events: none; }
+
+@media (min-width: 700px) and (min-height: 500px) {
+  .st-name { font-size: 14px; }
+  .card { bottom: calc(var(--sab) + 140px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .loading, .side svg { transition: none; }
+}
+
+.side .short { display: none; }
+@media (max-width: 440px) { .side .long { display: none; } .side .short { display: inline; } }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .top { top: calc(var(--sat) + 4px); }
+  .back { font-size: 12px; padding: 3px 8px; }
+  h1 { font-size: 15px; }
+  .icon { width: 28px; height: 28px; }
+  .plaque { bottom: calc(var(--sab) + 6px); padding: 4px 0 2px; }
+  .plaque-head { min-height: 22px; }
+  .route, #route-svg { height: 30px; }
+  .marker { top: 1px; }
+  .hint { display: none; }
+  .card { bottom: calc(var(--sab) + 92px); }
+}

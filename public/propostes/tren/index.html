@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tren Groc · Cerdanya</title>
+<meta name="description" content="La Cerdanya vista des del vagó obert del tren groc, una tarda d’estiu: de Bolquera a la Tor de Querol.">
+<meta name="theme-color" content="#5a3524">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="tren.css">
+</head>
+<body>
+<canvas id="scene" aria-label="Paisatge de la Cerdanya des de la finestra del tren"></canvas>
+
+<header class="top">
+  <a class="back" href="/propostes/">← Propostes</a>
+  <h1>Tren Groc</h1>
+  <button id="mute" class="icon" type="button" aria-pressed="true" title="Silencia">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<div id="plaque" class="plaque">
+  <div class="plaque-head">
+    <span id="st-name" class="st-name"></span>
+    <button id="side" class="side" type="button" title="Mira cap a l’altra banda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="long">mira cap a l’altra banda</span><span class="short">l’altra banda</span>
+    </button>
+  </div>
+  <div class="route">
+    <svg id="route-svg" preserveAspectRatio="none" height="40"></svg>
+    <div id="marker" class="marker" aria-hidden="true"><svg viewBox="0 0 26 16"><rect x="1" y="2" width="24" height="10" rx="3" fill="#f3c232" stroke="#8f1f22" stroke-width="1.2"/><rect x="1" y="7" width="24" height="2" fill="#c2332b"/><rect x="4" y="4" width="4" height="3" rx=".6" fill="#5a3524"/><rect x="11" y="4" width="4" height="3" rx=".6" fill="#5a3524"/><rect x="18" y="4" width="4" height="3" rx=".6" fill="#5a3524"/><circle cx="7" cy="13.5" r="2" fill="#3a2a2a"/><circle cx="19" cy="13.5" r="2" fill="#3a2a2a"/></svg></div>
+  </div>
+  <p class="hint">Llisca el paisatge per córrer o recular · toca una estació</p>
+</div>
+
+<div id="card" class="card" hidden role="dialog" aria-live="polite">
+  <div class="punch" aria-hidden="true"></div>
+  <p class="c-kicker">Bitllet · Cerdanya</p>
+  <h2 id="c-name"></h2>
+  <p id="c-alt" class="c-alt"></p>
+  <p id="c-desc" class="c-desc"></p>
+</div>
+
+<div id="loading" class="loading"><p>El tren groc s’acosta…</p></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
