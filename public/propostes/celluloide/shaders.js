@@ -214,17 +214,10 @@ void main(){
   // ── the plain: a patchwork of fields, some green, some gold
   float plain = smoothstep(1.36, 1.27, hN) * smoothstep(.07, .035, slope);
   if (plain > .01) {
-    vec2 q = mat2(.83, .56, -.56, .83) * vW.xz * 3.1 + (nB.rg - .5) * .7;
-    vec2 cell = floor(q), fq = fract(q);
-    float pf = smoothstep(.04, .018, px);                      // single parcels only when near enough
-    float edge = min(min(fq.x, 1. - fq.x), min(fq.y, 1. - fq.y));
-    // near enough, each parcel takes one flat tone, read from the photo at its centre
-    vec2 cw = (cell + .5 - (nB.rg - .5) * .7) * mat2(.83, .56, -.56, .83) / 3.1;
-    float tCell = textureLod(uClass, cw * INV_WORLD, 2.5).g + (hash21(cell) - .5) * .5;
-    float t = clamp(mix(mix(tone2, tone, .35) + (nB.a - .5) * .1, tCell, pf) + .05, 0., .999) * 5.;
+    float t = clamp(mix(tone2, tone, .35) + (nB.a - .5) * .1 + .05, 0., .999) * 5.;
     vec3 f = t < 1. ? F_0 : t < 2. ? F_1 : t < 3. ? F_2 : t < 4. ? F_3 : F_4;
     f = mix(f, f * vec3(.94, .97, .9), step(.56, n.b) * .55);  // a second pass of the brush
-    float hd = max(smoothstep(.55, .8, hedge) * .45, pf * smoothstep(.06, .035, edge + (n.a - .5) * .03) * step(.3, hash21(cell + 7.)) * .8);
+    float hd = smoothstep(.55, .8, hedge) * .45;
     f = mix(f, HEDGE, hd);
     col = mix(col, f, plain);
     isMeadow = 1. - plain * step(2., t);
