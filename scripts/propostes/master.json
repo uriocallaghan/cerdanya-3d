@@ -42,12 +42,6 @@
     "note": "Tot el paisatge calculat per raigs en un sol shader, amb un mar de núvols a sota."
   },
   {
-    "slug": "capes",
-    "name": "Paper retallat",
-    "engine": "CSS 3D",
-    "note": "Capes de paper retallat i apilat, amb profunditat real quan es mou. Sense canvas."
-  },
-  {
     "slug": "pixel",
     "name": "Píxel",
     "engine": "Pixel art",
@@ -64,12 +58,6 @@
     "name": "Aquarel·la",
     "engine": "Simulació de pigment",
     "note": "Aquarel·la de debò simulada: el mapa es pinta sol davant teu sobre paper de cotó."
-  },
-  {
-    "slug": "tracos",
-    "name": "Pinzellades",
-    "engine": "Traços 3D",
-    "note": "Un paisatge fet només de desenes de milers de pinzellades soltes sobre el relleu."
   },
   {
     "slug": "panorama",
@@ -102,12 +90,6 @@
     "note": "Una maqueta de feltre i llana, amb ovelles de pompó i núvols de cotó."
   },
   {
-    "slug": "linia",
-    "name": "Línia clara",
-    "engine": "Vectors",
-    "note": "Còmic d’aventures: tinta neta i colors plans, nítid a qualsevol zoom."
-  },
-  {
     "slug": "puntets",
     "name": "Puntillisme",
     "engine": "Partícules",
@@ -118,12 +100,6 @@
     "name": "Camí",
     "engine": "Scroll",
     "note": "Un viatge vall amunt fent scroll, de Martinet als estanys, poble a poble."
-  },
-  {
-    "slug": "brodat",
-    "name": "Brodat",
-    "engine": "Punts de fil",
-    "note": "La vall brodada a punt de creu sobre lli, com un mostrari de masia."
   },
   {
     "slug": "planeta",
@@ -148,12 +124,6 @@
     "name": "Món",
     "engine": "Sprites",
     "note": "El mapa d’un joc de rol pintat a mà, amb un caminant que portes de poble en poble."
-  },
-  {
-    "slug": "vitrall",
-    "name": "Vitrall",
-    "engine": "Vidre i plom",
-    "note": "La vall com un vitrall, amb la llum del sol travessant el vidre de colors."
   },
   {
     "slug": "trencadis",
@@ -192,12 +162,6 @@
     "note": "Pastel sec sobre paper de color, amb la pols i el gra del paper."
   },
   {
-    "slug": "globusneu",
-    "name": "Globus de neu",
-    "engine": "Vidre i partícules",
-    "note": "La vall dins d’una bola de vidre: sacseja el mòbil i hi volen pètals."
-  },
-  {
     "slug": "musica",
     "name": "Caixa de música",
     "engine": "So generat",
@@ -228,34 +192,16 @@
     "note": "La mateixa vall de la primavera a l’hivern, lliscant el dit."
   },
   {
-    "slug": "caligrama",
-    "name": "Cal·ligrama",
-    "engine": "Tipografia",
-    "note": "Una vall feta de paraules: camps de «blat», boscos d’«avet», muntanyes amb el seu nom."
-  },
-  {
     "slug": "llac",
     "name": "Reflex",
     "engine": "Simulació d’aigua",
     "note": "La vall reflectida a l’estany: toca l’aigua i fes-hi ones."
   },
   {
-    "slug": "collage",
-    "name": "Collage",
-    "engine": "Paper de seda",
-    "note": "Paper de seda pintat, retallat i enganxat com en un àlbum infantil."
-  },
-  {
     "slug": "plastilina",
     "name": "Plastilina",
     "engine": "Fang modelat",
     "note": "Modelada amb plastilina, amb les empremtes dels dits."
-  },
-  {
-    "slug": "pastis",
-    "name": "Pastís",
-    "engine": "Rebosteria",
-    "note": "La vall feta de massapà, sucre glacé i galeta."
   },
   {
     "slug": "fusta",
@@ -306,22 +252,10 @@
     "note": "Un teatret de fusta on unes làmines pintades expliquen la vall."
   },
   {
-    "slug": "manuscrit",
-    "name": "Manuscrit",
-    "engine": "Pa d’or",
-    "note": "Un full il·luminat amb pa d’or que brilla quan inclines el mòbil."
-  },
-  {
     "slug": "rotlle",
     "name": "Rotlle",
     "engine": "Tinta i mineral",
     "note": "Un rotlle de seda que es desenrotlla amb muntanyes blaves i verdes."
-  },
-  {
-    "slug": "fanalet",
-    "name": "Fanalet",
-    "engine": "Paper i llum",
-    "note": "La vall pintada en un fanalet de paper que gira amb una espelma dins."
   },
   {
     "slug": "alpina",
@@ -364,12 +298,6 @@
     "name": "Llanterna màgica",
     "engine": "Projecció",
     "note": "Vidres pintats a mà projectats a la paret amb una llanterna."
-  },
-  {
-    "slug": "pissarra",
-    "name": "Pissarra",
-    "engine": "Guixos",
-    "note": "Dibuixada amb guixos de colors a la pissarra de l’escola del poble."
   },
   {
     "slug": "multipla",
