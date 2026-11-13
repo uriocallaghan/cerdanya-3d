@@ -364,5 +364,11 @@
     "name": "Llanterna màgica",
     "engine": "Projecció",
     "note": "Vidres pintats a mà projectats a la paret amb una llanterna."
+  },
+  {
+    "slug": "pissarra",
+    "name": "Pissarra",
+    "engine": "Guixos",
+    "note": "Dibuixada amb guixos de colors a la pissarra de l’escola del poble."
   }
 ]

@@ -1,0 +1,76 @@
+:root {
+  --side: 11px; --topf: 40px; --bot: 64px;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+  --wood: #6b4527; --wood-d: #3e2614; --brass: #c9a356;
+  color-scheme: dark;
+}
+@media (min-width: 700px) { :root { --side: 20px; --topf: 46px; --bot: 74px; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #3e2614; overscroll-behavior: none; }
+body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; cursor: grab; }
+canvas#gl.drawmode { cursor: crosshair; }
+canvas#gl.dragging { cursor: grabbing; }
+canvas#frame { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; }
+
+.top { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--topf) + var(--sat)); padding: var(--sat) calc(var(--side) + var(--sar) + 4px) 0 calc(var(--side) + var(--sal) + 4px);
+  display: flex; align-items: center; justify-content: space-between; pointer-events: none; z-index: 5; }
+.top > * { pointer-events: auto; }
+.back { color: #f5ead2; text-decoration: none; font-size: 13px; letter-spacing: .02em; padding: 7px 10px 7px 8px; border-radius: 6px;
+  text-shadow: 0 1px 0 rgba(0,0,0,.55); background: rgba(40, 22, 10, .28); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.25); }
+.back:active { transform: translateY(1px); }
+.back:focus-visible, .sound:focus-visible, .chalk:focus-visible, .eraser:focus-visible { outline: 2px solid #f7df72; outline-offset: 2px; }
+.plaque { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--sat) + (var(--topf) - 26px) / 2); height: 26px; padding: 0 16px; border-radius: 4px;
+  background: linear-gradient(180deg, #e9cf86 0%, #c9a356 45%, #a9833a 100%); box-shadow: 0 1px 2px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.25);
+  display: flex; align-items: center; pointer-events: none; }
+.plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d6, #7a5a20); }
+.plaque::before { left: 5px; } .plaque::after { right: 5px; }
+.plaque span { font: 600 13px/1 "Iowan Old Style", "Palatino", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: #3c2a0e; text-shadow: 0 1px 0 rgba(255,240,200,.6); }
+.sound { width: 34px; height: 30px; border: 0; border-radius: 6px; color: #f5ead2; background: rgba(40,22,10,.28); display: grid; place-items: center; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.25); }
+.sound .w { display: none; } .sound[aria-pressed="true"] .w { display: inline; } .sound[aria-pressed="true"] .x { display: none; }
+
+/* the chalk tray */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bot) + var(--sab)); padding: 0 calc(var(--side) + var(--sar) + 10px) var(--sab) calc(var(--side) + var(--sal) + 10px);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 5; pointer-events: none; }
+.tray > * { pointer-events: auto; }
+.chalks { display: flex; gap: 6px; align-items: flex-end; height: 100%; padding-bottom: 14px; padding-top: 18px; }
+.chalk { --c: #fff; width: 34px; height: 11px; border: 0; padding: 0; border-radius: 5px 3px 3px 5px; cursor: pointer; position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 100%, white 30%) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 80%, black 30%) 100%);
+  box-shadow: 0 3px 3px -1px rgba(0,0,0,.55); transform: rotate(var(--r, -3deg)); transition: transform .18s ease, box-shadow .18s; }
+.chalk::after { content: ""; position: absolute; left: 1px; top: 1px; width: 7px; height: 9px; border-radius: 4px; background: rgba(255,255,255,.35); filter: blur(.5px); }
+.chalk:nth-child(2) { --r: 4deg; width: 26px; } .chalk:nth-child(3) { --r: -6deg; width: 30px; } .chalk:nth-child(4) { --r: 2deg; width: 22px; } .chalk:nth-child(5) { --r: -2deg; width: 31px; }
+.chalk::before { content: ""; position: absolute; inset: -12px -4px; }
+.chalk[aria-pressed="true"] { transform: translateY(-9px) rotate(-14deg) scale(1.12); box-shadow: 0 9px 7px -3px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.18); }
+#hint { flex: 1 1 auto; min-width: 0; height: 22px; opacity: .8; pointer-events: none; }
+.eraser { width: 74px; height: 32px; border: 0; padding: 0; cursor: pointer; border-radius: 4px; position: relative; margin-bottom: 8px;
+  background: linear-gradient(180deg, #c58b55 0 52%, #8d5a30 52% 60%, #5d5a5a 60%, #3f3d3e 100%);
+  box-shadow: 0 4px 4px -1px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .15s; }
+.eraser span { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font: 600 10.5px/1 ui-rounded, system-ui, sans-serif; letter-spacing: .06em; color: #3a220e; text-shadow: 0 1px 0 rgba(255,230,190,.5); }
+.eraser::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 2px; height: 9px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 4px), linear-gradient(0deg, rgba(240,240,230,.25), transparent); }
+.eraser:active { transform: translateY(1px) rotate(-2deg); }
+
+/* the chalk in the teacher's hand */
+#tip { position: fixed; left: 0; top: 0; width: 40px; height: 9px; border-radius: 2px 4px 4px 2px; pointer-events: none; z-index: 3; opacity: 0; transform-origin: 0 50%;
+  background: linear-gradient(180deg, #fff 0%, var(--c, #f2eee2) 50%, color-mix(in srgb, var(--c, #f2eee2) 75%, black 35%) 100%); box-shadow: 4px 6px 6px rgba(0,0,0,.35); transition: opacity .25s; }
+#tip.on { opacity: .95; }
+#eraserFly { position: fixed; left: 0; top: 0; width: 120px; height: 50px; margin: -25px 0 0 -60px; border-radius: 6px; pointer-events: none; z-index: 4; opacity: 0;
+  background: linear-gradient(180deg, #c58b55 0 55%, #8d5a30 55% 62%, #5d5a5a 62%, #3f3d3e 100%); box-shadow: 6px 10px 14px rgba(0,0,0,.45); }
+#eraserFly.on { opacity: 1; }
+
+/* the paper note pinned to the frame */
+.note { position: fixed; z-index: 6; top: calc(var(--sat) + var(--topf) - 8px); left: 50%; width: min(300px, calc(100vw - 48px)); transform: translateX(-50%) rotate(-1.4deg);
+  background: #fbf6e6; border-radius: 2px; padding: 16px 16px 12px 30px; color: #263a6e;
+  background-image: linear-gradient(90deg, transparent 22px, rgba(220,80,80,.45) 22px 23.5px, transparent 23.5px), repeating-linear-gradient(180deg, transparent 0 21px, rgba(90,130,200,.28) 21px 22px);
+  background-position: 0 0, 0 9px;
+  box-shadow: 0 10px 22px -6px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.3); animation: drop .42s cubic-bezier(.2,1.4,.4,1) both; }
+.note[hidden] { display: none; }
+.note .pin { position: absolute; top: -6px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a8a, #d2382c 55%, #7a140e); box-shadow: 2px 3px 3px rgba(0,0,0,.45); }
+.note canvas { display: block; width: 100%; }
+.note .close { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: #8a6a50; font: 20px/1 system-ui; cursor: pointer; padding: 4px 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+@keyframes drop { from { transform: translate(-50%, -30px) rotate(4deg); opacity: 0; } to { transform: translateX(-50%) rotate(-1.4deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .note { animation: none; } .chalk, #tip { transition: none; } }
