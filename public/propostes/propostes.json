@@ -186,6 +186,12 @@
     "note": "Taraceat de fustes de colors, polit i envernissat."
   },
   {
+    "slug": "pastel",
+    "name": "Pastel",
+    "engine": "Guix tou",
+    "note": "Pastel sec sobre paper de color, amb la pols i el gra del paper."
+  },
+  {
     "slug": "globusneu",
     "name": "Globus de neu",
     "engine": "Vidre i partícules",
