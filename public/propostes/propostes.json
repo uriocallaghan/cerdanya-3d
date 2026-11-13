@@ -252,6 +252,12 @@
     "note": "Peces de fusta tallades i pintades a mà per jugar a la vall."
   },
   {
+    "slug": "ramat",
+    "name": "Transhumància",
+    "engine": "Ramat simulat",
+    "note": "Guia un ramat d’ovelles amb el gos per les pastures de la vall."
+  },
+  {
     "slug": "kamishibai",
     "name": "Kamishibai",
     "engine": "Teatre de làmines",

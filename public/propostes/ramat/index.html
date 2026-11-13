@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transhumància — Cerdanya</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#8fc65a">
+<style>
+  :root { --ink: #3d2b23; --cream: #fff6dc; --paper: rgba(255, 248, 228, 0.96); --red: #b8483a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe8e4; overscroll-behavior: none; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #gl, #ov { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #ov { pointer-events: none; }
+  #vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 120% 95% at 50% 45%, rgba(0,0,0,0) 62%, rgba(40, 46, 90, 0.16) 100%); }
+  .chrome { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  .chrome a { pointer-events: auto; text-decoration: none; color: var(--ink); font-size: 14px; background: var(--paper); padding: 6px 11px 6px 9px; border-radius: 16px; box-shadow: 0 1px 6px rgba(60, 50, 90, 0.18); }
+  .chrome h1 { margin: 0; font-size: 20px; font-style: italic; font-weight: 600; letter-spacing: 0.01em; color: #fffbea; text-shadow: 0 1px 2px rgba(60, 40, 40, 0.55), 0 0 10px rgba(70, 60, 110, 0.35); }
+  #snd { position: fixed; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 10px); width: 34px; height: 34px; border-radius: 17px; border: 0; background: var(--paper); box-shadow: 0 1px 6px rgba(60, 50, 90, 0.18); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  #snd svg { width: 18px; height: 18px; }
+  #snd.off .wave { display: none; }
+  #snd:not(.off) .slash { display: none; }
+  #quest { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); max-width: min(92vw, 460px); background: var(--paper); border-radius: 14px; padding: 7px 16px 8px; white-space: nowrap; box-shadow: 0 2px 14px rgba(60, 50, 90, 0.22); text-align: center; pointer-events: none; transition: background 1.2s, transform 0.6s; }
+  #quest .s { font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a6a4a; }
+  #quest .t { font-size: 15px; font-style: italic; line-height: 1.25; margin-top: 1px; }
+  #quest .d { font-size: 11.5px; color: #6b5a4e; margin-top: 2px; }
+  #quest.win { background: rgba(255, 236, 170, 0.95); transform: translateX(-50%) scale(1.04); }
+  #info { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 98px); transform: translate(-50%, 10px); width: min(86vw, 380px); background: var(--paper); border-radius: 12px; padding: 10px 14px 11px; box-shadow: 0 2px 14px rgba(60, 50, 90, 0.25); opacity: 0; transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
+  #info.show { opacity: 1; transform: translate(-50%, 0); }
+  #info b { font-size: 17px; font-style: italic; } #info span { font-size: 12px; color: #8a6a4a; margin-left: 6px; } #info p { margin: 4px 0 0; font-size: 13px; line-height: 1.35; }
+  #hint { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 80px); transform: translate(-50%, -50%); background: rgba(255, 248, 228, 0.86); padding: 6px 13px; border-radius: 12px; font-size: 13px; font-style: italic; white-space: nowrap; pointer-events: none; transition: opacity 1s; box-shadow: 0 2px 10px rgba(60, 50, 90, 0.2); text-align: center; }
+  #hint.hide { opacity: 0; }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; background: #e9f0dd; transition: opacity 0.8s; font-style: italic; font-size: 17px; }
+  #load.hide { opacity: 0; pointer-events: none; }
+  #load .bar { width: 140px; height: 3px; background: rgba(61, 43, 35, 0.15); margin-top: 10px; border-radius: 2px; overflow: hidden; }
+  #load .bar i { display: block; height: 100%; width: 0; background: #8fc65a; transition: width 0.2s; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+<div id="vig"></div>
+<div class="chrome"><a href="/propostes/">← Propostes</a><h1>Transhumància</h1></div>
+<button id="snd" class="off" aria-label="So"><svg viewBox="0 0 24 24" fill="none" stroke="#3d2b23" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h8l1.5 11h-11z" fill="#d6a43c"/><path d="M12 2v3M10 19.5a2 2 0 0 0 4 0"/><path class="wave" d="M19.5 8.5c1 1.4 1 3.6 0 5M4.5 8.5c-1 1.4-1 3.6 0 5"/><path class="slash" d="M4 4l16 16"/></svg></button>
+<div id="quest"><div class="s"></div><div class="t"></div><div class="d"></div></div>
+<div id="info"><b></b><span></span><p></p></div>
+<div id="hint">Arrossega el gos per menar el ramat</div>
+<div id="load"><div>Aplegant el ramat…<div class="bar"><i></i></div></div></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
