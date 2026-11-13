@@ -346,5 +346,11 @@
     "name": "Trencaclosques",
     "engine": "Peces",
     "note": "Un trencaclosques il·lustrat de la vall per muntar amb el dit."
+  },
+  {
+    "slug": "teatre",
+    "name": "Teatre de joguina",
+    "engine": "Bastidors",
+    "note": "Un teatret de cartró amb bastidors pintats que es mouen."
   }
 ]

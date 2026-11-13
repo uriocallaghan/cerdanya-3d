@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg">
+<title>Teatret — la Cerdanya en cinc actes</title>
+<meta name="description" content="Un teatret de paper sobre la taula: la Cerdanya en cinc actes, amb decorats pintats a partir del relleu real.">
+<style>
+  :root { --ink: #3b2838; --cream: #fbf2dc; --red: #a3283a; --gold: #d9a441; --stage-bottom: 70vh;
+    --serif: "Bodoni 72", "Didot", "Iowan Old Style", "Palatino", Georgia, serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #24120f; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: var(--serif); color: var(--cream); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  header { position: fixed; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px); display: flex; align-items: baseline; gap: 14px; pointer-events: none; z-index: 3; }
+  header a { pointer-events: auto; color: #f1dcb4; text-decoration: none; font-size: 14px; letter-spacing: .02em; opacity: .85; padding: 4px 0; }
+  header a:hover { opacity: 1; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 700; font-style: italic; color: #f6dd9a; letter-spacing: .03em; text-shadow: 0 1px 0 #000a; }
+  /* libretto under the stage, on the table */
+  /* the libretto: a printed slip lying on the table */
+  #libretto { position: fixed; left: 50%; transform: translateX(-50%) rotate(-0.8deg); top: calc(var(--stage-bottom) + 18px); width: min(calc(100vw - 130px), 470px); text-align: center; pointer-events: none; z-index: 2;
+    background: linear-gradient(#fdf6e3, #f4e6c6); color: var(--ink); padding: 10px 16px 12px; box-shadow: 0 6px 16px #0009, 0 1px 0 #fff inset; outline: 1.5px solid var(--red); outline-offset: -6px; border-radius: 1px; }
+  #libretto.in { animation: lib .9s ease both; }
+  @keyframes lib { from { opacity: 0; transform: translate(-50%, 8px) rotate(-0.8deg); } to { opacity: 1; transform: translate(-50%, 0) rotate(-0.8deg); } }
+  #act { font-size: 10.5px; letter-spacing: .32em; text-transform: uppercase; color: var(--red); margin-top: 2px; }
+  #act::before, #act::after { content: "❦"; letter-spacing: 0; margin: 0 .6em; font-size: 11px; color: #c18a34; }
+  #title { font-size: 20px; font-weight: 700; font-style: italic; color: var(--red); margin: 1px 0 4px; }
+  #narr { font-size: 14px; line-height: 1.36; color: #4a3442; margin: 0 auto; max-width: 30em; }
+  /* controls: brass knobs at the sides of the table */
+  .knob { position: fixed; z-index: 3; top: calc(var(--stage-bottom) + 6px); width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff0b8, #d9a441 45%, #7a4e14 100%); box-shadow: 0 3px 8px #0009, inset 0 -2px 3px #0005; color: #4a2a10; font: 700 24px/44px var(--serif); padding: 0; }
+  .knob:active { transform: translateY(1px) scale(.97); }
+  #prev { left: calc(env(safe-area-inset-left) + 12px); }
+  #next { right: calc(env(safe-area-inset-right) + 12px); }
+  @media (min-width: 700px) { .knob { top: calc(var(--stage-bottom) + 10px); } #prev { left: calc(50% - 330px); } #next { right: calc(50% - 330px); } }
+  /* programme card lying on the table */
+  #prog { position: fixed; z-index: 3; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  #progBtn { font: italic 700 13px var(--serif); color: var(--ink); background: var(--cream); border: 0; padding: 7px 12px 7px 12px; border-radius: 2px; cursor: pointer; box-shadow: 0 3px 10px #0008; outline: 1.5px solid var(--red); outline-offset: -5px; transform: rotate(-3deg); }
+  #prog ol { list-style: none; margin: 0 0 8px; padding: 12px 14px 10px; background: var(--cream); color: var(--ink); width: 250px; box-shadow: 0 6px 18px #000a; outline: 1.5px solid var(--red); outline-offset: -6px; transform: rotate(-2deg); transform-origin: bottom left; display: none; position: absolute; bottom: 100%; }
+  #prog ol::before { content: "Programa de mà"; display: block; text-align: center; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--red); margin: 2px 0 6px; }
+  #prog.open ol { display: block; }
+  /* tall phones: the programme lies open on the table */
+  @media (max-aspect-ratio: 10/17) and (min-height: 640px) {
+    #prog { left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 22px); }
+    #prog { bottom: auto; top: calc(var(--stage-bottom) + 168px); }
+    #prog ol { display: block; position: static; transform: rotate(1.6deg); width: min(74vw, 270px); margin: 0; padding: 8px 14px 6px; }
+    #prog ol::before { margin: 0 0 3px; font-size: 10px; }
+    #prog ol li { padding: 3px 4px; font-size: 13.5px; }
+    #prog ol li b { font-size: 11.5px; }
+    #narr { font-size: 13.5px; }
+    #libretto { width: calc(100vw - 40px); max-width: 470px; }
+    #prog { top: calc(var(--stage-bottom) + 140px); }
+    .knob { top: calc(var(--stage-bottom) + 210px); }
+    #progBtn { display: none; }
+    #hint { bottom: auto; top: calc(env(safe-area-inset-top) + 50px); }
+  }
+  #prog li { display: flex; gap: 10px; align-items: baseline; padding: 6px 4px; border-top: 1px dotted #b9a27a; cursor: pointer; font-size: 15px; }
+  #prog li b { width: 2.2em; text-align: right; color: var(--red); font-size: 13px; }
+  #prog li.on span { font-weight: 700; font-style: italic; }
+  /* village card: a little printed ticket */
+  #card { position: fixed; z-index: 4; left: 50%; top: calc(var(--stage-bottom) - 8px); transform: translate(-50%, -100%); width: min(86vw, 340px); background: var(--cream); color: var(--ink); padding: 14px 18px 14px; box-shadow: 0 10px 28px #000b; outline: 1.5px solid var(--red); outline-offset: -6px; border-radius: 2px; cursor: pointer; }
+  #card.in { animation: card .35s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes card { from { opacity: 0; transform: translate(-50%, -92%) rotate(-2deg); } to { opacity: 1; transform: translate(-50%, -100%) rotate(0); } }
+  #card h2 { margin: 0; font-size: 21px; font-style: italic; color: var(--red); }
+  #calt { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #7a5a3a; margin: 2px 0 6px; }
+  #cdesc { margin: 0; font-size: 14px; line-height: 1.4; }
+  #hint { position: fixed; z-index: 2; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 52vw; text-align: right; font-size: 12px; font-style: italic; color: #d9bf94; opacity: .8; transition: opacity 1s; pointer-events: none; }
+  #hint.gone { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #libretto.in, #card.in { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Teatret de paper: la Cerdanya en cinc actes"></canvas>
+<header><a href="/propostes/">← Propostes</a><h1>Teatret</h1></header>
+<div id="libretto" aria-live="polite"><div id="act"></div><div id="title"></div><p id="narr"></p></div>
+<button class="knob" id="prev" aria-label="Acte anterior">‹</button>
+<button class="knob" id="next" aria-label="Acte següent">›</button>
+<div id="prog"><ol></ol><button id="progBtn">Programa</button></div>
+<div id="card" hidden><h2 id="cname"></h2><div id="calt"></div><p id="cdesc"></p></div>
+<div id="hint">Arrossega per canviar de seient · toca els rètols i les figures</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
