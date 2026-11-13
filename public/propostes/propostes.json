@@ -222,6 +222,12 @@
     "note": "La vall reflectida a l’estany: toca l’aigua i fes-hi ones."
   },
   {
+    "slug": "collage",
+    "name": "Collage",
+    "engine": "Paper de seda",
+    "note": "Paper de seda pintat, retallat i enganxat com en un àlbum infantil."
+  },
+  {
     "slug": "plastilina",
     "name": "Plastilina",
     "engine": "Fang modelat",
