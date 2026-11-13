@@ -7,7 +7,8 @@
 //   node scripts/propostes/gouache/paint.mjs            # paint + write tiles
 //   node scripts/propostes/gouache/paint.mjs --preview <dir> [--no-tiles]
 //
-// Reads  public/tiles/v2/{imagery,dem}, public/data/*.geojson
+// Reads  public/tiles/v2/imagery, public/propostes/gouache/dem (z12, from
+//        surround.mjs: run that first), public/data/*.geojson
 // Writes public/propostes/gouache/tiles/{z}/{x}/{y}.webp
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,11 +40,14 @@ const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
 
 // ───────────────────────────────────────────────────────── geometry
-const Z = 13,
-  X0 = 4131,
-  X1 = 4145,
-  Y0 = 3021,
-  Y1 = 3033;
+// Painted at z14 (≈7 m a pixel), so the closest views stay crisp on dense
+// screens. Every size below that is in pixels is written for z13 and × S.
+const Z = 14,
+  S = 2 ** (Z - 13),
+  X0 = 8262,
+  X1 = 8291,
+  Y0 = 6042,
+  Y1 = 6067;
 const W = (X1 - X0 + 1) * 256,
   H = (Y1 - Y0 + 1) * 256,
   N = W * H;
@@ -53,7 +57,7 @@ const px = ([lng, lat]) => [
   (0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI)) * 2 ** Z * 256 -
     Y0 * 256,
 ];
-const METRES = (40075016.686 * Math.cos((42.45 * Math.PI) / 180)) / (2 ** Z * 256); // ≈14.1 m per pixel
+const METRES = (40075016.686 * Math.cos((42.45 * Math.PI) / 180)) / (2 ** Z * 256); // ≈7 m per pixel
 
 // ───────────────────────────────────────────────────────── the palette
 // Hand-picked gouache colours. Four light steps each: [deep shade, shade, mid, sunlit].
@@ -121,117 +125,51 @@ const IGN = new Float32Array(N);
 }
 
 log('relief');
-// z11 relief → the part under the mosaic, holes (0 m outside) filled outward.
-const DW = W / 4,
+// z12 relief (real ground all round, see surround.mjs), one relief pixel per 4×4 painting pixels
+const DZ = Z - 2,
+  DW = W / 4,
   DH = H / 4,
   DN = DW * DH;
-let dem = new Float32Array(DN);
-const insideD = new Uint8Array(DN); // 1 where the shared relief is real ground
+const dem = new Float32Array(DN);
+const insideD = new Uint8Array(DN); // 1 inside the territory's outline
 {
-  const m = await mosaic(path.join(PUB, 'tiles/v2/dem'), 11, 1032, 1036, 755, 758);
-  const ox = (X0 - 1032 * 4) * 64,
-    oy = (Y0 - 755 * 4) * 64;
-  const valid = new Uint8Array(DN);
-  let queue = [];
+  const dx0 = Math.floor(X0 / 4),
+    dy0 = Math.floor(Y0 / 4);
+  const m = await mosaic(path.join(PUB, 'propostes/gouache/dem'), DZ, dx0, Math.floor(X1 / 4), dy0, Math.floor(Y1 / 4));
+  const ox = (X0 - dx0 * 4) * 64,
+    oy = (Y0 - dy0 * 4) * 64;
   for (let y = 0; y < DH; y++)
     for (let x = 0; x < DW; x++) {
-      const j = ((y + oy) * m.W + x + ox) * 4,
-        e = m.data[j] * 256 + m.data[j + 1] + m.data[j + 2] / 256 - 32768;
-      dem[y * DW + x] = e;
-      if (e > 300) valid[y * DW + x] = 1;
+      const j = ((y + oy) * m.W + x + ox) * 4;
+      dem[y * DW + x] = m.data[j] * 256 + m.data[j + 1] + m.data[j + 2] / 256 - 32768;
+      // the photo's alpha has pinholes: go by the majority, not by every pixel
+      let k = 0;
+      for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 4; dx++) if (A[(y * 4 + dy) * W + x * 4 + dx] > 128) k++;
+      insideD[y * DW + x] = k >= 12 ? 1 : 0;
     }
-  // the 6 px apron of the relief tiles is a ramp down to 0: drop the rim too
-  const inner = insideD;
-  for (let y = 0; y < DH; y++)
-    for (let x = 0; x < DW; x++) {
-      let ok = 1;
-      for (let dy = -2; dy <= 2 && ok; dy++)
-        for (let dx = -2; dx <= 2; dx++) {
-          const xx = clamp(x + dx, 0, DW - 1),
-            yy = clamp(y + dy, 0, DH - 1);
-          if (!valid[yy * DW + xx]) {
-            ok = 0;
-            break;
-          }
-        }
-      inner[y * DW + x] = ok;
-      if (ok) queue.push(y * DW + x);
-    }
-  // breadth-first fill: every hole takes the height of its nearest valid cell
-  const seen = insideD.slice();
-  while (queue.length) {
-    const next = [];
-    for (const i of queue) {
-      const x = i % DW,
-        y = (i / DW) | 0;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const xx = x + dx,
-          yy = y + dy;
-        if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) continue;
-        const j = yy * DW + xx;
-        if (seen[j]) continue;
-        seen[j] = 1;
-        dem[j] = dem[i];
-        next.push(j);
-      }
-    }
-    queue = next;
-  }
 }
-// Low-zoom relief of our own. The shared relief drops to 0 m just outside the
-// outline, and at z≤10 that cliff lands inside the painting (nearest-neighbour
-// parents), tearing its edge into hanging shreds. Here the ground simply
-// carries on past the outline, so the paper cut-out stays a clean edge.
-const DEM_OUT = path.join(PUB, 'propostes/gouache/dem');
-async function writeRelief() {
-  // soften the filled outside so no step survives next to the outline
-  let ext = dem.slice();
-  const soft = blur(ext, DW, DH, 5);
-  for (let i = 0; i < DN; i++) if (!insideD[i]) ext[i] = soft[i];
-  fs.rmSync(DEM_OUT, { recursive: true, force: true });
-  const ox = (X0 - 1032 * 4) * 64 + 1032 * 256, // mosaic origin in global z11 pixels
-    oy = (Y0 - 755 * 4) * 64 + 755 * 256;
-  let bytes = 0;
-  for (let z = 10; z >= 0; z--) {
-    const f = 2 ** (11 - z);
-    for (let tx = Math.floor(ox / (256 * f)); tx <= Math.floor((ox + DW - 1) / (256 * f)); tx++)
-      for (let ty = Math.floor(oy / (256 * f)); ty <= Math.floor((oy + DH - 1) / (256 * f)); ty++) {
-        const tile = Buffer.alloc(256 * 256 * 3);
-        for (let y = 0; y < 256; y++)
-          for (let x = 0; x < 256; x++) {
-            let sum = 0;
-            for (let dy = 0; dy < f; dy += Math.max(1, f >> 2))
-              for (let dx = 0; dx < f; dx += Math.max(1, f >> 2)) {
-                const sx = clamp((tx * 256 + x) * f + dx - ox, 0, DW - 1),
-                  sy = clamp((ty * 256 + y) * f + dy - oy, 0, DH - 1);
-                sum += ext[sy * DW + sx];
-              }
-            const n = Math.min(f, 4) ** 2,
-              h = Math.round(sum / n) + 32768,
-              o = (y * 256 + x) * 3;
-            tile[o] = h >> 8;
-            tile[o + 1] = h & 255;
-          }
-        const dir = path.join(DEM_OUT, String(z), String(tx));
-        fs.mkdirSync(dir, { recursive: true });
-        const buf = await sharp(tile, { raw: { width: 256, height: 256, channels: 3 } })
-          .webp({ lossless: true, effort: 6 })
-          .toBuffer();
-        fs.writeFileSync(path.join(dir, `${ty}.webp`), buf);
-        bytes += buf.length;
-      }
+const DW2 = DW / 2,
+  DH2 = DH / 2,
+  dem2 = new Float32Array(DW2 * DH2),
+  inside2 = new Uint8Array(DW2 * DH2);
+for (let y = 0; y < DH2; y++)
+  for (let x = 0; x < DW2; x++) {
+    const i = y * 2 * DW + x * 2;
+    dem2[y * DW2 + x] = (dem[i] + dem[i + 1] + dem[i + DW] + dem[i + DW + 1]) / 4;
+    inside2[y * DW2 + x] = insideD[i] + insideD[i + 1] + insideD[i + DW] + insideD[i + DW + 1] >= 3 ? 1 : 0;
   }
-  log(`relief z0–z10: ${(bytes / 1e3).toFixed(0)} kB`);
-}
 // Streams: where the water would run on this relief (priority-flood, every
 // cell drains to the cell it was reached from), kept where the catchment is
 // big enough to carry a river. Returned as chains of mosaic points.
+// Traced on the relief at half its resolution (≈60 m): the finer grid splits
+// the water into parallel threads and loses half the streams.
 function traceRivers() {
+  const DW = DW2,
+    DH = DH2,
+    DN = DW * DH,
+    dem = dem2,
+    insideD = inside2,
+    F = (W / DW) | 0;
   const filled = Float32Array.from(dem),
     seen = new Uint8Array(DN),
     to = new Int32Array(DN).fill(-1),
@@ -307,7 +245,7 @@ function traceRivers() {
     acc[j] += 1;
     if (to[j] >= 0) acc[to[j]] += acc[j];
   }
-  const MIN = 1700; // cells ≈ 3.5 km² of catchment
+  const MIN = 1700; // cells ≈ 5 km² of catchment
   const river = (i) => i >= 0 && insideD[i] && acc[i] >= MIN;
   const ups = new Uint8Array(DN);
   for (let i = 0; i < DN; i++) if (river(i) && river(to[i])) ups[to[i]]++;
@@ -319,13 +257,13 @@ function traceRivers() {
     let c = i,
       a1 = a0;
     for (;;) {
-      pts.push([(c % DW) * 4 + 2, ((c / DW) | 0) * 4 + 2]);
+      pts.push([(c % DW) * F + F / 2, ((c / DW) | 0) * F + F / 2]);
       a1 = acc[c];
       const d = to[c];
       if (!river(d)) break;
       c = d;
       if (ups[c] !== 1) {
-        pts.push([(c % DW) * 4 + 2, ((c / DW) | 0) * 4 + 2]);
+        pts.push([(c % DW) * F + F / 2, ((c / DW) | 0) * F + F / 2]);
         break;
       }
     }
@@ -334,7 +272,7 @@ function traceRivers() {
   return chains;
 }
 const DM = METRES * 4; // metres per relief pixel
-const demS = blur(dem, DW, DH, 2); // broad forms for the light
+const demS = blur(dem, DW, DH, 2); // broad forms for the light (finer relief than z11: more modelling)
 const elev = resample(box(dem, DW, DH, 1), DW, DH, W, H);
 
 // ───────────────────────────────────────────────────────── painted light
@@ -342,7 +280,7 @@ const elev = resample(box(dem, DW, DH, 1), DW, DH, W, H);
 // is later cut into three or four flat tones, never a grey hillshade.
 const SUN_AZ = (252 * Math.PI) / 180,
   SUN_ALT = (36 * Math.PI) / 180,
-  RELIEF = 1.7;
+  RELIEF = 2.3;
 const sun = [
   Math.sin(SUN_AZ) * Math.cos(SUN_ALT),
   -Math.cos(SUN_AZ) * Math.cos(SUN_ALT), // image y points south
@@ -379,7 +317,7 @@ for (let y = 0; y < DH; y++)
     for (let x = 0; x < DW; x++) {
       const e0 = dem[y * DW + x] * 1.25; // a little drama
       let hit = 0;
-      for (let k = 2; k < 90; k++) {
+      for (let k = 2; k < 90 * S; k++) {
         const xx = Math.round(x + dx * k),
           yy = Math.round(y + dy * k);
         if (xx < 0 || yy < 0 || xx >= DW || yy >= DH) break;
@@ -392,6 +330,12 @@ for (let y = 0; y < DH; y++)
     }
   const soft = blur(shade, DW, DH, 1);
   for (let i = 0; i < DN; i++) lightD[i] *= 1 - 0.8 * smooth(0.35, 0.65, soft[i]);
+}
+// ridges catch a little more light and hollows sit in their own shade, so
+// gullies, terraces and the river cuts read as forms and not just as colour
+{
+  const wide = blur(dem, DW, DH, 6);
+  for (let i = 0; i < DN; i++) lightD[i] = Math.max(0, lightD[i] + clamp((dem[i] - wide[i]) / 70, -1, 1) * 0.16);
 }
 const light = resample(box(lightD, DW, DH, 1), DW, DH, W, H);
 const slope = resample(slopeD, DW, DH, W, H);
@@ -419,20 +363,20 @@ for (let i = 0; i < N; i++) {
   bright[i] = q > 0.5 ? smooth(0.38, 0.6, y) : smooth(0.3, 0.56, y);
   warm[i] = (r - b) / s;
 }
-const lumWide = blur(lum, W, H, 20);
+const lumWide = blur(lum, W, H, 20 * S);
 // roughness of the photo: villages and woods are mottled, fields are smooth
 const rough = new Float32Array(N);
 {
-  const m = box(lum, W, H, 2),
+  const m = box(lum, W, H, 2 * S),
     sq = new Float32Array(N);
   for (let i = 0; i < N; i++) sq[i] = lum[i] * lum[i];
-  const m2 = box(sq, W, H, 2);
+  const m2 = box(sq, W, H, 2 * S);
   for (let i = 0; i < N; i++) rough[i] = Math.sqrt(Math.max(0, m2[i] - m[i] * m[i]));
 }
-const mood = noise(W, H, 70, 23, 2), // where the painter mixed the green warmer or cooler
-  wob = noise(W, H, 90, 7, 3), // slow wobble for hand-drawn boundaries
-  wob2 = noise(W, H, 22, 11, 2), //  brush-sized wobble
-  grain = noise(W, H, 5, 13, 2); //   dab-sized grain
+const mood = noise(W, H, 70 * S, 23, 2), // where the painter mixed the green warmer or cooler
+  wob = noise(W, H, 90 * S, 7, 3), // slow wobble for hand-drawn boundaries
+  wob2 = noise(W, H, 22 * S, 11, 2), //  brush-sized wobble
+  grain = noise(W, H, 5 * S, 13, 2); //   dab-sized grain
 
 // ───────────────────────────────────────────────────────── land cover
 log('classifying');
@@ -466,10 +410,10 @@ for (let i = 0; i < N; i++) {
     (pb[i] > pr[i] * 0.95 ? 1 : 0);
   plainS[i] = smooth(11, 6, sl) * smooth(1680, 1560, e);
 }
-const forestM = blur(forestS, W, H, 3),
-  rockM = blur(rockS, W, H, 3),
-  waterM = blur(waterS, W, H, 2),
-  plainM = blur(plainS, W, H, 6);
+const forestM = blur(forestS, W, H, 3 * S),
+  rockM = blur(rockS, W, H, 3 * S),
+  waterM = blur(waterS, W, H, 2 * S),
+  plainM = blur(plainS, W, H, 6 * S);
 
 // villages: pale, un-green ground close to a named place
 {
@@ -494,7 +438,7 @@ const forestM = blur(forestS, W, H, 3),
           (IGN[i] > 0.5 ? smooth(0.075, 0.04, warm[i]) : smooth(0.17, 0.1, warm[i]))
         : 0;
 }
-const builtM = blur(builtS, W, H, 3);
+const builtM = blur(builtS, W, H, 3 * S);
 
 for (let i = 0; i < N; i++) {
   if (!A[i]) continue;
@@ -515,8 +459,8 @@ for (let i = 0; i < N; i++) {
 // which is green. A jittered Voronoi mesh adds the parcel lines the photo is
 // too soft to show, so every parcel gets its own flat colour.
 log('patchwork');
-const [kr, kg, kb] = kuwahara(pr, pg, pb, W, H, 5);
-const CELL = 19,
+const [kr, kg, kb] = kuwahara(pr, pg, pb, W, H, 5 * S);
+const CELL = 19 * S,
   GW = Math.ceil(W / CELL) + 2,
   GH = Math.ceil(H / CELL) + 2;
 const seedX = new Float32Array(GW * GH),
@@ -577,12 +521,12 @@ for (let y = 0; y < H; y++)
     let col;
     if (c === C.FOREST) {
       // woods are little volumes: a sunlit rim towards the sun, a dark foot away from it
-      if (at(x + sdx * 3, y + sdy * 3) !== C.FOREST) v += 0.22;
-      else if (at(x - sdx * 3, y - sdy * 3) !== C.FOREST) v -= 0.25;
+      if (at(x + sdx * 3 * S, y + sdy * 3 * S) !== C.FOREST) v += 0.24;
+      else if (at(x - sdx * 3 * S, y - sdy * 3 * S) !== C.FOREST) v -= 0.3;
       col = tone4(P.forest, v + 0.06);
     } else {
       // shadow that the woods throw on the grass
-      if (at(x + sdx * 2.5, y + sdy * 2.5) === C.FOREST) v -= 0.3;
+      if (at(x + sdx * 2.5 * S, y + sdy * 2.5 * S) === C.FOREST) v -= 0.34;
       if (c === C.ROCK) col = tone4(P.rock, v + 0.05);
       else if (c === C.SNOW) col = tone4(P.snow, v + 0.12);
       else if (c === C.WATER) col = P.water[2];
@@ -636,7 +580,7 @@ for (let y = 0; y < H; y++)
       const i = y * W + x;
       if (filled[i] && !(filled[i - 1] && filled[i + 1] && filled[i - W] && filled[i + W])) front.push(i);
     }
-  for (let step = 0; step < 24 && front.length; step++) {
+  for (let step = 0; step < 24 * S && front.length; step++) {
     const next = [];
     for (const i of front) {
       const x = i % W,
@@ -658,9 +602,9 @@ for (let y = 0; y < H; y++)
 // brush-sized masses: broad on the mountains, finer on the plain so parcels survive
 log('kuwahara');
 {
-  let [aR, aG, aB] = kuwahara(R, G, B, W, H, 8);
-  [aR, aG, aB] = kuwahara(aR, aG, aB, W, H, 5);
-  const [bR, bG, bB] = kuwahara(R, G, B, W, H, 2);
+  let [aR, aG, aB] = kuwahara(R, G, B, W, H, 8 * S);
+  [aR, aG, aB] = kuwahara(aR, aG, aB, W, H, 5 * S);
+  const [bR, bG, bB] = kuwahara(R, G, B, W, H, 2 * S);
   for (let i = 0; i < N; i++)
     if (cls[i] !== C.FIELD && cls[i] !== C.BUILT) {
       R[i] = aR[i];
@@ -698,16 +642,19 @@ const jitterCol = (c, amt) => {
 };
 // contour direction (along the slope's level line) at full resolution
 const contour = (x, y) => {
-  const xl = Math.max(0, x - 6),
-    xr = Math.min(W - 1, x + 6),
-    yu = Math.max(0, y - 6),
-    yd = Math.min(H - 1, y + 6);
+  const xl = Math.max(0, x - 6 * S),
+    xr = Math.min(W - 1, x + 6 * S),
+    yu = Math.max(0, y - 6 * S),
+    yd = Math.min(H - 1, y + 6 * S);
   const gx = elev[y * W + xr] - elev[y * W + xl],
     gy = elev[yd * W + x] - elev[yu * W + x];
   return Math.atan2(gx, -gy); // perpendicular to the gradient
 };
 /** Lay dabs on a jittered grid. Each takes the colour under its centre and stops at colour edges. */
 function dabs({ spacing, len, width, amt, alpha, pick, angle }) {
+  spacing *= S;
+  len *= S;
+  width *= S;
   ctx.lineCap = 'round';
   for (let gy = 0; gy < H; gy += spacing)
     for (let gx = 0; gx < W; gx += spacing) {
@@ -774,28 +721,45 @@ const riverTrees = [];
     ctx.lineTo(l[0], l[1]);
   };
   chains.sort((a, b) => a.size - b.size);
-  for (const pass of [0, 1])
+  // Each river is cut into the ground: a sunlit bank on the far side, the near
+  // bank's shadow on the water, a dark bed, the ribbon, and a glint along it.
+  const shift = (pts, d) => pts.map(([x, y]) => [x + sdx * d, y + sdy * d]);
+  for (const pass of [0, 1, 2, 3, 4])
     for (const c of chains) {
-      const w = clamp(1.1 + c.size * 0.42, 1.1, 4.4);
+      const w = clamp(1.1 + c.size * 0.42, 1.1, 4.4) * S;
       // thin the staircase of the grid, keep both ends
       const pts = c.pts.filter((p, k) => k === 0 || k === c.pts.length - 1 || k % 2 === 0);
-      path(pts);
       if (pass === 0) {
-        ctx.strokeStyle = 'rgba(52,128,196,0.85)';
-        ctx.lineWidth = w + 1.5;
+        path(shift(pts, -w * 0.55)); // the bank that faces the sun
+        ctx.strokeStyle = 'rgba(232,236,170,0.55)';
+        ctx.lineWidth = w + 3.2 * S;
+      } else if (pass === 1) {
+        path(shift(pts, w * 0.5)); // the bank that throws its shadow
+        ctx.strokeStyle = 'rgba(28,70,82,0.55)';
+        ctx.lineWidth = w + 2.6 * S;
+      } else if (pass === 2) {
+        path(pts);
+        ctx.strokeStyle = 'rgba(46,112,182,0.95)';
+        ctx.lineWidth = w + 1.5 * S;
+      } else if (pass === 3) {
+        path(shift(pts, -w * 0.12));
+        ctx.strokeStyle = css(mix(hex('#7cc4ee'), hex('#b6e2f8'), rnd() * 0.5));
+        ctx.lineWidth = w * 0.85;
       } else {
-        ctx.strokeStyle = css(mix(hex('#86cdf2'), hex('#bfe6fa'), rnd() * 0.5));
-        ctx.lineWidth = w;
+        if (w < 1.8 * S) continue;
+        path(shift(pts, -w * 0.25));
+        ctx.strokeStyle = 'rgba(240,250,255,0.7)';
+        ctx.lineWidth = Math.max(0.6 * S, w * 0.22);
       }
       ctx.stroke();
-      if (pass === 0)
+      if (pass === 2)
         for (const [x, y] of c.pts) {
           const i = clamp(Math.round(y), 0, H - 1) * W + clamp(Math.round(x), 0, W - 1);
           if (elev[i] > 1500 || cls[i] === C.BUILT) continue;
           for (let k = 0; k < 2; k++)
             if (rnd() < 0.55) {
               const a = rnd() * 7,
-                d = w / 2 + 2.5 + rnd() * 4;
+                d = w / 2 + (2.5 + rnd() * 4) * S;
               riverTrees.push([x + Math.cos(a) * d, y + Math.sin(a) * d]);
             }
         }
@@ -804,57 +768,96 @@ const riverTrees = [];
 
 // hedgerows: dotted lines of bushes along some of the parcel borders
 const hedgeTrees = [];
-for (let y = 2; y < H - 2; y += 2)
-  for (let x = 2; x < W - 2; x += 2) {
-    const i = y * W + x;
+for (let y = 2 * S; y < H - 2 * S; y += 2 * S)
+  for (let x = 2 * S; x < W - 2 * S; x += 2 * S) {
+    const i = y * W + x,
+      e = 2 * S;
     if (cls[i] !== C.FIELD) continue;
     const a = cell[i],
-      b = cls[i + 2] === C.FIELD && cell[i + 2] !== a ? cell[i + 2] : cls[i + 2 * W] === C.FIELD && cell[i + 2 * W] !== a ? cell[i + 2 * W] : -1;
+      b = cls[i + e] === C.FIELD && cell[i + e] !== a ? cell[i + e] : cls[i + e * W] === C.FIELD && cell[i + e * W] !== a ? cell[i + e * W] : -1;
     if (b < 0) continue;
-    if (((Math.min(a, b) * 31 + Math.max(a, b) * 17) >>> 0) % 100 < 36 && rnd() < 0.5) hedgeTrees.push([x + rnd() * 2, y + rnd() * 2]);
+    if (((Math.min(a, b) * 31 + Math.max(a, b) * 17) >>> 0) % 100 < 36 && rnd() < 0.5) hedgeTrees.push([x + rnd() * e, y + rnd() * e]);
   }
 
-// woods: round crowns, dark underneath, a dab of light on the sunny side
-const crown = (x, y, r, c0, lit) => {
-  ctx.fillStyle = css(mix(c0, P.forest[0], 0.75), 0.9);
-  ctx.beginPath();
-  ctx.arc(x - sdx * 1.1, y - sdy * 1.1 + 0.5, r, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = css(jitterCol(c0, 0.07));
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 7);
-  ctx.fill();
-  if (lit > 0.3) {
-    ctx.fillStyle = css(jitterCol(mix(c0, hex('#6fb35c'), lit > 0.55 ? 0.6 : 0.35), 0.05), 0.95);
-    ctx.beginPath();
-    ctx.arc(x + sdx * 0.9, y + sdy * 0.9 - 0.3, r * 0.52, 0, 7);
-    ctx.fill();
-  }
-};
-for (const [x, y] of hedgeTrees) crown(x, y, 1.1 + rnd() * 0.7, P.forest[2 + (rnd() < 0.5 ? 1 : 0)], 0.6);
+// woods: every tree a little ball standing on the ground. Its shadow is laid
+// first for the whole wood (long, away from the low sun), then the crowns from
+// the back to the front, each with a dark underside, its colour and a lit cap.
+const SHADOW = 1.5 / Math.tan(SUN_ALT); // shadow length per crown radius
+const trees = [];
+const tree = (x, y, r, c0, lit) => trees.push([x, y, r * S, c0, lit]);
+for (const [x, y] of hedgeTrees) tree(x, y, 1.1 + rnd() * 0.7, P.forest[2 + (rnd() < 0.5 ? 1 : 0)], 0.6);
 for (const [x, y] of riverTrees) {
   const i = clamp(Math.round(y), 0, H - 1) * W + clamp(Math.round(x), 0, W - 1);
-  if (A[i] && cls[i] !== C.BUILT && cls[i] !== C.WATER) crown(x, y, 1.6 + rnd() * 1.2, P.forest[2 + (rnd() < 0.4 ? 1 : 0)], 0.6);
+  if (A[i] && cls[i] !== C.BUILT && cls[i] !== C.WATER) tree(x, y, 1.6 + rnd() * 1.2, P.forest[2 + (rnd() < 0.4 ? 1 : 0)], 0.6);
 }
 {
-  const SP = 5;
+  const SP = 4.6 * S;
   for (let gy = 0; gy < H; gy += SP)
     for (let gx = 0; gx < W; gx += SP) {
       const x = Math.min(W - 1, Math.floor(gx + rnd() * SP)),
         y = Math.min(H - 1, Math.floor(gy + rnd() * SP)),
         i = y * W + x;
       if (!A[i] || cls[i] !== C.FOREST) continue;
-      const c0 = tone4(P.forest, light[i] + 0.06 + (rnd() - 0.5) * 0.12),
-        r = 1.9 + rnd() * 1.3;
-      crown(x, y, r, c0, light[i]);
+      const c0 = tone4(P.forest, light[i] + 0.06 + (rnd() - 0.5) * 0.12);
+      tree(x, y, 1.9 + rnd() * 1.3, c0, light[i]);
     }
+}
+// shadows: an ellipse stretched away from the sun, in one transparent pass so
+// overlapping shadows do not stack into black
+{
+  const sh = createCanvas(W, H),
+    sc = sh.getContext('2d'),
+    ang = Math.atan2(-sdy, -sdx);
+  sc.fillStyle = '#000';
+  for (const [x, y, r] of trees) {
+    const L = r * SHADOW * 0.5;
+    sc.beginPath();
+    sc.ellipse(x - sdx * L, y - sdy * L + r * 0.3, r * 0.95 + L, r * 0.85, ang, 0, 7);
+    sc.fill();
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.globalCompositeOperation = 'multiply';
+  // the shadow colour: a cool deep green-blue
+  const tint = createCanvas(W, H),
+    tc = tint.getContext('2d');
+  tc.drawImage(sh, 0, 0);
+  tc.globalCompositeOperation = 'source-in';
+  tc.fillStyle = '#16424f';
+  tc.fillRect(0, 0, W, H);
+  ctx.drawImage(tint, 0, 0);
+  ctx.restore();
+}
+// back to front: crowns further north are drawn first, so the nearer ones overlap them
+trees.sort((a, b) => a[1] - b[1]);
+for (const [x, y, r, c0, lit] of trees) {
+  ctx.fillStyle = css(mix(c0, P.forest[0], 0.8), 0.95);
+  ctx.beginPath();
+  ctx.arc(x - sdx * r * 0.35, y - sdy * r * 0.35 + r * 0.25, r, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = css(jitterCol(c0, 0.07));
+  ctx.beginPath();
+  ctx.arc(x + sdx * r * 0.12, y + sdy * r * 0.12 - r * 0.12, r * 0.86, 0, 7);
+  ctx.fill();
+  if (lit > 0.25) {
+    ctx.fillStyle = css(jitterCol(mix(c0, hex('#86c15f'), lit > 0.55 ? 0.65 : 0.4), 0.05), 0.95);
+    ctx.beginPath();
+    ctx.arc(x + sdx * r * 0.42, y + sdy * r * 0.42 - r * 0.3, r * 0.46, 0, 7);
+    ctx.fill();
+  }
+  if (lit > 0.5 && r > 1.6 * S) {
+    ctx.fillStyle = css(mix(c0, hex('#e6f2a0'), 0.55), 0.8);
+    ctx.beginPath();
+    ctx.arc(x + sdx * r * 0.55, y + sdy * r * 0.55 - r * 0.4, r * 0.2, 0, 7);
+    ctx.fill();
+  }
 }
 
 // flowers: tiny clustered dots on the sunny grass
 {
   const FL = ['#ffffff', '#fff6b0', '#ffe66a', '#f9b7d0', '#ffffff', '#e8d6ff'].map(hex),
-    patch = noise(W, H, 34, 5, 2);
-  for (let k = 0; k < N / 26; k++) {
+    patch = noise(W, H, 34 * S, 5, 2);
+  for (let k = 0; k < N / 26 / S; k++) {
     const x = Math.floor(rnd() * W),
       y = Math.floor(rnd() * H),
       i = y * W + x;
@@ -864,7 +867,7 @@ for (const [x, y] of riverTrees) {
     if (light[i] < 0.5 || patch[i] < 0.12 || elev[i] > 2500) continue;
     ctx.fillStyle = css(FL[Math.floor(rnd() * FL.length)], 0.9);
     ctx.beginPath();
-    ctx.arc(x + rnd(), y + rnd(), 0.55 + rnd() * 0.5, 0, 7);
+    ctx.arc(x + rnd() * S, y + rnd() * S, (0.55 + rnd() * 0.5) * S * 0.75, 0, 7);
     ctx.fill();
   }
 }
@@ -874,10 +877,10 @@ function house(x, y, a, s) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(a);
-  const w = 5.2 * s,
-    h = 3.8 * s;
-  ctx.fillStyle = 'rgba(70,84,130,0.45)';
-  ctx.fillRect(-w / 2 + 0.9, -h / 2 + 1.0, w, h);
+  const w = 5.2 * s * S,
+    h = 3.8 * s * S;
+  ctx.fillStyle = 'rgba(60,74,120,0.5)';
+  ctx.fillRect(-w / 2 + 1.6 * S, -h / 2 + 1.4 * S, w, h);
   ctx.fillStyle = css(jitterCol(WALL, 0.03));
   ctx.fillRect(-w / 2, -h / 2, w, h);
   const roof = ROOF[Math.floor(rnd() * ROOF.length)];
@@ -888,7 +891,7 @@ function house(x, y, a, s) {
   ctx.restore();
 }
 {
-  const SP = 6.5;
+  const SP = 6.5 * S;
   for (let gy = 0; gy < H; gy += SP)
     for (let gx = 0; gx < W; gx += SP) {
       const x = Math.min(W - 1, Math.floor(gx + rnd() * SP)),
@@ -900,11 +903,11 @@ function house(x, y, a, s) {
   // every named place gets at least a few houses, even where the photo shows none
   for (const f of places.features) {
     const [cx, cy] = px(f.geometry.coordinates);
-    if (cx < 4 || cy < 4 || cx > W - 4 || cy > H - 4 || !A[Math.round(cy) * W + Math.round(cx)]) continue;
+    if (cx < 4 * S || cy < 4 * S || cx > W - 4 * S || cy > H - 4 * S || !A[Math.round(cy) * W + Math.round(cx)]) continue;
     const n = f.properties.kind === 'hamlet' || f.properties.kind === 'isolated_dwelling' ? 3 : 5;
     for (let k = 0; k < n; k++) {
       const a = rnd() * 7,
-        d = k ? 3 + rnd() * 6 : 0;
+        d = k ? (3 + rnd() * 6) * S : 0;
       house(cx + Math.cos(a) * d, cy + Math.sin(a) * d, (rnd() - 0.5) * 1.2, 1 + rnd() * 0.3);
     }
   }
@@ -949,13 +952,12 @@ if (PREVIEW) {
 
 // ───────────────────────────────────────────────────────── tiles
 if (!NO_TILES) {
-  await writeRelief();
   log('cutting tiles');
   fs.rmSync(OUT, { recursive: true, force: true });
   let count = 0,
     bytes = 0;
   const MINZ = 8,
-    MAXZ = argv.includes('--maxzoom') ? Number(argv[argv.indexOf('--maxzoom') + 1]) : 13,
+    MAXZ = argv.includes('--maxzoom') ? Number(argv[argv.indexOf('--maxzoom') + 1]) : Z,
     QUALITY = argv.includes('--quality') ? Number(argv[argv.indexOf('--quality') + 1]) : 73;
   for (let z = MAXZ; z >= MINZ; z--) {
     const f = 2 ** (Z - z),
@@ -963,24 +965,25 @@ if (!NO_TILES) {
       padT = (Y0 % f) * 256,
       PW = Math.ceil((padL + W) / (256 * f)) * 256 * f,
       PH = Math.ceil((padT + H) / (256 * f)) * 256 * f;
-    const level = await sharp(out, { raw: { width: W, height: H, channels: 4 } })
+    // shrink first, then pad to whole tiles (padding first would make the low
+    // levels billions of pixels)
+    const small = f === 1 ? sharp(out, { raw: { width: W, height: H, channels: 4 } }) : sharp(
+      await sharp(out, { raw: { width: W, height: H, channels: 4 } })
+        .resize(W / f, H / f, { kernel: 'lanczos3' })
+        .raw()
+        .toBuffer(),
+      { raw: { width: W / f, height: H / f, channels: 4 } },
+    );
+    const level = await small
       .extend({
-        left: padL,
-        top: padT,
-        right: PW - padL - W,
-        bottom: PH - padT - H,
+        left: padL / f,
+        top: padT / f,
+        right: (PW - padL - W) / f,
+        bottom: (PH - padT - H) / f,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       })
       .raw()
-      .toBuffer()
-      .then((b) =>
-        f === 1
-          ? b
-          : sharp(b, { raw: { width: PW, height: PH, channels: 4 } })
-              .resize(PW / f, PH / f, { kernel: 'lanczos3' })
-              .raw()
-              .toBuffer(),
-      );
+      .toBuffer();
     const lw = PW / f,
       lh = PH / f,
       tx0 = Math.floor(X0 / f),
@@ -1025,13 +1028,14 @@ if (!NO_TILES) {
     `// written by paint.mjs\nexport const painted = new Set(${JSON.stringify(have.join(' '))}.split(' '));\nexport const extent = ${JSON.stringify(extent)}; // west, south, east, north\n`,
   );
   {
-    const mw = W / 8,
-      mh = H / 8,
+    const b = 8 * S,
+      mw = W / b,
+      mh = H / b,
       m = Buffer.alloc(mw * mh * 4);
     for (let y = 0; y < mh; y++)
       for (let x = 0; x < mw; x++) {
         let s = 0;
-        for (let dy = 0; dy < 8; dy += 2) for (let dx = 0; dx < 8; dx += 2) s += A[(y * 8 + dy) * W + x * 8 + dx] > 128 ? 1 : 0;
+        for (let dy = 0; dy < b; dy += b / 4) for (let dx = 0; dx < b; dx += b / 4) s += A[(y * b + dy) * W + x * b + dx] > 128 ? 1 : 0;
         const o = (y * mw + x) * 4;
         m[o] = m[o + 1] = m[o + 2] = 255;
         m[o + 3] = clamp((s / 16 - 0.55) * 2.6, 0, 1) * 255; // a hair inside the outline

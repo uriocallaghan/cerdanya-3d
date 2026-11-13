@@ -1,11 +1,13 @@
 // Gouache: the valley is painted offline (scripts/propostes/gouache/paint.mjs)
-// and only draped here over 3D terrain with MapLibre. The sky is CSS + a 2D
-// canvas behind a transparent WebGL canvas, so the land floats among clouds.
+// and only draped here over 3D terrain with MapLibre. The mountains around it
+// carry on in greys (surround.mjs) until the haze takes them. The sky is CSS +
+// a 2D canvas behind a transparent WebGL canvas.
 import { paintSky, paintShadows } from './sky.js';
 import { painted, extent } from './tiles/index.js';
+import { bounds as WORLD, boxes } from './grey/index.js';
 
 const BOUNDS = [1.55, 42.25, 2.19, 42.65];
-const EXAGGERATION = 1.9;
+const EXAGGERATION = 2;
 const HAZE = 0.62; // how far the most distant ground goes towards the sky colour
 const root = document.documentElement;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -73,28 +75,55 @@ const portrait = innerHeight > innerWidth * 1.15;
 const START = portrait
   ? { bearing: 58, pitch: 52, zoom: Math.log2(Math.min(innerWidth / 390, innerHeight / 700)) + 9.22 }
   : { bearing: -22, pitch: 56, zoom: Math.log2(Math.min(innerWidth / 1440, innerHeight / 760)) + 10.35 };
+// The grisaille comes as one source per zoom level, each over a wider box than
+// the one above it: coarse levels lie underneath and fill whatever the finer
+// ones do not reach, so there is ground under every pixel at any distance.
+const greyZooms = Object.keys(boxes).map(Number).sort((a, b) => a - b);
+const greySources = {},
+  greyLayers = [];
+for (const z of greyZooms) {
+  greySources[`gris${z}`] = {
+    type: 'raster',
+    tiles: [abs(`./grey/`) + XYZ],
+    tileSize: 256,
+    minzoom: z === greyZooms[0] ? 0 : z,
+    maxzoom: z,
+    bounds: boxes[z],
+  };
+  greyLayers.push({
+    id: `gris${z}`,
+    type: 'raster',
+    source: `gris${z}`,
+    paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
+  });
+}
 const style = {
   version: 8,
   sources: {
+    // each level covers a wider box than the one above it (surround.mjs),
+    // sized so that every tile MapLibre asks for at the allowed views exists
     relleu: {
       type: 'raster-dem',
-      tiles: [abs('/tiles/v2/dem/') + XYZ],
+      tiles: [abs('./dem/') + XYZ],
       tileSize: 256,
       encoding: 'terrarium',
-      maxzoom: 11,
-      bounds: BOUNDS,
+      minzoom: 6,
+      maxzoom: 12,
+      bounds: WORLD,
     },
+    ...greySources,
     pintura: {
       type: 'raster',
       tiles: [abs('./tiles/') + XYZ],
       // tiles are 256 px; on dense screens ask for one level deeper so dabs stay crisp
       tileSize: dpr > 1.4 ? 128 : 256,
       minzoom: 8,
-      maxzoom: 13,
+      maxzoom: 14,
       bounds: BOUNDS,
     },
   },
   layers: [
+    ...greyLayers,
     {
       id: 'pintura',
       type: 'raster',
@@ -122,9 +151,10 @@ const map = new maplibregl.Map({
   zoom: START.zoom,
   pitch: START.pitch,
   bearing: START.bearing,
-  minZoom: 8,
-  maxZoom: 12.7, // past this the z13 painting would only get blurrier
-  maxPitch: 70,
+  // close enough to see a single tree, never so far that the valley turns into a stamp
+  minZoom: Number.isFinite(START.zoom) ? Math.max(8, START.zoom - 0.6) : 9.5,
+  maxZoom: 13.2, // the painting is z14: past this it would only get blurrier
+  maxPitch: 68,
   pixelRatio: dpr,
   attributionControl: false,
   renderWorldCopies: false,
@@ -134,13 +164,9 @@ const map = new maplibregl.Map({
   touchPitch: true,
   canvasContextAttributes: { antialias: false },
   padding: { top: Math.round(innerHeight * (portrait ? 0.1 : 0.16)), bottom: 0, left: 0, right: 0 },
-  // Far relief (z ≤ 10) comes from this proposal's own tiles, where the ground
-  // carries on past the outline instead of dropping to 0 m: no torn edges.
   transformRequest: (url) => {
-    let m = /\/tiles\/v2\/dem\/(\d+)\/(\d+)\/(\d+)\.webp$/.exec(url);
-    if (m) return +m[1] <= 10 ? { url: abs(`./dem/${m[1]}/${m[2]}/${m[3]}.webp`) } : undefined;
-    // tiles that are all sky were never written: answer them with one blank tile
-    m = /\/gouache\/tiles\/(\d+\/\d+\/\d+)\.webp$/.exec(url);
+    // painting tiles outside the outline were never written: answer them with one blank tile
+    const m = /\/gouache\/tiles\/(\d+\/\d+\/\d+)\.webp$/.exec(url);
     if (m && !painted.has(m[1])) return { url: BLANK };
   },
 });
@@ -154,7 +180,7 @@ map.transformCameraUpdate = (next) => {
     center: new maplibregl.LngLat(Math.min(E0, Math.max(W0, c.lng)), Math.min(N0, Math.max(S0, c.lat))),
   };
 };
-// Three small adjustments to MapLibre's terrain, made on the live objects:
+// Two small adjustments to MapLibre's terrain, made on the live objects:
 function tuneTerrain() {
   // 1. it only fogs above 60° of pitch; here the haze is part of the picture at any angle
   const sky = map.style && map.style.sky;
@@ -162,16 +188,12 @@ function tuneTerrain() {
   const terrain = map.terrain;
   if (!terrain || terrain.__tuned) return;
   terrain.__tuned = true;
-  // 2. tile skirts are ~15 km deep to hide cracks; around a cut-out floating in the
-  //    sky they show as curtains, so keep just enough to close hairline seams
-  const frame = terrain.getMeshFrameDelta.bind(terrain);
-  terrain.getMeshFrameDelta = (zoom) => frame(zoom) / 30;
-  // 3. a tile whose relief is not loaded yet is culled as if it lay at the centre's
-  //    height, so high ground at the screen edge never loads: give it the valley's range
+  // 2. a tile whose relief is not loaded yet is culled as if it lay at the centre's
+  //    height, so high ground at the screen edge never loads: give it the range of the Pyrenees
   const minMax = terrain.getMinMaxElevation.bind(terrain);
   terrain.getMinMaxElevation = (id) => {
     const r = minMax(id);
-    if (r.minElevation == null) return { minElevation: 900 * EXAGGERATION, maxElevation: 2950 * EXAGGERATION };
+    if (r.minElevation == null) return { minElevation: 0, maxElevation: 3300 * EXAGGERATION };
     return r;
   };
 }
@@ -290,15 +312,39 @@ async function loadPlaces() {
   labels.sort((a, b) => b.pr - a.pr || (b.p.altitude ? 1 : 0) - (a.p.altitude ? 1 : 0));
   placeLabels();
 }
+// Two passes. While the map moves, the labels that are up only follow their
+// places (and step aside at the screen edge): nothing pops in or out under
+// the finger. Once it settles, the full placement runs again, and the labels
+// already up keep their place ahead of newcomers, so the set barely changes.
 const taken = [];
+let settled = true;
 function placeLabels() {
   queued = false;
   if (!labels.length) return;
   const zoom = map.getZoom(),
     w = innerWidth,
     h = innerHeight;
+  if (!settled) {
+    for (const l of labels) {
+      if (!l.on) continue;
+      const pt = map.project(l.lngLat);
+      l.x = pt.x;
+      l.y = pt.y;
+      if (pt.x > -60 && pt.x < w + 60 && pt.y > -20 && pt.y < h + 40)
+        l.el.style.transform = `translate3d(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px,0)`;
+      else {
+        l.on = false;
+        l.el.classList.remove('on');
+      }
+    }
+    return;
+  }
   taken.length = 0;
-  const order = selected ? [selected, ...labels.filter((l) => l !== selected)] : labels;
+  const order = [
+    ...(selected ? [selected] : []),
+    ...labels.filter((l) => l !== selected && l.on),
+    ...labels.filter((l) => l !== selected && !l.on),
+  ];
   for (const l of order) {
     let show = l === selected || l.pr >= 2 || zoom > 11;
     if (show) {
@@ -327,18 +373,32 @@ function placeLabels() {
     }
   }
 }
-let queued = false;
+let queued = false,
+  settleTimer = 0;
 const queueLabels = () => {
   if (!queued) {
     queued = true;
     requestAnimationFrame(placeLabels);
   }
 };
+map.on('movestart', () => {
+  settled = false;
+  clearTimeout(settleTimer);
+});
 map.on('move', () => {
   queueLabels();
   turnSky();
 });
-map.on('idle', queueLabels);
+map.on('moveend', () => {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    settled = true;
+    queueLabels();
+  }, 140);
+});
+map.on('idle', () => {
+  if (settled) queueLabels();
+});
 map.on('click', (e) => {
   let best = null,
     bd = 38;
