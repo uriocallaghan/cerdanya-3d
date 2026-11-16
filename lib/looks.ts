@@ -82,6 +82,9 @@ export type Look = {
 };
 
 const CLEAR = 'rgba(0,0,0,0)';
+/** The flat ground the floating territory stands on, in metres; must match
+ * `FLOOR` in scripts/bake-walls.mjs. */
+const FLOOR = 700;
 /** `a` blended towards `b` by `t`, both `#rrggbb`. */
 const mix = (a: string, b: string, t: number) => {
   const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
@@ -987,9 +990,12 @@ export function lookPaint(look: Look) {
   const under = { 'color-relief-color': ramp(look.under), 'color-relief-opacity': 1 };
   const cliffColor = look.cliff ?? mix(look.sky.haze, '#6e5a46', 0.5);
   const cliff = {
+    // The terrain lies flat at FLOOR around the territory and its walls stand
+    // on a foot one metre above it (scripts/bake-walls.mjs): only the floor
+    // is clear.
     'color-relief-color': ramp([
-      [0, CLEAR],
-      [1, cliffColor],
+      [FLOOR, CLEAR],
+      [FLOOR + 1, cliffColor],
       [4000, cliffColor],
     ]),
     'color-relief-opacity': 1,

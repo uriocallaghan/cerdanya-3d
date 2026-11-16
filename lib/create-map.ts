@@ -484,6 +484,13 @@ export function createMap({
       // the first frame, because the mesh is built once and cached.
       if (map.terrain && map.terrain.meshSize !== terrainMesh)
         map.terrain.meshSize = terrainMesh;
+      // Each mesh tile hangs a skirt from its four edges, kilometres deep, to
+      // hide cracks between tiles of different zooms. Here every tile is z12
+      // over the same z11 relief, so neighbours share their edges exactly;
+      // but under a floating territory the skirts hang in plain sight,
+      // stripes of photograph and wall dangling below its sides. Fold them up.
+      const frame = map.terrain as unknown as { getMeshFrameDelta?: () => number } | null;
+      if (frame) frame.getMeshFrameDelta = () => 0;
       // Source bounds limit downloads, but MapLibre 5.21's terrain manager still
       // creates and draws a full viewport of blank meshes. Cull those meshes from
       // both the terrain draw passes and the render-to-texture pass. Keep the
