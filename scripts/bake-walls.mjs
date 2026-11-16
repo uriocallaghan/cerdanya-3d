@@ -1,6 +1,7 @@
 // The terrain's elevation tiles, rebuilt so the floating territory has clean
 // sides and a flat bottom. Run after `bake-map.mjs` and before
-// `bake-relief.mjs`; needs `cwebp` on the PATH.
+// `bake-relief.mjs`; needs `cwebp` on the PATH. Writes to /tiles/v3: the
+// v2 relief stays as it was for the proposals under /propostes/.
 //
 // MapLibre draws the territory's sides from the terrain mesh, but colours
 // them from the `edge` source pixel by pixel. When the relief fell straight
@@ -191,11 +192,11 @@ for (let z = TOP; z >= 0; z--) {
       const canvas = createCanvas(256, 256);
       canvas.getContext('2d').putImageData(new ImageData(pixels, 256, 256), 0, 0);
       const png = path.join(scratch, `${z}-${tx}-${ty}.png`),
-        file = path.join('public/tiles/v2/dem', String(z), String(tx), `${ty}.webp`);
+        file = path.join('public/tiles/v3/dem', String(z), String(tx), `${ty}.webp`);
       await fs.writeFile(png, await canvas.encode('png'));
       await fs.mkdir(path.dirname(file), { recursive: true });
       await run('cwebp', ['-quiet', '-lossless', '-exact', '-z', '9', png, '-o', file]);
       count++;
     }
 }
-console.log(`${count} tiles in public/tiles/v2/dem`);
+console.log(`${count} tiles in public/tiles/v3/dem`);

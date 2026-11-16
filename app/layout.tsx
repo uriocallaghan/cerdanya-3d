@@ -65,7 +65,7 @@ drawn=${JSON.stringify(LOOKS.filter((l) => l.under || l.relief || l.shade).map((
 h=new URLSearchParams(location.hash.slice(1)).get('mapa'),l=h;
 try{l=l||localStorage.getItem('cerdanya:look')}catch(e){}
 if(${JSON.stringify(LOOKS.map((l) => l.id))}.indexOf(l)<0)l=${JSON.stringify(DEFAULT_LOOK.id)};
-var go=function(s,t){for(var i=0;i<t.length;i++)fetch('/tiles/v2/'+s+'/'+t[i]+'.webp',{priority:'low'}).catch(function(){})};
+var go=function(s,t){for(var i=0;i<t.length;i++)fetch('/tiles/'+(s=='imagery'?'v2':'v3')+'/'+s+'/'+t[i]+'.webp',{priority:'low'}).catch(function(){})};
 go('dem',d);
 if(drawn.indexOf(l)>=0)go('inset',d);
 if(innerWidth<900&&nophoto.indexOf(l)<0)go('imagery',p);

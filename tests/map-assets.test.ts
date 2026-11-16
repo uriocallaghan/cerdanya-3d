@@ -12,7 +12,7 @@ test('Every regional DEM and imagery parent exists locally, so zoom never requir
         [x1, y1] = mercator(e, s);
       for (let x = Math.floor(x0 * scale); x <= Math.floor(x1 * scale); x++)
         for (let y = Math.floor(y0 * scale); y <= Math.floor(y1 * scale); y++) {
-          const file = `public/tiles/v2/${source}/${z}/${x}/${y}.webp`;
+          const file = `public/tiles/${source === 'imagery' ? 'v2' : 'v3'}/${source}/${z}/${x}/${y}.webp`;
           assert.ok(fs.existsSync(file), file);
           const head = fs.readFileSync(file).subarray(0, 12);
           assert.equal(head.toString('latin1', 0, 4), 'RIFF', file);

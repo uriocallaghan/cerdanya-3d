@@ -5,6 +5,10 @@ import { TileStore, type TileData } from './tile-store';
 import { classifyTile, NORTH, SOUTH, type Coverage } from './coverage';
 let sequence = 0;
 const ROOT = '/tiles/v2';
+/** The relief, rebaked with walls and a floor (scripts/bake-walls.mjs). Baked
+ * tiles are cached for good, so a new bake takes a new path; the photography
+ * and the proposals under /propostes/ stay on v2. */
+const RELIEF_ROOT = '/tiles/v3';
 /** The deepest level baked with the site; closer photography streams live. */
 export const BAKED_ZOOM = 14;
 /** Resolution of the territory coverage raster. 512 keeps it at 256 KiB while
@@ -71,7 +75,7 @@ const BOUNDS_RECT: Municipalities = {
 };
 /** A baked tile, from the same origin and cached for good by its path. */
 export function bakedURL(source: 'dem' | 'inset' | 'imagery') {
-  return `${location.origin}${ROOT}/${source}/{z}/{x}/{y}.webp`;
+  return `${location.origin}${source === 'imagery' ? ROOT : RELIEF_ROOT}/${source}/{z}/{x}/{y}.webp`;
 }
 /** Terrain and overview photography are pre-rendered with the site and go
  * straight to MapLibre. Only close imagery needs live upstream requests,

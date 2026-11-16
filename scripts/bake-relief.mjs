@@ -32,7 +32,7 @@ const polygons = data.features
     f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates,
   )
   .map((p) => p.map((r) => r.map(mercator)));
-const source = 'public/tiles/v2/dem',
+const source = 'public/tiles/v3/dem',
   scratch = 'work/bake/relief';
 const ERODE = 3;
 /** Pixels whose whole neighbourhood of radius `r` is inside. Beyond the
@@ -99,7 +99,7 @@ for (const z of await fs.readdir(source)) {
           }
         ctx.putImageData(new ImageData(pixels, 256, 256), 0, 0);
         const png = path.join(scratch, `${name}-${z}-${x}-${y}.png`),
-          out = path.join('public/tiles/v2', name, z, x, `${y}.webp`);
+          out = path.join('public/tiles/v3', name, z, x, `${y}.webp`);
         await fs.writeFile(png, await canvas.encode('png'));
         await fs.mkdir(path.dirname(out), { recursive: true });
         await run('cwebp', ['-quiet', '-lossless', '-exact', '-z', '9', png, '-o', out]);
@@ -108,4 +108,4 @@ for (const z of await fs.readdir(source)) {
     }
   }
 }
-console.log(`${count} tiles in public/tiles/v2/inset`);
+console.log(`${count} tiles in public/tiles/v3/inset`);
