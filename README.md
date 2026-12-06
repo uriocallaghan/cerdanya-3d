@@ -3,7 +3,7 @@
 Un atles navegable de l’Alta i la Baixa Cerdanya. Ortofotografia real, relleu exagerat i topònims suspesos sobre cada poble.
 
 **Web pública:** https://cerdanya.uriocallaghan.com  
-**Codi privat:** https://github.com/uriocallaghan/cerdanya-3d
+**Codi:** https://github.com/uriocallaghan/cerdanya-3d
 
 ## Desenvolupament
 
